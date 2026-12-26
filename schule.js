@@ -27,7 +27,7 @@ body.schule :is(#karte,#ort,#rest,#pisN,#fort,#bA,#funk,#hilf,#tF,#tU,#abst){dis
 </style>
 <div id="schu" role="region" aria-label="Skischule" hidden><div class="z"><div id="sBild" aria-hidden="true"></div><div aria-live="polite"><h2 id="sT"></h2><p id="sP"></p></div></div><div class="bar"><i></i></div><div class="f"><span id="sN"></span><button id="sW">Überspringen</button><button id="sX">Beenden</button></div></div>
 <div id="sFrag" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sFT" hidden><div><h2 id="sFT">Zum ersten Mal hier?</h2><p>In der Skischule lernst du in rund fünf Minuten lenken, bremsen, springen und die ersten Tricks. Du fährst dabei selbst, auf einem breiten Hang ohne Hindernisse.</p><button class="r" id="sJa">Zur Skischule</button><button id="sNein">Später</button></div></div>
-<div id="sEnd" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sET" hidden><div><h2 id="sET">Du kannst es!</h2><p id="sEP"></p><ul id="sEL"></ul><button class="r" id="sLos">Weiter am Hasenkogel</button><button id="sMe">Zum Menü</button></div></div>`);
+<div id="sEnd" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sET" hidden><div><h2 id="sET">Du kannst es!</h2><p id="sEP"></p><ul id="sEL"></ul><button class="r" id="sGe">Weiter mit der Geschichte</button><button id="sLos" style="margin-bottom:8px">Weiter am Hasenkogel</button><button id="sMe">Zum Menü</button></div></div>`);
 const st=r=>`<span class="st ${r}"><i></i></span>`,ta=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(''),th=k=>`<kbd class="h">${k}</kbd>`,kn=t=>`<span class="kn h">${t}</span>`,pk=n=>KNOPF.k(n),R2=()=>KNOPF.xb()?'RT':'R2',L2=()=>KNOPF.xb()?'LT':'L2',L1=()=>KNOPF.xb()?'LB':'L1';
 /* t Titel, i Bild und Text je Geraet, h zusaetzlicher Rat nach einer Weile, z welcher Knopf am Handy leuchtet, p Fortschritt 0 bis 1. Z ist der Speicher der laufenden Uebung */
 const U=[
@@ -66,7 +66,7 @@ const S={an:false,nr:0,Z:{},t:0,gut:0,alt:null,wort:'',geschafft:0,taste:false,
  fertig(){const g=this.geraet(),n=this.geschafft;$('schu').hidden=true;zustand('pause');$('menu').hidden=true;
   $('sET').textContent=n>=U.length-2?'Du kannst es!':'Skischule beendet';$('sEP').textContent=`${n} von ${U.length} Übungen geschafft. Das hilft dir noch am Berg:`;
   $('sEL').replaceChildren(...{touch:['Lift, Hütte und Shop: langsam hinfahren, dann den Knopf rechts unten antippen','Nadel oben: auf der Karte woanders aussetzen','Pfeil oben: neu starten'],pad:['Lift, Hütte und Shop: langsam hinfahren, dann '+R2(),(KNOPF.xb()?'View':'Create')+': auf der Karte woanders aussetzen',(KNOPF.xb()?'Y':'Dreieck')+': neu starten'],tasten:['Lift, Hütte und Shop: langsam hinfahren, dann Leertaste','M: auf der Karte woanders aussetzen','R: neu starten']}[g].concat('Alle Tasten und Tricks: im Menü beim Controller-Symbol').map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
-  $('sEnd').hidden=false;$('sLos').focus({preventScroll:true})},
+  $('sEnd').hidden=false;$('sGe').focus({preventScroll:true})},
  /* alles wie vorher */
  weg(){this.an=false;document.body.classList.remove('schule');$('schu').hidden=$('sEnd').hidden=true;for(const e of document.querySelectorAll('#touch .zeig'))e.classList.remove('zeig');NEUS.setz(this.alt.cm);FELS.stell()},
  zurueck(){const a=this.alt;if(!a)return;if(a.b!='frei')wB=a.b;wS=a.s;orte();SP.T?.waehl?.(wT);vorschau();if(SP.F&&SP.berg==wB)neustart()},
@@ -78,11 +78,11 @@ const t0=takt;let v8=false;takt=function(dt){t0(dt);const b=!!PJ?.g.buttons[8]?.
 /* Ski abschnallen, Airbag und Aussetzen stoeren hier nur */
 const l0=lies;lies=function(dt){l0(dt);if(S.an)DRUCK.ski=DRUCK.trag=DRUCK.air=0;
  /* Fenster mit dem Controller bedienen: Kreuz ja, Kreis nein */
- const o=!$('sEnd').hidden?['sLos','sMe']:!$('sFrag').hidden&&$('sicher').hidden?['sJa','sNein']:null;if(o&&PJ){const k=PJ.kreuz?o[0]:PJ.kreis?o[1]:null;PJ.kreuz=PJ.kreis=PJ.quadrat=PJ.dreieck=PJ.li=PJ.re=PJ.auf=PJ.ab=PJ.l1=PJ.r1=false;DRUCK.pause=DRUCK.neu=0;if(k)setTimeout(()=>$(k).click())}else if(o)DRUCK.pause=DRUCK.neu=0};
+ const o=!$('sEnd').hidden?['sGe','sMe']:!$('sFrag').hidden&&$('sicher').hidden?['sJa','sNein']:null;if(o&&PJ){const k=PJ.kreuz?o[0]:PJ.kreis?o[1]:null;PJ.kreuz=PJ.kreis=PJ.quadrat=PJ.dreieck=PJ.li=PJ.re=PJ.auf=PJ.ab=PJ.l1=PJ.r1=false;DRUCK.pause=DRUCK.neu=0;if(k)setTimeout(()=>$(k).click())}else if(o)DRUCK.pause=DRUCK.neu=0};
 const at=AUS.taste,ao=AUS.oeffne;AUS.taste=function(...a){return S.an?false:at.apply(this,a)};AUS.oeffne=function(...a){if(!S.an)return ao.apply(this,a)};
 addEventListener('keydown',e=>{if(!/^(Shift|Control|Alt|Meta)/.test(e.key))S.taste=true;if(!S.an||e.repeat||!$('sEnd').hidden)return;if(e.code=='Enter'&&SP.z=='faehrt'){e.preventDefault();S.weiter()}});
 const voll=()=>{if(VOLL.will&&!VOLL.an())VOLL.rein(false)};
-$('sW').onclick=()=>{S.weiter();$('sW').blur()};$('sX').onclick=()=>zustand('menu');$('sMe').onclick=()=>zustand('menu');$('sLos').onclick=()=>S.berg();
+$('sW').onclick=()=>{S.weiter();$('sW').blur()};$('sX').onclick=()=>zustand('menu');$('sMe').onclick=()=>zustand('menu');$('sLos').onclick=()=>S.berg();$('sGe').onclick=()=>{zustand('menu');GESCHICHTE.start(0)};
 $('sJa').onclick=()=>{voll();S.start()};$('sNein').onclick=()=>{speich.setz('schule',1);$('sFrag').hidden=true;$('los').focus({preventScroll:true})};
 /* auf der Startseite bei den Einstellungen und oben auf der Hilfeseite */
 $('chips').insertAdjacentHTML('beforeend','<button id="cSch"><span><small>Neu hier?</small><b>Skischule, 5 Minuten</b></span></button>');
