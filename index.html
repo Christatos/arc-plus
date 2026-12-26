@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>ARC+</title>
+<meta name="claude:search" content="ARC+, Find Your Line (früher Falllinie). Skispiel im Browser: Arlberg und Streif in echtem Gelände oder ein erfundener Riesenberg mit Alaska-Rippen, Lawine, hohen Klippen, Kirschhainen mit roten Toren, Bergdörfern, Halfpipe, Funpark und goldenen Ringen. Man wählt Startplatz, Ski, Wetter und Ausrüstung, fährt, springt, dreht Tricks mit Punkten und kehrt in Hütten ein. Skitouren plant man auf der Karte und geht mit Fellen hinauf. Auf der Streif fährt ein Ghost mit, dazu Lenkhilfe, Bremshilfe und Ideallinie mit Reglern. Steuerung mit Tastatur, Touch oder Controller, ähnlich wie in Steep.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#10233c;--blau:#1c4f8f;--rot:#c8202b;--eis:#eaf2f9;--weiss:#fff;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#6f98cc linear-gradient(#4d7bbd,#a9c8e6 62%,#eef3f8 62.2%);overscroll-behavior:none}
+body{color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+h1,h2,.zahl{font-family:"Barlow Condensed",Barlow,sans-serif}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Skiabfahrt"></canvas>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 6px rgba(10,30,60,.55)}
+#hud .lo{position:absolute;left:calc(16px + var(--l));top:calc(12px + var(--o));font-size:15px;font-weight:600}
+@media (max-width:520px){#rest{display:block;max-width:calc(100vw - 150px - var(--l) - var(--r));line-height:1.25}#hud #karte{top:calc(122px + var(--o))}}
+#hud .lo b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#hud .ob{position:absolute;right:calc(12px + var(--r));top:calc(10px + var(--o));display:flex;gap:8px;pointer-events:auto}
+#hud .ob button{width:46px;height:46px;border-radius:50%;background:rgba(16,35,60,.5);display:grid;place-items:center}
+#hud svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#neusch[hidden],.renn #tW{display:none!important}#pisN{display:inline-block;margin:0 0 0 8px;padding:1px 8px;border-radius:5px;white-space:nowrap;text-shadow:none;color:#fff;font-weight:600;line-height:1.2;border:1px solid rgba(255,255,255,.55)}#pisN[hidden]{display:none}#pisZ{margin-top:8px}#pisZ[hidden]{display:none!important}#abst{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#abst:empty{display:none}#abst.vor{color:#a6f5b8}#abst.hin{color:#ffd0c4}#helf p{margin:8px 0 0;font-size:14px}#cHb{grid-column:1/-1}.schieb{flex-wrap:nowrap!important}.schieb input{flex:1 1 90px!important}.schieb span{flex:0 0 172px;line-height:1.2}@media (max-height:480px){[data-s=haus] #chips:has(#cHb:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}#cHb{grid-column:span 2}}
+#tempo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--u));text-align:center;font-weight:600;font-size:15px}
+#tempo b{display:block;font:700 62px/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#fort{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.3)}#fort i{display:block;height:100%;width:0;background:var(--rot)}
+#karte{position:absolute;left:calc(16px + var(--l));top:calc(104px + var(--o));border-radius:8px;pointer-events:auto;cursor:pointer;box-shadow:0 2px 12px rgba(10,30,60,.35)}
+#ruf{position:absolute;left:0;right:0;top:19%;text-align:center;font:700 38px/1.05 "Barlow Condensed",sans-serif;opacity:0;transition:opacity .25s}
+#ruf small{display:block;font:600 18px/1.3 Barlow,sans-serif}
+#hub{position:absolute;left:50%;top:34%;width:132px;margin-left:-66px;height:9px;border-radius:5px;background:rgba(16,35,60,.45);opacity:0}#hub i{display:block;height:100%;border-radius:5px;width:0;background:#ffb000}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;width:128px;height:128px;margin:-64px;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(16,35,60,.2);left:calc(96px + var(--l));bottom:calc(92px + var(--u));top:auto;opacity:.75}
+#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.88)}
+#touch button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;color:#fff;font-weight:600;background:rgba(16,35,60,.46);border:2px solid rgba(255,255,255,.7)}
+#touch button.an{background:var(--rot)}
+#tS{width:92px;height:92px;right:calc(18px + var(--r));bottom:calc(26px + var(--u));font-size:17px}
+#sonne,#neusch,#kontr,.schieb{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#sonne input,#neusch input,#kontr input,.schieb input{flex:1 1 180px;height:32px;accent-color:var(--blau);margin:0}#sonne span,#neusch span,#kontr span,.schieb span{font-weight:600;color:var(--ink);min-width:150px}
+#tW{width:62px;height:62px;right:calc(26px + var(--r));bottom:calc(132px + var(--u));font-size:13px}
+#tK{width:78px;height:78px;right:calc(112px + var(--r));bottom:calc(86px + var(--u));font-size:16px}
+#tF{width:66px;height:66px;right:calc(100px + var(--r));bottom:calc(176px + var(--u));font-size:14px}#tU{width:78px;height:78px;right:calc(26px + var(--r));bottom:calc(86px + var(--u));font-size:13px;line-height:1.1}
+</style>
+<div id="hud" hidden>
+ <div id="fort"><i></i></div>
+ <div class="lo"><b id="zeit">0:00,0</b><i id="abst" aria-label="Abstand zum Ghost"></i><span id="ort"></span><span id="pisN" hidden></span><br><span id="rest"></span></div>
+ <div class="ob"><button id="bK" aria-label="Perspektive wechseln, halten zum Einstellen"><svg viewBox="0 0 24 24"><path d="M3 7.5h11v9H3zM14 11l7-3.5v9L14 13"/></svg></button><button id="bV" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="vAuf" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path id="vZu" style="display:none" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="bT" aria-label="Ton"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="tonan" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button><button id="bR" aria-label="Neu starten"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/></svg></button><button id="bP" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <canvas id="karte" role="button" aria-label="Karte vergrößern" hidden></canvas><div id="ruf" role="status"></div><div id="hub"><i></i></div>
+ <div id="tempo"><b id="kmh" class="zahl">0</b>km/h</div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tK">Kante</button><button id="tS">Sprung</button><button id="tW">Drehen</button><button id="tF" style="display:none">Ski ab</button><button id="tU" style="display:none">Auf den Rucksack</button></div>
+<style>
+#menu{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;pointer-events:none}
+#tafel{pointer-events:auto;width:min(480px,100%);max-height:100%;overflow-y:auto;background:rgba(255,255,255,.95);padding:22px calc(20px + var(--r)) calc(18px + var(--u)) calc(20px + var(--l));-webkit-overflow-scrolling:touch}
+#tafel h1{font-size:50px;line-height:.95;margin:0 0 14px;font-weight:700;color:var(--rot)}
+#tafel h2{font-size:21px;line-height:1.1;margin:18px 0 8px;font-weight:600}
+.wahl{display:grid;gap:8px}.berg{grid-template-columns:1fr 1fr}.ski{grid-template-columns:repeat(5,1fr);gap:6px}
+.wahl button{min-height:48px;background:var(--eis);border-radius:8px;text-align:left;padding:10px 12px;font-weight:600;line-height:1.2}
+.wahl button small{display:block;font-weight:400;font-size:14px;margin-top:3px}
+.ski button{text-align:center;padding:8px 2px;font-size:14px}
+.wahl button[aria-pressed=true]{background:var(--blau);color:#fff}
+#werte{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;margin-top:10px;font-size:15px}#werte i{display:block;height:8px;border-radius:4px;background:var(--eis);overflow:hidden}#werte i i{background:var(--blau);transition:width .25s}#werte p{grid-column:1/3;margin:0 0 3px}
+#los{width:100%;min-height:56px;margin-top:16px;border-radius:8px;background:var(--rot);color:#fff;font:700 26px/1 "Barlow Condensed",sans-serif}
+#tafel .zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#tafel .zwei button{min-height:48px;border-radius:8px;background:var(--eis);font-weight:600}
+#kleid{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 4px;padding:8px 12px;border-radius:8px;background:var(--eis);text-align:left;line-height:1.2}#kleid b{font-weight:600}#kleid small{display:block;font-size:14px;margin-top:2px}
+#kleidB,.farbe{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid rgba(16,35,60,.25)}
+.reiter{display:flex;gap:4px;margin-bottom:10px}.reiter button{flex:1 1 auto;padding:0 4px;min-height:44px;font-weight:600;font-size:15px;border-bottom:3px solid #d3e0ec}.reiter button[aria-pressed=true]{border-color:var(--rot);color:var(--rot)}
+#teile{display:grid;grid-template-columns:1fr 1fr;gap:8px}#teile button{display:flex;gap:10px;align-items:center;min-height:62px;padding:8px 10px;border-radius:8px;background:var(--eis);text-align:left;font-weight:600;font-size:15px;line-height:1.15}#teile button[aria-pressed=true]{background:var(--blau);color:#fff}#teile small{display:block;font-weight:400;font-size:13px;margin-top:3px}
+.farbe svg{display:block;background:#fff;border-radius:7px}
+.reihe{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.reihe>span{font-weight:600;font-size:14px;margin-right:4px;flex:none}.reihe button{flex:none;min-height:44px;padding:0 12px;border-radius:8px;background:var(--eis);font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap}.reihe button[aria-pressed=true],.reihe button[aria-expanded=true]{background:var(--blau);color:#fff}.reihe i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(16,35,60,.3);box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+#palette button{width:44px;padding:0;border:1px solid rgba(16,35,60,.25)}#palette button[aria-pressed=true]{outline:3px solid var(--rot);outline-offset:-1px}#palette label{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600}#palette input{width:48px;height:44px;padding:0;border:0;background:none}
+#umk .unten{position:sticky;bottom:0;z-index:2;background:#fff;box-shadow:0 32px 0 #fff;padding:8px 0;margin-bottom:-8px}.unten{display:flex;gap:8px;margin-top:4px}.unten button{flex:1;min-height:50px;border-radius:8px;background:var(--eis);font-weight:600}#fertig{background:var(--rot);color:#fff}
+@media (max-width:759px) and (orientation:portrait){#teile{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}#teile button{flex:0 0 178px;scroll-snap-align:center}.reihe{flex-wrap:nowrap;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px;scrollbar-width:none}#umk{margin-top:-4px}}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:5px 6px 5px 0;vertical-align:top;border-top:1px solid #d3e0ec;font-weight:400}th{font-weight:600}
+#pad{font-size:14px;margin:8px 0 0}#quelle{font-size:13px;margin:12px 0 0;color:#46586d}
+#erg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 4px}#erg div{font-size:14px}#erg b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+/* beim Schieben wird die Tafel durchsichtig, damit man die Wirkung sieht */#tafel{transition:background .15s}#tafel.durch{background:rgba(255,255,255,.3)}#tafel.durch>:not(#wetter):not(#wahlen),#tafel.durch #wahlen>:not(#wetter){opacity:.12}#tafel.durch #wetter span{background:rgba(255,255,255,.85);border-radius:6px;padding:2px 8px}
+@media (min-width:760px){#menu{align-items:stretch}#tafel{width:460px;padding-top:30px}}
+@media (max-width:759px) and (orientation:portrait){#tafel{max-height:74%;border-radius:16px 16px 0 0}#tafel h1{font-size:42px;margin-bottom:10px}}
+@media (max-height:480px){#karte{top:calc(100px + var(--o))}#tafel{padding-top:14px}#tafel h1{font-size:34px;margin-bottom:6px}#stick{width:110px;height:110px;margin:-55px;bottom:calc(76px + var(--u))}#tK{bottom:calc(70px + var(--u))}#tS{bottom:calc(16px + var(--u))}#tW{bottom:calc(118px + var(--u))}#tF{right:calc(196px + var(--r));bottom:calc(96px + var(--u))}#tafel h2{margin:10px 0 6px}#tempo b{font-size:46px}#ruf{font-size:30px}}
+/* Startseite: das Spiel ist das Bild, darauf nur das Noetigste */
+#regler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:10px}#regler[hidden]{display:none}#regler label{display:block;font-size:14px}#regler span{display:block}#kilo{margin:0;align-self:center;font:700 26px/1 "Barlow Condensed",sans-serif}#wirk{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:2px 0 4px;font-size:14px}#wirk i{display:block;height:6px;border-radius:3px;background:#d3e0ec;font-style:normal}#wirk span>i{margin-top:5px;overflow:hidden}#wirk i>i{background:var(--rot)}#regler #wirk span{display:block}#skiP{grid-column:1/-1;background:#fff;border-radius:8px;padding:8px 6px}#skiP svg{display:block;width:100%}#regler label b{float:right;font-weight:600}#skiO{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 14px;border-radius:8px;background:var(--eis);font-size:14px;font-weight:600}#skiO:disabled{opacity:.45}#regler input{width:100%;height:32px;margin:0;accent-color:var(--blau)}
+#menu::before{content:"";position:absolute;inset:0;display:none;background:linear-gradient(rgba(9,26,52,.62),rgba(9,26,52,0) 32%),linear-gradient(0deg,rgba(9,26,52,.94) 34%,rgba(9,26,52,0) 66%)}
+#menu[data-s=haus]::before{display:block}
+#unter,#chips,#info,#zurueck,[data-s=haus] #startwahl,[data-s=haus] #wetter,[data-s=haus] #skiwahl,[data-s=haus] #helf,[data-s=haus] #hilfe,[data-s=haus] #quelle,[data-s=start] #wahlen>:not(#startwahl),[data-s=ski] #wahlen>:not(#skiwahl),[data-s=wetter] #wahlen>:not(#wetter),[data-s=helf] #wahlen>:not(#helf),[data-s=hilfe] #wahlen,[data-s=hilfe] summary,:is([data-s=start],[data-s=ski],[data-s=wetter],[data-s=helf]) :is(#hilfe,#quelle),:is([data-s=start],[data-s=ski],[data-s=wetter],[data-s=helf],[data-s=hilfe]) #los,:is([data-s=start],[data-s=ski]) h2{display:none}
+[data-s=haus] #tafel{position:relative;background:none;color:#fff;overflow:visible;max-height:none;padding-top:0;pointer-events:none}[data-s=haus] #tafel :is(button){pointer-events:auto}
+[data-s=haus] #kopf{position:fixed;left:calc(18px + var(--l));top:calc(12px + var(--o));margin:0;color:#fff;font:italic 800 clamp(68px,21vw,104px)/.86 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+[data-s=haus] #unter{display:block;position:fixed;left:calc(20px + var(--l));right:70px;top:calc(18px + var(--o) + clamp(58px,18vw,90px));margin:0;font-size:16px;line-height:1.3;font-weight:500;max-width:380px}
+#unter b{display:block;margin-bottom:5px;font:italic 700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif}@media (max-height:480px){#unter b{font-size:20px;margin-bottom:2px}}
+[data-s=haus] #info{display:grid;place-items:center;position:fixed;right:calc(14px + var(--r));top:calc(14px + var(--o));width:46px;height:46px;border-radius:50%;background:rgba(9,26,52,.55)}#info svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[data-s=haus] #berge{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-s=haus] #berge button{position:relative;height:104px;padding:0 10px 8px;display:flex;align-items:flex-end;overflow:hidden;border-radius:10px;background:#1c4f8f center/cover;font:700 23px/1 "Barlow Condensed",sans-serif;color:#fff;box-shadow:inset 0 -56px 34px -18px rgba(9,26,52,.85),inset 0 0 0 99px rgba(9,26,52,.34)}
+[data-s=haus] #berge button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,inset 0 -46px 22px -14px rgba(200,32,43,.95)}
+#berge [data-b=arl]{background-image:url(berg-arl.jpg)!important}#berge [data-b=frei]{background-image:url(berg-frei.jpg)!important}#berge [data-b=streif]{background-image:url(berg-streif.jpg)!important}
+[data-s=haus] #chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#chips button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-align:left;line-height:1.2}
+#chips button>span:last-child{flex:1}#chips small{display:block;margin:0 0 1px;font-size:13px;color:#c9d9ec}#chips b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kleidB{width:32px;height:32px;border-color:rgba(255,255,255,.5)}
+[data-s=haus] #los{min-height:64px;margin-top:10px;border-radius:10px;font:italic 800 32px/1 "Barlow Condensed",sans-serif}#los:disabled{background:linear-gradient(90deg,var(--rot) var(--p,0%),#6d2a3c 0)}
+:is(#chips,#berge) button:active,#los:active{transform:translateY(1px)}#menu button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+:is([data-s=start],[data-s=ski],[data-s=wetter],[data-s=helf],[data-s=hilfe]) #zurueck{display:block;position:sticky;bottom:calc(-18px - var(--u));z-index:2;width:calc(100% + 40px);margin:14px -20px calc(-18px - var(--u));padding:10px 20px calc(16px + var(--u));background:#fff}
+#zurueck span{display:grid;place-items:center;min-height:52px;border-radius:10px;background:var(--blau);color:#fff;font:700 23px/1 "Barlow Condensed",sans-serif}
+#tafel h1{color:var(--ink)}#wetter h2:first-child{margin-top:4px}[data-s=hilfe] #hilfe{margin:0}
+@media (min-width:760px),(orientation:landscape){#menu[data-s=haus]::before{background:linear-gradient(90deg,rgba(9,26,52,.93) 26%,rgba(9,26,52,0) 66%)}
+[data-s=haus]{align-items:stretch}[data-s=haus] #tafel{width:min(500px,58%);height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(26px + var(--u))}
+[data-s=haus] #kopf{position:static;font-size:clamp(60px,17vh,128px);margin:0}[data-s=haus] #unter{position:static;margin:10px 0 auto}[data-s=haus] #berge button{height:clamp(56px,17vh,130px)}}
+@media (max-height:480px){[data-s=haus] #tafel{padding-top:8px;padding-bottom:calc(10px + var(--u))}[data-s=haus] #kopf{font-size:50px}[data-s=haus] #unter{font-size:14px;margin-top:4px}[data-s=haus] #chips{gap:6px;margin-top:6px}#chips button{min-height:46px;padding:3px 10px}[data-s=haus] #los{min-height:50px;margin-top:6px;font-size:28px}[data-s=haus] #berge button{height:62px}}
+@media (max-height:660px) and (orientation:portrait){[data-s=haus] #berge button{height:78px}#chips button{min-height:50px}}
+</style>
+<div id="menu" data-s="haus"><div id="tafel">
+ <h1 id="kopf">ARC+</h1><p id="unter"><b>Find Your Line</b><span id="unterT"></span></p>
+ <button id="info" aria-label="Steuerung und Quellen"><svg viewBox="0 0 24 24"><path d="M7.500 7h9a4.500 4.500 0 0 1 4.400 3.700l.8 4.300a2.500 2.500 0 0 1-4.400 2L15.500 15h-7l-1.800 2a2.500 2.500 0 0 1-4.400-2l.8-4.300A4.500 4.500 0 0 1 7.500 7zM8 9.700v3M6.500 11.200h3M15.500 11.200h.01M17.500 11.200h.01"/></svg></button>
+ <div id="erg" hidden></div>
+ <div id="wahlen">
+ <div class="wahl berg" id="berge" role="group" aria-label="Berg"><button data-b="arl" aria-pressed="false">Arlberg</button><button data-b="frei" aria-pressed="true">Freier Berg</button><button data-b="streif" aria-pressed="false">Streif</button></div>
+ <div id="chips"><button data-auf="start"><span><small>Startplatz</small><b id="cS"></b></span></button><button data-auf="ski"><span><small>Ski</small><b id="cK"></b></span></button><button data-auf="wetter"><span><small>Wetter</small><b id="cW"></b></span></button><button id="kleid"><span id="kleidB" aria-hidden="true"></span><span><small>Ausrüstung</small><b id="kleidT"></b></span></button><button id="cHb" data-auf="helf" hidden><span><small>Ghost und Fahrhilfe</small><b id="cH"></b></span></button></div>
+ <div id="startwahl"><h2>Start</h2><div class="wahl berg" id="orte"></div></div>
+ <div id="wetter"><h2>Sonnenstand</h2><div id="sonne"><input type="range" id="uhr" min="7.5" max="17.5" step="0.25" aria-label="Uhrzeit für den Sonnenstand"><span id="uhrT"></span></div>
+ <h2 id="neuH">Neuschnee</h2><div id="neusch"><input type="range" id="neu_" min="0" max="100" step="5" aria-label="Neuschnee in Zentimetern"><span id="neuT"></span></div>
+ <h2>Kontrast im Schnee</h2><div id="kontr"><input type="range" id="kon_" min="0" max="100" step="10" aria-label="Kontrast im Schnee, wie deutlich man Wellen und Mulden sieht"><span id="konT"></span></div>
+ <h2>Glitzern</h2><div id="glitz" class="schieb"><input type="range" id="gli_" min="0" max="150" step="10" aria-label="Wie stark der Schnee in der Sonne glitzert"><span id="gliT"></span></div>
+ <div id="pisW" hidden><h2>Pisten am Arlberg</h2><div id="pisB" class="reihe" role="group" aria-label="Pisten einblenden"><button data-p="rand">Ränder</button><button data-p="namen">Namen</button></div><div id="pisZ" class="schieb"><input type="range" id="pis_" min="0" max="90" step="5" aria-label="Transparenz der Pistenränder in Prozent"><span id="pisT"></span></div></div>
+ <h2>Grafik</h2><div id="graf" class="reihe" role="group" aria-label="Grafik"><button data-g="auto">Automatisch</button><button data-g="3">Hoch</button><button data-g="2">Mittel</button><button data-g="1">Einfach</button></div></div>
+ <div id="helf" hidden><h2>Ghost</h2><div id="geistW" class="reihe" role="group" aria-label="Ghost"><button data-gw="aus">Aus</button><button data-gw="vor">Vorläufer</button><button data-gw="best">Bestzeit</button><button data-gw="letzt">Letzte Fahrt</button></div><p id="geistT"></p>
+ <div id="tempZ"><h2>Tempo des Vorläufers</h2><div class="schieb"><input type="range" id="temp_" min="70" max="110" step="1" aria-label="Tempo des Vorläufers in Prozent"><span id="tempT"></span></div></div>
+ <div id="sichZ"><h2>Sichtbarkeit</h2><div class="schieb"><input type="range" id="sich_" min="20" max="100" step="5" aria-label="Sichtbarkeit des Ghosts in Prozent"><span id="sichT"></span></div></div>
+ <h2>Lenkhilfe</h2><div class="schieb"><input type="range" id="lenk_" min="0" max="100" step="5" aria-label="Lenkhilfe in Prozent"><span id="lenkT"></span></div>
+ <h2>Bremshilfe</h2><div class="schieb"><input type="range" id="brems_" min="0" max="100" step="5" aria-label="Bremshilfe in Prozent"><span id="bremsT"></span></div>
+ <h2>Ideallinie im Schnee</h2><div id="lin_" class="reihe" role="group" aria-label="Ideallinie im Schnee"><button data-l="0">Aus</button><button data-l="1">Zeigen</button></div><p>Grün passt, gelb ist knapp, rot ist zu schnell. Mit Lenk- oder Bremshilfe zählt deine Bestzeit extra.</p></div>
+ <div id="skiwahl"><h2 id="skiT">Ski</h2><div class="wahl ski" id="skis"></div><div id="werte"></div></div>
+ </div>
+ <div id="umk" hidden>
+  <div class="reiter" id="reiter" role="group" aria-label="Bereich"></div>
+  <div id="teile" role="group" aria-label="Auswahl"></div>
+  <div id="zusatz" class="reihe" hidden></div><div id="regler" hidden></div><div id="zonen" class="reihe"></div><div id="palette" class="reihe" hidden></div>
+  <div class="unten"><button id="zufall">Zufällig</button><button id="airz" hidden>Airbag auslösen</button><button id="fertig">Fertig</button></div>
+ </div>
+ <button id="los" disabled>Lädt …</button>
+ <div class="zwei" id="zwei" hidden><button id="neu">Neu starten</button><button id="wechsel">Berg und Ski</button><button id="kamera" style="grid-column:1/-1">Kamera einstellen</button><button id="woanders" style="grid-column:1/-1">Woanders aussetzen</button></div>
+ <details id="hilfe"><summary>Steuerung</summary><table><thead><tr><th></th><th>Controller</th><th>PC</th><th>Handy</th></tr></thead><tbody id="tab"></tbody></table><p id="pad">Controller: noch keiner erkannt. Einmal eine Taste drücken.</p></details>
+ <p id="quelle">Streckendaten der Streif: Land Tirol, data.tirol.gv.at (CC BY 4.0). Arlberg: Höhen aus Terrain Tiles (Mapzen, Österreich: data.gv.at), Pisten, Lifte, Wald, Häuser, Straßen und Gewässer © OpenStreetMap-Mitwirkende (ODbL), über OpenSnowMap.</p>
+ <button id="zurueck"><span>Fertig</span></button>
+</div></div>
+<script>/* Ladebalken im Knopf: geladene Skripte zaehlen */{let n=0;addEventListener('load',e=>{if(e.target.src)document.getElementById('los').style.setProperty('--p',Math.min(100,++n*100/41)+'%')},true)}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+/* Ohne 3D-Grafik oder Bibliothek: sagen, was fehlt */
+addEventListener('error',()=>{const b=document.getElementById('los');if(b.disabled){b.textContent=typeof THREE=='undefined'?'3D-Bibliothek nicht geladen, bitte neu öffnen':'3D-Grafik geht hier nicht';b.style.fontSize='18px'}});
+</script>
+<script src="haltung.js"></script>
+<script src="koerper.js"></script><script src="gesicht.js"></script>
+<script src="streifdaten.js"></script>
+<script src="stoff.js"></script><script src="figur.js"></script><script src="ausruestung.js"></script><script src="rennen.js"></script>
+<script src="wegedaten.js"></script><script src="wege.js"></script><script src="geistdaten.js"></script><script src="gelaende.js"></script><script src="schnee.js"></script><script src="berg.js"></script><script src="spurfeld.js"></script><script src="stationen.js"></script><script src="huetten.js"></script><script src="streifbau.js"></script><script src="wald.js"></script><script src="fels.js"></script><script src="naturnah.js"></script><script src="japan.js"></script><script src="spass.js"></script><script src="arlberg.js"></script>
+<script src="steuerung.js"></script>
+<script src="fahrt.js"></script><script src="sturz.js"></script>
+<script src="zufuss.js"></script><script src="spiel.js"></script><script src="licht.js"></script>
+<script src="fahrhilfe.js"></script><script src="geist.js"></script><script>GEIST_DA=1</script><script src="hilfe.js"></script><script src="aussetzen.js"></script>
+<script src="musik.js"></script><script src="einkehr.js"></script><script src="volk.js"></script><script src="wagen.js"></script><script src="leute.js"></script><script src="leben.js"></script><script src="kamera.js"></script><script src="liftfahrt.js"></script><script src="pistennamen.js"></script><script src="pisten.js"></script><script src="mp4.js"></script><script src="film.js"></script><script src="rutsch.js"></script><script src="start.js"></script><script src="tourweg.js"></script><script src="skitour.js"></script><script src="buddy.js"></script>
+</body>
+</html>
+
+</body></html>

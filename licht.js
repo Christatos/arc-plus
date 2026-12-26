@@ -1,0 +1,92 @@
+/* ---------- Bildaufbau: Licht, Himmel, Nachbearbeitung ----------
+   Das Bild entsteht mit hohem Helligkeitsumfang in einem eigenen Puffer. Daraus kommen Umgebungsschatten in Ecken und unter dem Fahrer,
+   ueberstrahlender Schnee, Sonnenstrahlen, Dunst zur Sonne hin und am Ende eine Tonwertkurve wie bei einer Kamera.
+   Stufen: 3 hoch, 2 mittel (ohne Umgebungsschatten), 1 einfach (direkt auf die Leinwand). Auto waehlt nach Geraet und nimmt bei Ruckeln zurueck */
+const GRAFIK=(()=>{let w=speich.lies('grafik','auto');if(!['auto',1,2,3].includes(w))w='auto';return{wahl:w,stufe:w=='auto'?(grob?2:3):w}})();
+/* Tonwertkurve: Farben laufen in hellen Stellen weich nach Weiss, Schatten behalten Farbe. Gilt auch fuer die einfache Stufe */
+THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\([^}]*\}/,`vec3 CustomToneMapping(vec3 color){color*=toneMappingExposure;
+ const mat3 ein=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
+ const mat3 aus=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
+ color=ein*mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956)*color;color=clamp((log2(max(color,vec3(1e-10)))+12.47393)/16.5,0.,1.);
+ vec3 x2=color*color,x4=x2*x2;color=15.5*x4*x2-40.14*x4*color+31.96*x4-6.868*x2*color+.4298*x2+.1191*color-.00232;
+ /* Blick: mehr Tiefe und Farbe */float l=dot(color,vec3(.2126,.7152,.0722));color=pow(max(color,vec3(0.)),vec3(1.36));l=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),l+1.38*(color-l));
+ color=aus*color;color=pow(max(vec3(0.),color),vec3(2.2));color=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187)*color;return clamp(color,0.,1.);}`);
+R3.toneMapping=THREE.CustomToneMapping;
+/* Zwei Schattenkarten: scharf um den Fahrer, eine zweite weit herum, damit auch Baeume, Felsen und Haeuser in der Ferne Schatten werfen */
+{const a='#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',c=THREE.ShaderChunk.lights_fragment_begin,i=c.indexOf(a),j=c.indexOf('#if ( NUM_RECT_AREA_LIGHTS');
+THREE.ShaderChunk.lights_fragment_begin=c.slice(0,i)+`${a}
+ DirectionalLight directionalLight=directionalLights[0];getDirectionalLightInfo(directionalLight,directLight);
+ #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+ if(directLight.visible&&receiveShadow){vec2 q_=abs(vDirectionalShadowCoord[0].xy/vDirectionalShadowCoord[0].w-.5)*2.;float k_=max(q_.x,q_.y),s_=1.;
+  #if NUM_DIR_LIGHT_SHADOWS>1
+  if(k_>.86)s_=getShadow(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,vDirectionalShadowCoord[1]);
+  #endif
+  if(k_<1.)s_=mix(getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]),s_,smoothstep(.86,1.,k_));
+  directLight.color*=s_;}
+ #endif
+ RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+#endif
+`+c.slice(j)}
+const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=GRAFIK.stufe>1;SO2.castShadow=true;{const r=grob?95:150,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=900;SO2.shadow.mapSize.set(grob?1024:2048,grob?1024:2048);SO2.shadow.bias=-.0009;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
+/* ---------- Himmel: Verlauf nach Sonnenstand, Sonnenscheibe, Schleierwolken ---------- */
+{const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};HK.material.dispose();
+HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe;uniform sampler2D rn;
+float w_(vec2 p){return texture2D(rn,p).r*.5+texture2D(rn,p*2.13+.31).r*.27+texture2D(rn,p*4.7+.7).r*.15+texture2D(rn,p*10.3).r*.08;}
+void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0.),a=dot(normalize(e.xy+1e-5),normalize(so.xy+1e-5))*.5+.5;
+ vec3 c=mix(unten,oben,1.-exp(-h*3.4));c=mix(c,unten*1.12,exp(-h*17.)*.65);c=mix(c,warm*.9,tief*exp(-h*6.)*(.2+.8*a*a));
+ /* Streulicht um die Sonne */c+=warm*(pow(s,6.)*.10+pow(s,32.)*.20+pow(s,220.)*.9);
+ /* Schleierwolken, vom Wind gezogen */vec2 q=e.xy/(h+.16);vec2 z=vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6);vec2 v=vec2(w_(z*.05+zeit*.0004),w_(z*.05+.5))-.5;float n=w_(vec2(z.x*.045,z.y*.13)+v*.30+zeit*.0009),m=w_(z*.021+.17+zeit*.0003);
+ float k=smoothstep(.50,.82,n*.62+m*.52)*smoothstep(.02,.22,h)*wo;vec3 wf=mix(unten*1.5,warm*1.15,.45+.4*s)+warm*pow(s,14.)*1.4;c=mix(c,wf,k*.72);
+ c+=warm*scheibe*(smoothstep(.99985,.99994,s)*60.+pow(s,3000.)*5.)*(1.-k*.75);
+ if(e.z<0.)c=mix(c,boden,smoothstep(0.,-.05,e.z)*step(.0001,boden.r));gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`})}
+/* ---------- Spiegelung der Umgebung auf Helm, Brille, Ski und Stoff ---------- */
+const UMGEB=(()=>{const P=new THREE.PMREMGenerator(R3),S=new THREE.Scene(),m=HK.material.clone();m.uniforms={...HK.material.uniforms,boden:{value:new THREE.Color()},scheibe:{value:0}};const k=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),m);S.add(k);let rt=null,w=0;
+ return{neu(){const L=SP.licht;if(!L)return;/* Schnee unter und neben ihm wirft das meiste Licht zurueck */const b=m.uniforms.boden.value;b.copy(SO.color).multiplyScalar(SO.intensity/Math.PI*.8*Math.max(.12,L.z)).add(new THREE.Color().copy(HIM.color).multiplyScalar(HIM.intensity*.22));const n=P.fromScene(S,.02,.1,100);SZ.environment=n.texture;rt?.dispose();rt=n},bald(){clearTimeout(w);w=setTimeout(()=>this.neu(),SZ.environment?160:0)}}})();
+/* ---------- Nachbearbeitung ---------- */
+const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extensions.has('EXT_color_buffer_half_float');if(!ok&&GRAFIK.stufe>1)GRAFIK.stufe=1;
+ const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',K=new THREE.OrthographicCamera(-1,1,1,-1,0,1),Q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),S=new THREE.Scene();Q.frustumCulled=false;S.add(Q);
+ const M=(f,u)=>new THREE.ShaderMaterial({vertexShader:V,fragmentShader:'varying vec2 u;\n'+f,uniforms:u,depthTest:false,depthWrite:false,toneMapped:false}),v=x=>({value:x}),ziel=(o={})=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,...o});
+ let A=null,W=0,H=0,ste=0;const B=[],AO=[ziel({type:THREE.UnsignedByteType}),ziel({type:THREE.UnsignedByteType})],ST=ziel();
+ const proj=v(new THREE.Matrix4()),pinv=v(new THREE.Matrix4()),td=v(null),px=v(new THREE.Vector2());
+ const LAGE_=`uniform sampler2D td;uniform mat4 pinv;float ti_(vec2 p){return texture2D(td,p).x;}vec3 ort_(vec2 p,float z){vec4 q=pinv*vec4(vec3(p,z)*2.-1.,1.);return q.xyz/q.w;}\n`;
+ /* Umgebungsschatten: wie viel Himmel sieht jede Stelle, aus der Tiefe geschaetzt */
+ const mAO=M(LAGE_+`uniform mat4 proj;uniform vec2 px;void main(){float z=ti_(u);if(z>=1.){gl_FragColor=vec4(1.);return;}vec3 p=ort_(u,z);float d=-p.z;if(d>140.){gl_FragColor=vec4(1.);return;}
+  vec3 a=ort_(u+vec2(px.x,0.),ti_(u+vec2(px.x,0.)))-p,b=p-ort_(u-vec2(px.x,0.),ti_(u-vec2(px.x,0.))),c=ort_(u+vec2(0.,px.y),ti_(u+vec2(0.,px.y)))-p,e=p-ort_(u-vec2(0.,px.y),ti_(u-vec2(0.,px.y)));
+  vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));float R=mix(.42,2.6,smoothstep(5.,45.,d)),r=min(R*proj[1][1]/d*.5,.12),w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,o=0.;
+  for(int i=0;i<12;i++){float t=(float(i)+.5)/12.,g=w+float(i)*2.39996;vec2 q=u+vec2(cos(g)*proj[0][0]/proj[1][1],sin(g))*r*sqrt(t)*1.;vec3 s=ort_(q,ti_(q))-p;float l=dot(s,s),k=dot(s,n)-.015-.0016*d;o+=max(0.,k)/sqrt(l+1e-4)*smoothstep(1.,.35,l/(R*R));}
+  o=clamp(1.-o/12.*2.6,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(80.,140.,d)));}`,{td,pinv,proj,px}),
+ mWe=M(LAGE_+`uniform sampler2D t;uniform vec2 ri;void main(){float z=ort_(u,ti_(u)).z,s=0.,g=0.;for(int i=-3;i<=3;i++){vec2 q=u+ri*float(i);float y=ort_(q,ti_(q)).z,k=exp(-abs(y-z)/(.05+.012*abs(z))*2.)*(1.-abs(float(i))*.17);s+=texture2D(t,q).r*k;g+=k;}gl_FragColor=vec4(s/g);}`,{td,pinv,t:v(null),ri:v(new THREE.Vector2())}),
+ mAb=M('uniform sampler2D t;uniform vec2 px;uniform float erst,ex;void main(){vec3 s=vec3(0.);float g=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec3 c=min(texture2D(t,u+px*vec2(i,j)*1.2).rgb,vec3(40.));float k=(i==0?2.:1.)*(j==0?2.:1.);if(erst>.5){float l=max(c.r,max(c.g,c.b))*ex;c*=smoothstep(1.7,4.2,l);k/=1.+l*.25;}s+=c*k;g+=k;}gl_FragColor=vec4(s/g,1.);}',{t:v(null),px:v(new THREE.Vector2()),erst:v(0),ex:v(1)}),
+ mAuf=M('uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 s=texture2D(t,u).rgb*4.;s+=(texture2D(t,u+px*vec2(1.,0.)).rgb+texture2D(t,u-px*vec2(1.,0.)).rgb+texture2D(t,u+px*vec2(0.,1.)).rgb+texture2D(t,u-px*vec2(0.,1.)).rgb)*2.;s+=texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+px*vec2(1.,-1.)).rgb+texture2D(t,u+px*vec2(-1.,1.)).rgb;gl_FragColor=vec4(s/16.*k,1.);}',{t:v(null),px:v(new THREE.Vector2()),k:v(1)}),
+ /* Strahlen: der helle Himmel um die Sonne, von allem davor unterbrochen */
+ mSt=M('uniform sampler2D t,td;uniform vec2 so;void main(){vec2 d=(so-u)/20.;vec2 p=u+d*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 s=vec3(0.);float w=1.;for(int i=0;i<20;i++){if(texture2D(td,p).x>=1.){vec2 e=(p-so)*vec2(1.6,1.);s+=max(min(texture2D(t,p).rgb,vec3(3.))-.35,0.)*w*exp(-dot(e,e)*9.);}w*=.965;p+=d;}gl_FragColor=vec4(s/20.,1.);}',{t:v(null),td,so:v(new THREE.Vector2())}),
+ mEnd=M(LAGE_+THREE.ShaderChunk.tonemapping_pars_fragment.replace('uniform float toneMappingExposure;','uniform float ex;\n#define toneMappingExposure ex')+`
+  uniform sampler2D t,gl,ao,st;uniform vec2 px;uniform float glk,aok,stk,korn;uniform vec3 sv,sf;
+  void main(){vec3 c=texture2D(t,u).rgb;float z=ti_(u);
+   /* leicht schaerfen, in hellen Flaechen nicht */vec3 n=min(texture2D(t,u+vec2(px.x,0.)).rgb,8.)+min(texture2D(t,u-vec2(px.x,0.)).rgb,8.)+min(texture2D(t,u+vec2(0.,px.y)).rgb,8.)+min(texture2D(t,u-vec2(0.,px.y)).rgb,8.);vec3 m=min(c,8.);c=max(c+clamp((m-n*.25)*.38,-.10*m,.12*m),0.);
+   if(z<1.){vec3 p=ort_(u,z);float l=dot(c,vec3(.3,.6,.1)),d=length(p);float a=mix(1.,texture2D(ao,u).r,aok);/* in der Sonne wirkt der Umgebungsschatten schwaecher */c*=mix(vec3(1.),mix(vec3(a),vec3(a*.86+.14,a*.93+.07,1.),.35),mix(1.,.45,smoothstep(.25,1.1,l*ex)));
+    /* Luft zur Sonne hin leuchtet */float s=max(dot(p/d,sv),0.);c+=sf*(pow(s,5.)*.13+pow(s,40.)*.10)*(1.-exp(-d/3200.));}
+   c+=(texture2D(gl,u).rgb)*glk+texture2D(st,u).rgb*stk;
+   vec2 q=(u-.5)*vec2(1.,.9);c*=1.-dot(q,q)*.36;c=CustomToneMapping(c);c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
+   c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy+korn*5.588,vec2(.06711056,.00583715))))-.5)*(1.6/255.);gl_FragColor=vec4(c,1.);}`,{td,pinv,t:v(null),gl:v(null),ao:v(null),st:v(null),px,ex:v(1),glk:v(.05),aok:v(1),stk:v(0),korn:v(0),sv:v(new THREE.Vector3()),sf:v(new THREE.Color())});
+ const weiss1=weiss(255),schwarz=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})(),L=new THREE.Vector3(),lauf=(m,z)=>{Q.material=m;R3.setRenderTarget(z);R3.render(S,K)},gr=new THREE.Vector2();
+ const mass=()=>{R3.getDrawingBufferSize(gr);if(A&&gr.x==W&&gr.y==H&&ste==GRAFIK.stufe)return;W=gr.x;H=gr.y;ste=GRAFIK.stufe;A?.depthTexture?.dispose();A?.dispose();A=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:W*H>4.5e6?2:4,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});A.depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
+  const h=[W>>1,H>>1];AO.forEach(a=>a.setSize(...h));ST.setSize(Math.max(2,W>>2),Math.max(2,H>>2));for(const b of B)b.dispose();B.length=0;for(let i=0,x=W,y=H;i<(ste>2?6:5);i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);const b=ziel();b.setSize(x,y);B.push(b)}};
+ /* weite Schatten: nur neu, wenn er ein Stueck gefahren ist */
+ let sx=1e9,sy=1e9,sl=new THREE.Vector3(),sn=0;const weit=()=>{SO2.visible=GRAFIK.stufe>1&&SO.castShadow;if(!SO2.visible)return;const p=AUS.offen?null:SP.F?.p,l=SP.licht;if(!p||!l)return;if(Math.hypot(p[0]-sx,p[1]-sy)<14&&sl.distanceTo(l)<1e-3&&++sn<150)return;sn=0;sx=p[0];sy=p[1];sl.copy(l);SO2.color.copy(SO.color);SO2.up.set(0,0,1);SO2.shadow.camera.up.set(0,0,1);SO2.target.position.set(p[0],p[1],p[2]);SO2.position.set(p[0]+l.x*420,p[1]+l.y*420,p[2]+l.z*420);SO2.target.updateMatrixWorld();SO2.shadow.needsUpdate=true};
+ let bl=1;
+ return{ok,neuSchatten(){sx=1e9},
+  /* eine Stufe zuruecknehmen, liefert false, wenn es nicht weiter geht */runter(){if(GRAFIK.wahl!='auto'||GRAFIK.stufe<2)return false;GRAFIK.stufe--;return true},
+  zeig(Z,C){weit();HK.material.uniforms.zeit.value=performance.now()/1000%3000;if(GRAFIK.stufe<2){R3.render(Z,C);return}mass();const au=R3.autoClear,sa=R3.shadowMap.autoUpdate;R3.setRenderTarget(A);R3.render(Z,C);R3.shadowMap.autoUpdate=false;
+   td.value=A.depthTexture;proj.value.copy(C.projectionMatrix);pinv.value.copy(C.projectionMatrixInverse);px.value.set(1/W,1/H);const e=mEnd.uniforms,ex=R3.toneMappingExposure;
+   if(ste>2){lauf(mAO,AO[0]);const w=mWe.uniforms;w.t.value=AO[0].texture;w.ri.value.set(2/W,0);lauf(mWe,AO[1]);w.t.value=AO[1].texture;w.ri.value.set(0,2/H);lauf(mWe,AO[0]);e.ao.value=AO[0].texture}else e.ao.value=weiss1;
+   {const a=mAb.uniforms,o=mAuf.uniforms;let q=A.texture,x=W,y=H;B.forEach((b,i)=>{a.t.value=q;a.px.value.set(1/x,1/y);a.erst.value=i?0:1;a.ex.value=ex;lauf(mAb,b);q=b.texture;x=b.width;y=b.height});R3.autoClear=false;mAuf.blending=THREE.AdditiveBlending;mAuf.transparent=true;for(let i=B.length-1;i>0;i--){o.t.value=B[i].texture;o.px.value.set(1/B[i].width,1/B[i].height);o.k.value=.9;lauf(mAuf,B[i-1])}R3.autoClear=au;e.gl.value=B[0].texture;e.glk.value=.030}
+   L.copy(SP.licht||SONNE.value).transformDirection(C.matrixWorldInverse);e.sv.value.copy(L);e.sf.value.copy(SO.color);const vor=L.z<-.02,s=mSt.uniforms.so.value;if(vor){const p=L.clone().applyMatrix4(C.projectionMatrix);s.set(p.x*.5+.5,p.y*.5+.5)}const rand=vor?cl(1-Math.max(Math.abs(s.x-.5),Math.abs(s.y-.5))/.95+.35,0,1):0;if(rand>0&&!window.EINK?.offen){mSt.uniforms.t.value=A.texture;lauf(mSt,ST);e.st.value=ST.texture;e.stk.value=.20*rand}else{e.st.value=schwarz;e.stk.value=0}
+   e.t.value=A.texture;e.ex.value=ex;e.korn.value=(e.korn.value+1)%64;lauf(mEnd,null);R3.shadowMap.autoUpdate=sa}}})();
+/* Wahl im Menue unter Wetter und in der Pause */
+{const e=$('graf'),t=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.g==GRAFIK.wahl)};t();e.onclick=x=>{const b=x.target.closest('button');if(!b)return;const g=b.dataset.g;GRAFIK.wahl=g=='auto'?g:+g;GRAFIK.stufe=BILD.ok?(g=='auto'?(grob?2:3):+g):1;speich.setz('grafik',GRAFIK.wahl);guete=Math.min(devicePixelRatio||1,grob?1.6:2);mittel=16;zaehl=-60;if(!R3.shadowMap.enabled){R3.shadowMap.enabled=SO.castShadow=true;SZ.traverse(o=>{for(const m of o.material?[].concat(o.material):[])m.needsUpdate=true})}mass();BILD.neuSchatten();t()}}
+if(new URLSearchParams(location.search).has('test'))window.bildJetzt=()=>BILD.zeig(SZ,KA);
