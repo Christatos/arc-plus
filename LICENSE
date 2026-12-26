@@ -24,7 +24,9 @@ die Lizenzen der jeweiligen Rechteinhaber:
 - Höhen am Arlberg: Terrain Tiles (Mapzen/AWS), für Österreich data.gv.at
 - Strecke der Streif: Land Tirol - data.tirol.gv.at, CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/
-- Körper, Gesichter, Haare und Haut der Gäste und des Personals: nach Daten
-  von MakeHuman, CC0
-- peerjs.js: PeerJS, MIT-Lizenz, https://github.com/peers/peerjs
+- Gesichter und Frisuren des Fahrers sowie Körper, Gesichter, Haare und Haut
+  der Gäste und des Personals: nach Daten von MakeHuman, CC0
+- Wald am Arlberg, mit Luftbildern abgeglichen: basemap.at, CC BY 4.0
+- peerjs.js: PeerJS, MIT-Lizenz, Text in LIZENZEN.txt
+- schrift.css: Barlow, SIL Open Font License 1.1, Text in LIZENZEN.txt
 - Weitere Bibliotheken, die das Spiel lädt (etwa three.js): deren eigene Lizenz
