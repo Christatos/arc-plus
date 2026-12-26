@@ -88,5 +88,5 @@ $('kamR').onclick=e=>{const b=e.target.closest('button');if(b){SI().nimm(b.datas
 $('kamZ').onclick=()=>{Object.assign(SI().W[SI().v],SI().ARTEN[SI().v].w);SI().merk();REGIE.s=LIFT.s=null;KAM.erst=true;KT.bau()};$('kamF').onclick=()=>KT.zu();$('kamera').onclick=()=>KT.auf();
 /* Knopf oben: tippen wechselt, halten oeffnet die Einstellungen */
 {const b=$('bK');let t=0,lang=false;b.addEventListener('pointerdown',()=>{lang=false;clearTimeout(t);t=setTimeout(()=>{lang=true;KT.auf()},480)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>clearTimeout(t));b.onclick=()=>{if(!lang)SICHT.weiter();lang=false;b.blur()}}
-addEventListener('keydown',e=>{if(e.code!='KeyK'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||window.EINK?.offen||AUS.offen)return;if(e.shiftKey)KT.offen?KT.zu():KT.auf();else if(KT.offen){SICHT.weiter();KT.bau()}else if(SP.z=='faehrt')SICHT.weiter()});
+addEventListener('keydown',e=>{if(e.code!='KeyK'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||window.EINK?.offen||window.LADEN?.offen||AUS.offen)return;if(e.shiftKey)KT.offen?KT.zu():KT.auf();else if(KT.offen){SICHT.weiter();KT.bau()}else if(SP.z=='faehrt')SICHT.weiter()});
 {const o=AUS.oeffne;AUS.oeffne=function(){KT.zu();return o.call(this)}}

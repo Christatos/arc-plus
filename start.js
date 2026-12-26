@@ -8,7 +8,7 @@ window.HAUS={seite:'',px:0,py:0,d:0,t:0,
  zeig(){const z=SP.z;if(z!='menu'||UMK.an)this.seite='';const s=UMK.an?'umk':z!='menu'?z:this.seite||'haus';if($('menu').dataset.s!=s&&s!='hilfe')$('hilfe').open=false;$('menu').dataset.s=s;if(z=='menu'&&!UMK.an)$('kopf').textContent=TITEL[s]||'ARC+';
   $('cS').textContent=aufKarte()?'Auf der Karte':ORTE[wB][wT]?.[0]||'';$('cK').textContent=SKI[wS].n;this.wetter();HELF.da();
   let b=null;if(SP.T&&SP.F&&SP.berg==wB&&!SP.T.start?.frei)b=speich.lies('best-'+(wB=='frei'?'berg5-'+SP.T.nr:wB=='streif'?'streif2':wB)+'-'+wS,null);
-  $('unterT').textContent=TEXT[wB]+(b?'. Deine Bestzeit: '+zt(b):'')},
+  $('unterT').textContent=TEXT[wB]+'. Geldbörse: '+BOERSE.text()+(b?'. Deine Bestzeit: '+zt(b):'')},
  wetter(){const c=+$('neu_').value,r=wB=='streif';$('neuH').hidden=$('neusch').hidden=r;$('cW').textContent=uhrN(UHR)+', '+(r?'Rennpiste':c<5?'kein Neuschnee':c+' cm')},
  /* Der Fahrer steht von vorne im freien Teil des Bildes, auf der Sonnenseite. Ziehen dreht ihn */
  kamera(dt){const F=SP.F,p=F.p,L=SP.licht,W=innerWidth,H=innerHeight,e=$('tafel'),breit=e.offsetWidth<W*.95,haus=!this.seite,
