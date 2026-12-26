@@ -145,3 +145,16 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+=== funk1.js: Musik „Black Diamond“ ===
+
+Black Diamond, Joth, https://opengameart.org/content/black-diamond
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Neu komprimiert und in der Lautstärke angepasst.
+
+=== funk2.js: Musik „Retroracing Beach“ ===
+
+Retroracing Beach, Bogart VGM, https://opengameart.org/content/retroracing-beach
+https://www.facebook.com/BogartVGM/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Neu komprimiert und in der Lautstärke angepasst.
