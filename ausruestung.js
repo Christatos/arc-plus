@@ -13,29 +13,37 @@ const outfit=[
  {n:'Nordkar Höhenlinie',t:'Shell mit Kartendruck',m:4,A:'#e9ecee',B:'#5b84ad',P:'#3f5f80',C:'#e2572c',T:'#22303f',H:['#22303f','#e9ecee'],F:['#e2572c','#f3e3cf']},
  {n:'Nordkar 1992',t:'Anorak, Farbblöcke wie früher',m:2,A:'#5a2f8a',B:'#19a7a0',D:'#f2559a',P:'#22242e',C:'#ffe04a',T:'#1b1530',H:['#19a7a0','#f2559a'],F:['#f2559a','#ffe04a']},
  /* ab hier nur im Sportgeschaeft: p Preis in Euro, wo Orte (A St. Anton, L Lech, Z Zuers). Neue Teile immer hinten anfuegen */
- {n:'Nordkar Enzian',t:'Shell, Schulter abgesetzt',p:590,wo:'AL',m:1,A:'#2b46b8',B:'#e9ecf4',P:'#1b2148',C:'#ff7a3c',T:'#10142a',H:['#1b2148','#2b46b8'],F:['#e9ecf4','#2b46b8']},
- {n:'Nordkar Firn',t:'weite Shell, ganz in Weiß',p:640,wo:'LZ',m:3,A:'#f1f0ec',B:'#d5dbe2',P:'#e6e4de',C:'#c8202b',T:'#30353d',H:['#30353d','#f1f0ec'],F:['#c8202b','#f1f0ec']},
- {n:'Nordkar Gletscher',t:'Daunenjacke, gesteppt',p:790,wo:'LZ',m:5,A:'#7fb6cf',B:'#4d87a6',P:'#22303f',C:'#f4f8fb',T:'#1a2430',H:['#22303f','#7fb6cf'],F:['#22303f','#cfe6f0']},
- {n:'Nordkar Preiselbeere',t:'Latzhose über Fleecehoody',p:520,wo:'AZ',m:6,A:'#e8c9c2',B:'#e8c9c2',P:'#8c1f36',C:'#f3e2b0',T:'#3a121c',H:['#3a121c','#8c1f36'],F:['#8c1f36','#e8c9c2']},
- {n:'Nordkar 1986',t:'Anorak, Farbblöcke wie früher',p:560,wo:'AZ',m:2,A:'#0f9d8a',B:'#f4c61e',D:'#e2392f',P:'#1f2a5a',C:'#ffffff',T:'#141c3c',H:['#1f2a5a','#f4c61e'],F:['#e2392f','#f4c61e']},
- {n:'Nordkar Nachtschicht',t:'Shell, schwarz mit Orange',p:680,wo:'AL',m:0,A:'#17191d',B:'#17191d',P:'#101215',C:'#ff6a1a',T:'#0a0b0d',H:['#101215','#ff6a1a'],F:['#17191d','#ff6a1a']},
- {n:'Nordkar Lärchengold',t:'Daunenjacke, gesteppt',p:760,wo:'A',m:5,A:'#d99a1f',B:'#a86c12',P:'#2f3a2a',C:'#1d2119',T:'#1d2119',H:['#6b4a22','#d99a1f'],F:['#2f3a2a','#e6c06a']},
- {n:'Nordkar Seekarte',t:'Shell mit Kartendruck',p:720,wo:'Z',m:4,A:'#1d5a66',B:'#8fd0c4',P:'#12343c',C:'#ffd34d',T:'#0c2126',H:['#0c2126','#8fd0c4'],F:['#ffd34d','#1d5a66']}];
+ {n:'Nordkar Enzian',t:'Shell, Schulter abgesetzt',p:590,wo:'A',m:1,A:'#2b46b8',B:'#e9ecf4',P:'#1b2148',C:'#ff7a3c',T:'#10142a',H:['#1b2148','#2b46b8'],F:['#e9ecf4','#2b46b8']},
+ {n:'Nordkar Firn',t:'weite Shell, ganz in Weiß',p:640,wo:'L',m:3,A:'#f1f0ec',B:'#d5dbe2',P:'#e6e4de',C:'#c8202b',T:'#30353d',H:['#30353d','#f1f0ec'],F:['#c8202b','#f1f0ec']},
+ {n:'Nordkar Gletscher',t:'Daunenjacke, gesteppt',p:790,wo:'L',m:5,A:'#7fb6cf',B:'#4d87a6',P:'#22303f',C:'#f4f8fb',T:'#1a2430',H:['#22303f','#7fb6cf'],F:['#22303f','#cfe6f0']},
+ {n:'Nordkar Preiselbeere',t:'Latzhose über Fleecehoody',p:520,wo:'A',m:6,A:'#e8c9c2',B:'#e8c9c2',P:'#8c1f36',C:'#f3e2b0',T:'#3a121c',H:['#3a121c','#8c1f36'],F:['#8c1f36','#e8c9c2']},
+ {n:'Nordkar 1986',t:'Anorak, Farbblöcke wie früher',p:560,wo:'A',m:2,A:'#0f9d8a',B:'#f4c61e',D:'#e2392f',P:'#1f2a5a',C:'#ffffff',T:'#141c3c',H:['#1f2a5a','#f4c61e'],F:['#e2392f','#f4c61e']},
+ {n:'Nordkar Nachtschicht',t:'Shell, schwarz mit Orange',p:680,wo:'Z',m:0,A:'#17191d',B:'#17191d',P:'#101215',C:'#ff6a1a',T:'#0a0b0d',H:['#101215','#ff6a1a'],F:['#17191d','#ff6a1a']},
+ {n:'Nordkar Lärchengold',t:'Daunenjacke, gesteppt',p:760,wo:'L',m:5,A:'#d99a1f',B:'#a86c12',P:'#2f3a2a',C:'#1d2119',T:'#1d2119',H:['#6b4a22','#d99a1f'],F:['#2f3a2a','#e6c06a']},
+ {n:'Nordkar Seekarte',t:'Shell mit Kartendruck',p:720,wo:'Z',m:4,A:'#1d5a66',B:'#8fd0c4',P:'#12343c',C:'#ffd34d',T:'#0c2126',H:['#0c2126','#8fd0c4'],F:['#ffd34d','#1d5a66']},
+ {n:'Nordkar Zielschuss',t:'Anorak wie im Rennsport von früher',p:540,wo:'A',m:2,A:'#c8202b',B:'#f4f1ea',D:'#1f2f6b',P:'#1a1f33',C:'#f4c61e',T:'#141826',H:['#1a1f33','#c8202b'],F:['#1f2f6b','#f4f1ea']},
+ {n:'Nordkar Champagner',t:'Daunenjacke, seidig glänzend',p:940,wo:'L',m:5,A:'#dcc9a3',B:'#c4ab7c',P:'#f0ebe0',C:'#8a6a35',T:'#3b2f20',H:['#f0ebe0','#c4ab7c'],F:['#8a6a35','#f0ebe0']},
+ {n:'Nordkar Tannengrün',t:'schmale Shell, Schulter abgesetzt',p:820,wo:'L',m:1,A:'#1f4a3a',B:'#16352a',P:'#e9e2d2',C:'#c99a2e',T:'#0f221b',H:['#6b4a2a','#1f4a3a'],F:['#c99a2e','#1f4a3a']},
+ {n:'Nordkar Lawine',t:'weite Shell, Signalfarbe',p:690,wo:'Z',m:3,A:'#ff5a1c',B:'#2a2e34',P:'#3a4048',C:'#d6ff3e',T:'#15181c',H:['#15181c','#ff5a1c'],F:['#d6ff3e','#2a2e34']},
+ {n:'Nordkar Graphit',t:'Shell mit Kartendruck',p:730,wo:'Z',m:4,A:'#3b4149',B:'#7d8792',P:'#1f2328',C:'#35d0c0',T:'#101215',H:['#1f2328','#35d0c0'],F:['#35d0c0','#1f2328']}];
 const helm=[
  {n:'Gupf Grat, Kalk',t:'mit Schirm',f:'F',a:'#e9e4d8',o:'#1b1e23',r:.62},{n:'Gupf Grat, Moos',t:'mit Schirm, zweifarbig',f:'F',a:'#59643f',b:'#2e3424',o:'#1b1e23',r:.75},{n:'Gupf Grat, Rost',t:'mit Schirm und Kamera',f:'F',a:'#b5552b',b:'#e6d6bd',o:'#241a16',r:.6,cam:1},
  {n:'Gupf Schale, Schwarz',t:'glatt, matt',f:'R',a:'#1a1c20',o:'#2c2f35',r:.7},{n:'Gupf Schale, Eisblau',t:'glatt, glänzend',f:'R',a:'#8fb9d6',o:'#1f2a35',r:.22},{n:'Gupf Schale, Signal',t:'glatt, mit Kamera',f:'R',a:'#f26a1b',o:'#1b1e23',r:.4,cam:1},
- {n:'Gupf Grat, Enzian',t:'mit Schirm, zweifarbig',p:189,wo:'AL',f:'F',a:'#2b46b8',b:'#e9ecf4',o:'#141a30',r:.5},{n:'Gupf Schale, Gold',t:'glatt, glänzend',p:219,wo:'LZ',f:'R',a:'#c99a2e',o:'#241d10',r:.18},{n:'Gupf Schale, Himbeer',t:'glatt, matt',p:149,wo:'AZ',f:'R',a:'#c22a5c',o:'#2a0f18',r:.7},{n:'Gupf Grat, Firn',t:'mit Schirm und Kamera',p:229,wo:'ALZ',f:'F',a:'#f3f4f5',b:'#cfd6dd',o:'#23272d',r:.35,cam:1}];
+ {n:'Gupf Grat, Enzian',t:'mit Schirm, zweifarbig',p:189,wo:'A',f:'F',a:'#2b46b8',b:'#e9ecf4',o:'#141a30',r:.5},{n:'Gupf Schale, Gold',t:'glatt, glänzend',p:219,wo:'L',f:'R',a:'#c99a2e',o:'#241d10',r:.18},{n:'Gupf Schale, Himbeer',t:'glatt, matt',p:149,wo:'A',f:'R',a:'#c22a5c',o:'#2a0f18',r:.7},{n:'Gupf Grat, Firn',t:'mit Schirm und Kamera',p:229,wo:'Z',f:'F',a:'#f3f4f5',b:'#cfd6dd',o:'#23272d',r:.35,cam:1},
+ {n:'Gupf Schale, Rennrot',t:'glatt, glänzend',p:169,wo:'A',f:'R',a:'#c8202b',o:'#f4f1ea',r:.25},{n:'Gupf Schale, Elfenbein',t:'glatt, seidig',p:249,wo:'L',f:'R',a:'#ece3cf',o:'#5a4128',r:.3},{n:'Gupf Grat, Schiefer',t:'mit Schirm, zweifarbig',p:199,wo:'Z',f:'F',a:'#444b54',b:'#23272d',o:'#101215',r:.8}];
 const brille=[
  {n:'Föhnblick Feuer',t:'Rot verspiegelt',g:'#ff5a1f',g2:'#ffc23a',r:'#15181d',b:'#15181d',s:'#f4f1ea'},{n:'Föhnblick Eis',t:'Blau verspiegelt',g:'#1f7dff',g2:'#58e6e0',r:'#eef0f2',b:'#eef0f2',s:'#1d3f77'},
  {n:'Föhnblick Gold',t:'Gold, viel Sonne',g:'#e0a526',g2:'#fff0a0',r:'#15181d',b:'#4a3a18',s:'#ffd873'},{n:'Föhnblick Nordlicht',t:'Grün und Violett',g:'#1fd08a',g2:'#a05cff',r:'#22252b',b:'#5b2f8c',s:'#8ff0c4'},
  {n:'Föhnblick Rosé',t:'helles Glas, flaches Licht',g:'#ff8aa8',g2:'#ffd9c9',r:'#f0e6df',b:'#e78a9e',s:'#ffffff'},{n:'Föhnblick Nacht',t:'schwarz, kaum verspiegelt',g:'#2a2f3a',g2:'#5a6478',r:'#0e1013',b:'#0e1013',s:'#9aa3b2'},
- {n:'Föhnblick Türkis',t:'Türkis verspiegelt',p:149,wo:'AL',g:'#12b5b0',g2:'#b8ffe0',r:'#f3f4f5',b:'#12343c',s:'#b8ffe0'},{n:'Föhnblick Himbeer',t:'Pink verspiegelt',p:149,wo:'LZ',g:'#e01e6a',g2:'#ff9a5a',r:'#2a0f18',b:'#c22a5c',s:'#ffe0ea'},{n:'Föhnblick Weitwinkel',t:'Kupfer, für jedes Wetter',p:189,wo:'AZ',g:'#c4622a',g2:'#ffd9a0',r:'#15181d',b:'#1d2a3a',s:'#ff7a3c'}];
+ {n:'Föhnblick Türkis',t:'Türkis verspiegelt',p:149,wo:'A',g:'#12b5b0',g2:'#b8ffe0',r:'#f3f4f5',b:'#12343c',s:'#b8ffe0'},{n:'Föhnblick Himbeer',t:'Pink verspiegelt',p:149,wo:'L',g:'#e01e6a',g2:'#ff9a5a',r:'#2a0f18',b:'#c22a5c',s:'#ffe0ea'},{n:'Föhnblick Weitwinkel',t:'Kupfer, für jedes Wetter',p:189,wo:'Z',g:'#c4622a',g2:'#ffd9a0',r:'#15181d',b:'#1d2a3a',s:'#ff7a3c'},
+ {n:'Föhnblick Kirsche',t:'Rot verspiegelt, weißes Band',p:139,wo:'A',g:'#d0182c',g2:'#ff9a6a',r:'#f4f1ea',b:'#f4f1ea',s:'#c8202b'},{n:'Föhnblick Champagner',t:'zartes Gold',p:219,wo:'L',g:'#c9a35a',g2:'#fff2d0',r:'#ece3cf',b:'#5a4128',s:'#ece3cf'},{n:'Föhnblick Polar',t:'Eisblau, für tiefen Schnee',p:179,wo:'Z',g:'#3aa0c8',g2:'#d8fbff',r:'#15181d',b:'#15181d',s:'#35d0c0'}];
 const rucksack=[
  {n:'Ohne',t:'nur für kurze Runden'},
  {n:'Zwölfer Air 22 E',t:'Airbag, elektrisch, 22 Liter',l:22,air:1,a:'#d9552b',b:'#1b1e23',c:'#f4f1ea'},{n:'Zwölfer Air 22 E, Nacht',t:'Airbag, elektrisch, 22 Liter',l:22,air:1,a:'#22262e',b:'#111317',c:'#d6ff3e'},
  {n:'Zwölfer Air 32 Tour',t:'Airbag, mit Schaufel, Sonde, Pickel',l:32,air:1,tour:1,a:'#2f6f8f',b:'#1b2530',c:'#ffb52e'},{n:'Zwölfer Air 32, Moos',t:'Airbag, mit Schaufel, Sonde, Pickel',l:32,air:1,tour:1,a:'#626b45',b:'#22251c',c:'#f08a3c'},
  {n:'Zwölfer Zustieg 16',t:'leicht, ohne Airbag',l:16,a:'#d8c9a8',b:'#3b3226',c:'#b5552b'},
- {n:'Zwölfer Air 22 E, Enzian',t:'Airbag, elektrisch, 22 Liter',p:890,wo:'AZ',l:22,air:1,a:'#2b46b8',b:'#141a30',c:'#ffffff'},{n:'Zwölfer Air 32, Firn',t:'Airbag, mit Schaufel, Sonde, Pickel',p:980,wo:'LZ',l:32,air:1,tour:1,a:'#e9ebec',b:'#2b3038',c:'#c8202b'},{n:'Zwölfer Zustieg 16, Nacht',t:'leicht, ohne Airbag',p:149,wo:'AL',l:16,a:'#1b1e23',b:'#0f1114',c:'#ff6a1a'}];
+ {n:'Zwölfer Air 22 E, Enzian',t:'Airbag, elektrisch, 22 Liter',p:890,wo:'Z',l:22,air:1,a:'#2b46b8',b:'#141a30',c:'#ffffff'},{n:'Zwölfer Air 32, Firn',t:'Airbag, mit Schaufel, Sonde, Pickel',p:980,wo:'Z',l:32,air:1,tour:1,a:'#e9ebec',b:'#2b3038',c:'#c8202b'},{n:'Zwölfer Zustieg 16, Nacht',t:'leicht, ohne Airbag',p:149,wo:'A',l:16,a:'#1b1e23',b:'#0f1114',c:'#ff6a1a'},
+ {n:'Zwölfer Zustieg 16, Cognac',t:'leicht, wie aus Leder',p:289,wo:'L',l:16,a:'#8a5530',b:'#3b2616',c:'#e6c98a'},{n:'Zwölfer Air 32, Lawine',t:'Airbag, mit Schaufel, Sonde, Pickel',p:960,wo:'Z',l:32,air:1,tour:1,a:'#ff5a1c',b:'#23272d',c:'#d6ff3e'}];
 /* Ski: vier Formen. L Laenge, a b c Schaufel, Mitte, Ende in mm, sp Aufbiegung der Spitze, rv rh Rocker vorne und hinten (0 bis 100), wp breiteste Stelle vor der Spitze,
    en Ende: 0 gerade abgeschnitten, 1 leicht aufgebogen, 2 Twintip. f: kleine Unterschiede beim Fahren */
 const ski=[
@@ -43,9 +51,11 @@ const ski=[
  {n:'Harsch Linie 108',t:'gerades Ende, für alles abseits',L:1.88,a:138,b:108,c:126,sp:.07,rv:40,rh:5,wp:.17,en:0,f:{R:13.5,wend:1,ruhe:114,sink:.8}},
  {n:'Harsch Tief 116',t:'breit, Ende leicht aufgebogen',L:1.9,a:142,b:116,c:131,sp:.08,rv:64,rh:22,wp:.24,en:1,f:{R:14,wend:1,ruhe:110,sink:.7}},
  {n:'Harsch Spiel 106',t:'Twintip, verspielt',L:1.82,a:136,b:106,c:130,sp:.085,rv:54,rh:35,wp:.17,en:2,f:{R:11.5,wend:1.08,ruhe:102,sink:.8}},
- {n:'Harsch Kante 96',t:'schmal, griffig auf hartem Schnee',p:690,wo:'AL',L:1.8,a:131,b:96,c:117,sp:.055,rv:14,rh:0,wp:.12,en:0,f:{R:13.5,wend:1.05,ruhe:118,sink:.95}},
- {n:'Harsch Wolke 124',t:'sehr breit, nur für Tiefschnee',p:890,wo:'LZ',L:1.92,a:147,b:124,c:137,sp:.09,rv:78,rh:40,wp:.27,en:1,f:{R:15.5,wend:.97,ruhe:108,sink:.6}},
- {n:'Harsch Zirkus 100',t:'Twintip, leicht für Drehungen',p:740,wo:'AZ',L:1.76,a:130,b:100,c:125,sp:.085,rv:46,rh:42,wp:.16,en:2,f:{R:10.8,wend:1.14,ruhe:99,sink:.86}}];
+ {n:'Harsch Kante 96',t:'schmal, griffig auf hartem Schnee',p:690,wo:'A',L:1.8,a:131,b:96,c:117,sp:.055,rv:14,rh:0,wp:.12,en:0,f:{R:13.5,wend:1.05,ruhe:118,sink:.95}},
+ {n:'Harsch Wolke 124',t:'sehr breit, nur für Tiefschnee',p:890,wo:'Z',L:1.92,a:147,b:124,c:137,sp:.09,rv:78,rh:40,wp:.27,en:1,f:{R:15.5,wend:.97,ruhe:108,sink:.6}},
+ {n:'Harsch Zirkus 100',t:'Twintip, leicht für Drehungen',p:740,wo:'A',L:1.76,a:130,b:100,c:125,sp:.085,rv:46,rh:42,wp:.16,en:2,f:{R:10.8,wend:1.14,ruhe:99,sink:.86}},
+ {n:'Harsch Samt 90',t:'edler Pistenski, läuft wie auf Schienen',p:980,wo:'L',L:1.74,a:130,b:90,c:113,sp:.05,rv:10,rh:0,wp:.11,en:0,f:{R:12.5,wend:1.1,ruhe:117,sink:1}},
+ {n:'Harsch Rinne 112',t:'für steile Rinnen, breit und direkt',p:840,wo:'Z',L:1.86,a:139,b:112,c:127,sp:.075,rv:48,rh:10,wp:.19,en:0,f:{R:14,wend:1.02,ruhe:118,sink:.76}}];
 /* Eigene Masse je Modell: l Laenge in cm, b Breite unter der Bindung in mm, v und h Rocker vorne und hinten. Schaufel und Ende wachsen mit der Mitte mit */
 const SKIREG=[['l','Länge',160,205,' cm'],['b','Breite',85,130,' mm'],['v','Rocker vorne',0,100,' %'],['h','Rocker hinten',0,100,' %']];
 const werk=i=>({l:Math.round(ski[i].L*100),b:ski[i].b,v:ski[i].rv,h:ski[i].rh}),skiMass=w=>({...werk(w.ski),...w.m?.[w.ski]});
@@ -59,7 +69,8 @@ const skiWerte=w=>{const S=ski[w.ski],m=skiMass(w),l=(m.l/100-S.L)*10,b=(m.b-S.b
 const dekor=[
  {n:'Pur',d:'pur',a:'#26332d',b:'#3a4a42',c:'#e6dcc3',s1:'#26332d',s2:'#e6dcc3'},{n:'Linie',d:'linie',a:'#ece7dc',b:'#b23a2a',c:'#22252a',s1:'#ece7dc',s2:'#b23a2a'},{n:'Holz',d:'holz',a:'#b98a55',b:'#3a2413',c:'#f1e4cc',s1:'#c9a06a',s2:'#1b1e23'},
  {n:'Kontur',d:'topo',a:'#17605a',b:'#a9d6cb',c:'#e0b04a',s1:'#e9e4d8',s2:'#17605a'},{n:'Dämmerung',d:'berge',a:'#2b1f55',b:'#d9643f',c:'#ffd9a0',s1:'#d9643f',s2:'#2b1f55'},{n:'Streifen',d:'neon',a:'#14161b',b:'#c9e84a',c:'#e0508f',s1:'#c9e84a',s2:'#14161b'},
- {n:'Enzian',p:79,wo:'ALZ',d:'linie',a:'#2b46b8',b:'#ffffff',c:'#ff7a3c',s1:'#2b46b8',s2:'#ffffff'},{n:'Gletscher',p:79,wo:'ALZ',d:'topo',a:'#cfe6f0',b:'#2f7fa6',c:'#e2392f',s1:'#2f7fa6',s2:'#cfe6f0'},{n:'Alpenglühen',p:99,wo:'ALZ',d:'berge',a:'#3a0f2e',b:'#ff7a5a',c:'#fff0c4',s1:'#ff7a5a',s2:'#3a0f2e'}];
+ {n:'Enzian',p:79,wo:'A',d:'linie',a:'#2b46b8',b:'#ffffff',c:'#ff7a3c',s1:'#2b46b8',s2:'#ffffff'},{n:'Gletscher',p:79,wo:'L',d:'topo',a:'#cfe6f0',b:'#2f7fa6',c:'#e2392f',s1:'#2f7fa6',s2:'#cfe6f0'},{n:'Alpenglühen',p:99,wo:'Z',d:'berge',a:'#3a0f2e',b:'#ff7a5a',c:'#fff0c4',s1:'#ff7a5a',s2:'#3a0f2e'},
+ {n:'Rennstreifen',p:79,wo:'A',d:'neon',a:'#f4f1ea',b:'#c8202b',c:'#1f2f6b',s1:'#c8202b',s2:'#f4f1ea'},{n:'Nussholz',p:149,wo:'L',d:'holz',a:'#7a4a28',b:'#e6c98a',c:'#e6c98a',s1:'#7a4a28',s2:'#e6c98a'},{n:'Beton',p:89,wo:'Z',d:'pur',a:'#7d8187',b:'#4a4f55',c:'#ff6a1a',s1:'#4a4f55',s2:'#ff6a1a'}];
 const laenge=[{n:'S, 42 cm',k:.92},{n:'M, 46 cm',k:1},{n:'L, 50 cm',k:1.08}];
 /* Zweite Reihe je Bereich und die Teile, die man einzeln einfaerben kann */
 const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],ZUSATZ={brille:{k:'tuch',n:'Halstuch',l:tuch},ski:{k:'dekor',n:'Deckblatt',l:dekor},rucksack:{k:'laenge',n:'Rückenlänge',l:laenge}};
