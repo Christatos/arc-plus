@@ -2,10 +2,10 @@
    Die Geraete sind ueber PeerJS (WebRTC) direkt verbunden. Wer den Raum aufmacht, ist die Mitte und reicht alles weiter.
    Verschickt wird die fertige Lage aller Koerperteile (dieselben Teile wie im Filmstudio, AUFN.teile), 20 Mal in der Sekunde. Darum sieht jeder die anderen genau so,
    wie sie sich selbst sehen: Schwung, Trick, Sturz, zu Fuss. Gezeigt wird etwas verspaetet und dazwischen weich gerechnet, damit nichts ruckelt.
-   Auf claude.ai sind Verbindungen nach aussen gesperrt, dort bleibt der Knopf weg. Zum Testen: ?peer=host:port nimmt einen eigenen Vermittler */
+   Auf claude.ai sind Verbindungen nach aussen gesperrt, dort fuehrt der Knopf zur eigenen Webadresse. Zum Testen: ?peer=host:port nimmt einen eigenen Vermittler */
 const BUDDY=(()=>{
 const HZ=20,SPAET=130,MAX=4,V=2,NF=34,NT=AUFN.N,LANG=NF*4+NT*16,PRE='arcplus-v2-',ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',FARBE=['#ffb000','#38b6ff','#ff5d7a','#5fd38a'];
-const geht=!/(^|\.)(claude\.ai|claude\.com|claudeusercontent\.com)$/.test(location.hostname)&&typeof RTCPeerConnection!='undefined',Q=new URLSearchParams(location.search);
+const geht=!/(^|\.)(claude\.ai|claude\.com|claudeusercontent\.com)$/.test(location.hostname)&&typeof RTCPeerConnection!='undefined',SEITE='https://christatos.github.io/arc-plus/',Q=new URLSearchParams(location.search);
 const saub=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,14),codeR=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 let peer=null,wirt=false,code='',ich=0,z='aus',fehler='',versuch=0,wtim=0,weltS='',folgt=null,start=null,gen=0;
 const L=new Map(),/* Leitungen: beim Wirt nach Nummer, beim Gast nur 0 */C=new Map(),name=()=>saub(speich.lies('name',''))||'Fahrer '+(ich+1);
@@ -112,6 +112,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bk{min-height:48px;padding:0 16px;border-radius:8px;background:var(--eis);font-weight:600}.bk.h{background:var(--blau);color:#fff}.bk.v{width:100%}
 #bRaum b{display:block;font:700 54px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;margin:2px 0 8px}#bFehl{color:var(--rot);font-weight:600}
 .bL{list-style:none;margin:10px 0;padding:0}.bL li{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;border-top:1px solid #d3e0ec}.bL i{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}#buddy .bL li button,#buP .bL li button{min-height:44px;margin:4px 0}.bL li button:disabled{opacity:.4}.bL small{font-weight:400;font-size:14px;margin-left:auto;text-align:right}
+#bSeite{display:grid;place-items:center;min-height:52px;margin:12px 0;padding:0 16px;border-radius:8px;background:var(--rot);color:#fff;font-weight:600;text-decoration:none}
 #buP{margin-top:8px;display:grid;gap:8px}[data-s=haus] #buP{display:none}
 #buH{display:block;margin-top:4px;font-size:14px}#buH span{display:block;font-variant-numeric:tabular-nums}#buH i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 </style>`);
@@ -119,6 +120,9 @@ const E=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x=='o
 if(geht){$('chips').insertAdjacentHTML('beforeend','<button id="cBu" data-auf="buddy"><span><small>Mit Freunden fahren</small><b id="cBt">Raum öffnen oder beitreten</b></span></button>');$('wahlen').insertAdjacentHTML('beforeend','<div id="buddy"></div>');$('zwei').insertAdjacentHTML('beforebegin','<div id="buP" hidden></div>');document.querySelector('#hud .lo').insertAdjacentHTML('beforeend','<span id="buH"></span>');
  /* beim Tippen soll das Spiel nicht auf Tasten hoeren */for(const n of['keydown','keyup'])$('buddy').addEventListener(n,e=>e.stopPropagation());
  const z0=HAUS.zeig;HAUS.zeig=function(){z0.call(this);if($('menu').dataset.s=='buddy')$('kopf').textContent='Mit Freunden';pausB()}}
+if(!geht){$('chips').insertAdjacentHTML('beforeend','<button id="cBu" data-auf="buddy"><span><small>Mit Freunden fahren</small><b>Im Browser öffnen</b></span></button>');$('wahlen').insertAdjacentHTML('beforeend','<div id="buddy"></div>');
+ const z0=HAUS.zeig;HAUS.zeig=function(){z0.call(this);if($('menu').dataset.s=='buddy')$('kopf').textContent='Mit Freunden'};
+ $('buddy').append(E('p',{textContent:'Hier dürfen sich Geräte nicht direkt verbinden. Gemeinsam fahrt ihr auf der eigenen Seite von ARC+:'}),E('a',{id:'bSeite',href:SEITE,target:'_blank',rel:'noopener',textContent:'ARC+ im Browser öffnen'}),E('p',{textContent:SEITE.replace('https://','')}),E('p',{textContent:'Dort findest du im Menü wieder „Mit Freunden fahren“ und öffnest einen Raum.'}))}
 const link=()=>{const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('raum',code);if(Q.get('peer'))u.searchParams.set('peer',Q.get('peer'));return u.href};
 const teile=async e=>{const b=e.currentTarget,u=link();try{if(grob&&navigator.share){await navigator.share({title:'ARC+',text:'Fahr mit mir am Berg! Raum '+code,url:u});return}await navigator.clipboard.writeText(u);b.textContent='Link kopiert'}catch(x){if(x?.name!='AbortError'){b.textContent='Link steht unten';$('bLink').hidden=false;$('bLink').value=u;$('bLink').select()}}};
 const personen=()=>E('ul',{className:'bL'},...[[ich,name()+' (du)',''],...[...C.values()].sort((a,b)=>a.i-b.i).map(q=>[q.i,q.n,q.st||'am Berg'])].map(([i,n,s])=>{const p=E('i');p.style.background=FARBE[i];return E('li',{},p,n,E('small',{textContent:s}),...(i==ich?[]:[E('button',{className:'bk',textContent:C.get(i)?.hu?'Dazusetzen':'Hinsetzen',disabled:!C.get(i)?.P&&!C.get(i)?.hu,on:()=>hin(i)})]))}));
