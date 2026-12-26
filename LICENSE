@@ -1,0 +1,30 @@
+ARC+ Find Your Line
+
+© 2026 Christoph, alle Rechte vorbehalten.
+
+Der Code ist öffentlich einsehbar, damit das Spiel im Browser läuft. Das ist
+keine Erlaubnis, ihn zu verwenden. Ohne schriftliche Zustimmung darf das Spiel
+weder ganz noch in Teilen kopiert, verändert, weiterverbreitet oder verkauft
+werden. Spielen über den offiziellen Link ist ausdrücklich erlaubt. Gesetzliche
+Rechte und die Rechte aus den Nutzungsbedingungen von GitHub bleiben unberührt.
+
+© 2026 Christoph, all rights reserved. The source is publicly visible, but no
+licence to use, copy, modify, distribute or sell it is granted.
+
+
+Fremde Bestandteile / Third-party material
+
+Der Hinweis oben gilt nicht für fremde Bestandteile und Daten. Für sie gelten
+die Lizenzen der jeweiligen Rechteinhaber:
+
+- Pisten, Wald, Lifte, Häuser, Straßen, Wege und Gewässer am Arlberg sowie
+  Kontrollpunkte der Streif: © OpenStreetMap-Mitwirkende, Open Database
+  License (ODbL), teils über OpenSnowMap
+  https://www.openstreetmap.org/copyright
+- Höhen am Arlberg: Terrain Tiles (Mapzen/AWS), für Österreich data.gv.at
+- Strecke der Streif: Land Tirol - data.tirol.gv.at, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+- Körper, Gesichter, Haare und Haut der Gäste und des Personals: nach Daten
+  von MakeHuman, CC0
+- peerjs.js: PeerJS, MIT-Lizenz, https://github.com/peers/peerjs
+- Weitere Bibliotheken, die das Spiel lädt (etwa three.js): deren eigene Lizenz
