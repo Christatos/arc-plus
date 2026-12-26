@@ -159,5 +159,5 @@ https://www.facebook.com/BogartVGM/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Neu komprimiert und in der Lautstärke angepasst.
 
-Erzählstimmen (stimmen1.js bis stimmen6.js)
+Erzählstimmen (stimmen1.js bis stimmen9.js)
 Künstlich erzeugt mit Piper, Stimme de_CH-swissdial_sg-medium von d41k4n (https://huggingface.co/d41k4n/piper-swissdial), trainiert mit SwissDial v1.1 (ETH Zürich, Media Technology Center). Lizenz CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/): nur nicht kommerziell, mit Namensnennung. Bearbeitet: Klang und Hall. Vor einem Verkauf des Spiels müssen diese Dateien ersetzt werden. Texte: eigene Nacherzählung.
