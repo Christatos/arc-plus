@@ -11,7 +11,7 @@ let peer=null,wirt=false,code='',ich=0,z='aus',fehler='',versuch=0,wtim=0,weltS=
 const L=new Map(),/* Leitungen: beim Wirt nach Nummer, beim Gast nur 0 */C=new Map(),name=()=>saub(speich.lies('name',''))||'Fahrer '+(ich+1);
 /* ---- Aussehen und Welt ---- */
 const farbSaub=f=>{const o={};if(f&&typeof f=='object')for(const k of Object.keys(f).slice(0,80)){if(!/^[a-z_]{1,14}\d{1,3}$/i.test(k)||!f[k]||typeof f[k]!='object')continue;const q={};for(const z of Object.keys(f[k]).slice(0,16))if(/^\w{1,6}$/.test(z)&&z!='__proto__'&&AUSR.FARB.test(f[k][z]))q[z]=f[k][z];o[k]=q}return o};
-const bin=()=>({a:'da',n:name(),k:SP.fig?.kn_||wS,kl:KLEID,re:RENN.w,fa:farbSaub(FARBEN)});
+const bin=()=>({a:'da',n:name(),k:SP.fig?.kn_||wS,kl:KLEID,re:RENN.w,fa:farbSaub(FARBEN),au:AUSSEHEN.w});
 const welt=()=>{const s=SP.berg==wB&&SP.T?.start;return{berg:wB,ort:wT,uhr:UHR,neu:+speich.lies('neuschnee',30),frei:s?.frei?{p:s.p.slice(0,3),psi:s.psi}:null}};
 const zahl=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const stellWelt=async w=>{if(!w||!BERGE.includes(w.berg))return;const nr=++gen;if(HAUS.seite!='buddy'&&HAUS.seite)HAUS.auf('buddy');
@@ -71,10 +71,10 @@ const sende=(dt,hue)=>{if(z!='an'||!L.size||!hue&&!['faehrt','pause','ziel'].inc
 let tick=0,puls=0;setInterval(()=>{const j=performance.now(),pause=j-tick>9000;tick=j;if(z!='an')return;/* Lebenszeichen alle 5 Sekunden. Wer 45 Sekunden schweigt, ist weg; war das eigene Geraet im Schlaf, zaehlt die Zeit neu */if(++puls%5==0)alle({a:'puls'});for(const c of[...L.values()])if(pause)c.da=j;else if(j-c.da>45000){c.emit('close');c.close()}if(z!='an')return;const s=AUS.offen?'sucht auf der Karte':window.EINK?.offen?'in der Hütte':FILM.offen?'im Filmstudio':document.hidden?'kurz weg':SP.z=='menu'?'im Menü':SP.z=='pause'?'macht Pause':SP.z=='ziel'?'im Ziel':LIFT.l?.tour?'geht auf Tour':LIFT.l?'im Lift':'';if(s!=meinS){meinS=s;alle({a:'st',i:ich,s})}
  const b=JSON.stringify(bin());if(b!=binS){binS=b;alle({...bin(),i:ich})}if(wirt&&SP.berg==wB&&SP.F){const w=JSON.stringify(welt());if(w!=weltS){weltS=w;if(SP.z=='menu')alle({a:'welt',w:welt()})}}if(SP.z!='menu')liste()},1000);
 /* ---- Die anderen ---- */
-const rein=(i,o)=>{const k=typeof o.k=='string'&&Object.hasOwn(SKI,o.k)?o.k:'fr',r={a:'da',n:saub(o.n)||'Fahrer '+(i+1),k,kl:AUSR.pruef(o.kl),re:RENN.pruef(o.re),fa:farbSaub(o.fa)},key=JSON.stringify([k,r.kl,r.re,r.fa]);let q=C.get(i);const neu=!q;if(!q){q={i,B:[],st:'',off:null,psi:0,spr:0,spur:band(FARBE[i])};C.set(i,q);ruf(r.n+' ist da')}q.roh=r;
+const rein=(i,o)=>{const k=typeof o.k=='string'&&Object.hasOwn(SKI,o.k)?o.k:'fr',r={a:'da',n:saub(o.n)||'Fahrer '+(i+1),k,kl:AUSR.pruef(o.kl),re:RENN.pruef(o.re),fa:farbSaub(o.fa),au:AUSSEHEN.pruef(o.au)},key=JSON.stringify([k,r.kl,r.re,r.fa,r.au]);let q=C.get(i);const neu=!q;if(!q){q={i,B:[],st:'',off:null,psi:0,spr:0,spur:band(FARBE[i])};C.set(i,q);ruf(r.n+' ist da')}q.roh=r;
  if(q.n!=r.n){q.n=r.n;if(q.schild)entf(q.schild);q.schild=schild(r.n,FARBE[i])}if(q.key!=key){q.key=key;q.neuF=true}if(neu)q.alt=0;zeig();return r};
 const entf=s=>{SZ.remove(s);s.material.map?.dispose();s.material.dispose()};
-const tausch=(r,f)=>{const w=RENN.w,g=RENN.F,k=KLEID,c=FARBEN,s=SP.ski,u=wS;/* Die Bauteile lesen die Ausruestung aus festen Namen: kurz tauschen */try{RENN.w=r.re;RENN.F=r.fa;KLEID=r.kl;FARBEN=r.fa;SP.ski=wS=r.k;return f()}finally{RENN.w=w;RENN.F=g;KLEID=k;FARBEN=c;SP.ski=s;wS=u;AUSR.setzSki(AUSR.skiVon(KLEID))}};
+const tausch=(r,f)=>{const w=RENN.w,g=RENN.F,k=KLEID,c=FARBEN,s=SP.ski,u=wS,h=AUSSEHEN.w,b=AUSSEHEN.bloss;/* Die Bauteile lesen die Ausruestung aus festen Namen: kurz tauschen */try{RENN.w=r.re;RENN.F=r.fa;KLEID=r.kl;FARBEN=r.fa;SP.ski=wS=r.k;AUSSEHEN.w=AUSSEHEN.pruef(r.au);AUSSEHEN.bloss=false;return f()}finally{AUSSEHEN.w=h;AUSSEHEN.bloss=b;RENN.w=w;RENN.F=g;KLEID=k;FARBEN=c;SP.ski=s;wS=u;AUSR.setzSki(AUSR.skiVon(KLEID))}};
 const figur=q=>{q.neuF=false;if(q.fig){SZ.remove(q.fig.g);weg_(q.fig.g)}const r=q.roh;q.fig=tausch(r,()=>new Fahrer(r.k,r.kl,r.fa));
  q.fig.g.traverse(o=>{for(const m of[].concat(o.material||[])){schattig(m);if(m.isMeshStandardMaterial)m.envMapIntensity=.72}});if(q.fig.frei)q.fig.fein(!grob);q.T=AUFN.teile(q.fig);q.fig.g.visible=false;SZ.add(q.fig.g)};
 const weg_=o=>o.traverse(x=>{x.geometry?.dispose();x.skeleton?.dispose();for(const m of x.material?[].concat(x.material):[])m.dispose()});
