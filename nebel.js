@@ -3,7 +3,7 @@
    eine geschaffte Mission einen ganzen Bergteil. Der Nebel liegt im Bild (licht.js, mEnd), auf der kleinen und auf der grossen Karte.
    Solange nicht alles offen ist: kein Absetzen mit dem Heli, Startplaetze und Touren nur dort, wo der Nebel weg ist. Gilt nur am Arlberg */
 const NEBEL=(()=>{const G=8,N=416,MP=6.4989,OA=768,ST=[[1608,1403],[1673,1744],[1907,1487],[1439,1493],[1499,1361],[1483,1316],[1925,1685],[1054,1936],[960,565],[326,353],[200,147],[319,86],[669,1022],[419,995],[1127,1101],[1163,1251]],ERST=9;
-let A=new Uint8Array(N*N),D=null,T=null,tex=null,B=null,Bg=null,aus=speich.lies('nebelaus',false)===true,merk=0,neu=false,stand=0,lx=1e9,ly=1e9,welle=null,anteil=0,frei=0,orte_=new Set(speich.lies('nebelorte',[]));
+let A=new Uint8Array(N*N),D=null,T=null,tex=null,B=null,Bg=null,aus=speich.lies('nebelaus',false)===true,merk=0,neu=false,stand=0,lx=1e9,ly=1e9,welle=null,film_=0,anteil=0,frei=0,orte_=new Set(speich.lies('nebelorte',[]));
 /* Rasterfeld einer Stelle: Pixel der Karte oder Meter im Spiel */
 const fk=(a,b)=>[(a+OA)/G,(b+OA)/G],fm=(x,y)=>{const[NX,NY,OX,OY,mp]=T.raster;return[(x/mp+OX)/G,(OY-y/mp)/G]};
 const speichere=()=>{let s='';for(let i=0;i<A.length;i+=8){let b=0;for(let k=0;k<8;k++)b|=(A[i+k]?1:0)<<k;s+=String.fromCharCode(b)}speich.setz('nebel',btoa(s));merk=0},
@@ -31,7 +31,8 @@ const R={kreis:(a,b,m)=>kreis(...fk(a,b),m/MP/G),stand:()=>stand,anteil:()=>ante
   if(welle){welle.t+=dt;const f=cl(welle.t/welle.d,0,1),s=f*f*(3-2*f);for(const[a,b,m]of welle.K)kreis(...fk(a,b),Math.max(.1,m*s/MP/G));if(f>=1){welle=null;merk=9}}
   const p=SP.F?.p;if(p&&SP.z=='faehrt'&&Math.hypot(p[0]-lx,p[1]-ly)>18){lx=p[0];ly=p[1];kreis(...fm(...p),(window.GESCHICHTE?.laeuft?230:110)/MP/G);ort()}
   if(neu){neu=false;male()}if(merk&&(merk+=dt)>6&&SP.z!='faehrt'||merk>25)speichere()},
- vorBild(C){const w=an()&&!window.EINK?.offen&&!window.LADEN?.offen;U.nebA.value=w?1:0;if(!w)return;U.nebM.value.copy(C.matrixWorld);U.nebN.value.set(AUS.offen&&RAUM.an?0:70,AUS.offen&&RAUM.an?1:300);const c=U.nebF.value.copy(SZ.fog.color);if(!SP.nacht)c.lerp(new THREE.Color('#ffffff'),.35).multiplyScalar(.92);U.nebZ.value=performance.now()/1000%5000}};
+ /* im Vorfilm ist die Sicht frei */vorfilm(){film_=4},
+ vorBild(C){if(film_>0){film_--;U.nebA.value=0;return}const w=an()&&!window.EINK?.offen&&!window.LADEN?.offen;U.nebA.value=w?1:0;if(!w)return;U.nebM.value.copy(C.matrixWorld);U.nebN.value.set(AUS.offen&&RAUM.an?0:70,AUS.offen&&RAUM.an?1:300);const c=U.nebF.value.copy(SZ.fog.color);if(!SP.nacht)c.lerp(new THREE.Color('#ffffff'),.35).multiplyScalar(.92);U.nebZ.value=performance.now()/1000%5000}};
 /* Neue Orte melden und ein kleines Finderlohn geben */
 function ort(){if(aus||!SP.F||LIFT.l)return;const n=SP.T.ort_name();if(!n||n=='Arlberg'||orte_.has(n))return;orte_.add(n);speich.setz('nebelorte',[...orte_]);if(SP.F.t<2||window.GESCHICHTE?.laeuft)return;BOERSE.dazu(20);if(!(SP.rufT>0))ruf(n+' entdeckt','+20 €')}
 lade();

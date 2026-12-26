@@ -159,5 +159,5 @@ https://www.facebook.com/BogartVGM/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Neu komprimiert und in der Lautstärke angepasst.
 
-Erzählstimmen (stimmen1.js)
-Künstlich erzeugt mit Piper (https://github.com/OHF-Voice/piper1-gpl) aus den Stimmen de_DE-thorsten-high (Datensatz Thorsten-Voice, Thorsten Müller, CC0) und de_DE-kerstin-low (Datensatz dataset-voice-kerstin, CC0). Texte: eigene Nacherzählung.
+Erzählstimmen (stimmen1.js, stimmen1b.js)
+Künstlich erzeugt mit Piper (https://github.com/OHF-Voice/piper1-gpl), danach tiefer gelegt, mit angepasster Aussprache und Hall. Stimme de_DE-karlsson-low (M-AILABS Speech Dataset, Copyright (c) 2017-2019 M-AILABS, frei nutzbar; Aufnahmen von LibriVox, gemeinfrei) und de_DE-thorsten-high (Thorsten-Voice, Thorsten Müller, CC0). Texte: eigene Nacherzählung.
