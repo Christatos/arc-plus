@@ -115,7 +115,7 @@ const FILM=(()=>{const NS=AUFN.NS,CH=AUFN.CH,TEMPI=[[.1,'0,1×'],[.25,'0,25×'],
  const ein=(g,w,h)=>{if(W.e=='aus')return;const u=Math.min(w,h)/100,F=SP.F;g.save();g.shadowColor='rgba(6,18,38,.6)';g.shadowBlur=u*1.6;g.fillStyle='#fff';g.textBaseline='alphabetic';const r=u*5;g.textAlign='left';g.font=`italic 800 ${u*9}px "Barlow Condensed","Arial Narrow",sans-serif`;g.fillText('ARC+',r,h-r);if(W.e=='voll'&&!F.fuss_){g.textAlign='right';g.font=`700 ${u*11}px "Barlow Condensed",sans-serif`;const k=String(km(F.tempo()));g.font=`600 ${u*4.4}px Barlow,sans-serif`;const b=g.measureText(' km/h').width;g.fillText('km/h',w-r,h-r);g.font=`700 ${u*11}px "Barlow Condensed",sans-serif`;g.fillText(k,w-r-b,h-r)}g.restore()};
  const masse=(lang_)=>{const v=FO[W.f][1]||innerWidth/innerHeight,g=x=>Math.round(x/2)*2;return v>=1?[g(Math.min(lang_,lang_*1)),g(lang_/v)]:[g(lang_*v),g(lang_)]};
  /* Zeichenflaeche auf w x h umstellen und wieder zurueck */
- const gross=(w,h)=>{R3.setPixelRatio(1);R3.setSize(w,h,false);KA.aspect=w/h;KA.updateProjectionMatrix();for(const s of[GI,FLO])s.m.material.uniforms.h.value=h*.9},klein=()=>mass();
+ const gross=(w,h)=>{R3.setPixelRatio(1);R3.setSize(w,h,false);KA.aspect=w/h;KA.updateProjectionMatrix();for(const s of[GI,FLO,KORN])s.m.material.uniforms.h.value=h*.9},klein=()=>mass();
  const leinwand=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const abzug=(g,w,h)=>{BILD.zeig(SZ,KA);g.drawImage(R3.domElement,0,0,w,h);ein(g,w,h)};
  const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u},frei_=()=>{for(const u of urls)URL.revokeObjectURL(u);urls=[];blob=null;$('fEb').textContent=''};
