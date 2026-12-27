@@ -1,20 +1,21 @@
 'use strict';
 /* Belohnung und Schreck: merkt sich, wie gut die Fahrt war, loest die Jubelgeste nach schoenen Spruengen aus, laesst ihn schreien, wenn ein Sprung
    schiefgeht, und startet nach einer guten Fahrt den Ski-Flip (Ablauf in zufuss.js, Haltungen in fahrt.js) */
-const JUBEL=window.JUBEL={F:null,n:0,sauber:true,im:false,nr:0,
-neu(F){this.F=F;this.n=0;this.sauber=true;this.im=false;this.t0=F.t},
-/* gut: kein Sturz und mindestens zwei schoene Spruenge seit dem Start oder dem letzten Sturz */
-gut(){return this.F==SP.F&&this.sauber&&this.n>=2},
+const JUBEL=window.JUBEL={F:null,n:0,guete:0,pech:0,weg:0,sauber:true,im:false,nr:0,
+neu(F){this.F=F;this.n=this.guete=this.pech=this.weg=0;this.sauber=true;this.im=false;this.t0=F.t},
+/* Die ganze Fahrt muss gut gewesen sein: kein einziger Sturz, mindestens 1200 m Strecke, mindestens drei schoene Spruenge und darunter ein grosser
+   (oder vier schoene), kaum verpatzte Landungen. Auf der Streif ohne Tricks reichen zwei weite Spruenge. Eine Fahrt beginnt beim Start, nach dem Lift und nach dem Anschnallen */
+gut(){const r=SP.T.rennen;return this.F==SP.F&&this.sauber&&this.weg>=1200&&this.n>=(r?2:3)&&(r||this.guete>=4)&&this.pech*2<=this.n},
 schoen(x){const F=SP.F;if(F.drA>.6)return 0;const p=x.trick?.p||0;if(SP.T.rennen)return x.w>=18?1:0;return p>=400||x.w>=45?2:p>=150||x.w>=25&&x.t>1.2?1:0},
 bei(e){const F=SP.F;if(F!=this.F||F.t<this.t0)this.neu(F);
- if(e.a=='sturz'){this.sauber=false;this.n=0;this.still(.4);F.jb=null}
- else if(e.a=='sprung'){this.still(.12);const s=this.schoen(e.x);if(s){this.n++;/* nach einem Sturz zaehlt die Fahrt neu, sobald wieder etwas gelingt */if(!this.sauber&&!F.sturz)this.sauber=true;if(!SP.T.rennen&&!e.x.not)F.jb={t:0,art:s==2?2:this.nr++%2}}}},
+ if(e.a=='sturz'){this.sauber=false;this.still(.4);F.jb=null}
+ else if(e.a=='sprung'){this.still(.12);const s=this.schoen(e.x);if(e.x.not||F.drA>.6&&e.x.w>12)this.pech++;else if(s){this.n++;this.guete+=s;/* gejubelt wird erst ab zwei ganzen Drehungen: eine Faust, ab drei beide Arme */const um=e.x.trick?.um||0;if(!SP.T.rennen&&!e.x.not&&um>=2)F.jb={t:0,art:um>=3?2:this.nr++%2}}}},
 ziel(){if(!this.gut())return false;this.im=true;return true},
-takt(){const F=SP.F;if(!F||SP.z!='faehrt')return;if(F!=this.F||F.t<this.t0)this.neu(F);this.t0=Math.min(F.t,1e9);
+takt(){const F=SP.F;if(!F||SP.z!='faehrt')return;if(F!=this.F||F.t<this.t0)this.neu(F);if(LIFT.l||FUSS.an&&FUSS.an!='ab'){this.neu(F);return}if(!FUSS.an&&!F.sturz)this.weg+=F.tempo()*Math.min(.2,F.t-this.t0);this.t0=F.t;
  if(F.not>0&&F.air&&!this.ruft)this.schrei(cl((F.bis||.5)+.05,.45,2.2));if(!F.air&&this.ruft&&!F.sturz)this.still(.12);
  if(this.im&&F.fertig&&!FUSS.an&&!F.air&&!F.sturz&&!LIFT.l&&F.tempo()<1.25){this.im=false;this.flip(1)}
  else if(this.im&&F.sturz)this.im=false,SP.ende=2.6},
-flip(ziel){FUSS.start('ab');if(FUSS.an!='ab'){if(ziel)SP.ende=.5;return}FUSS.ju={t:0,ziel:!!ziel,los:false,fang:false};this.n=0;ruf('Ski-Flip',ziel?'saubere Fahrt':'Belohnung für eine saubere Fahrt')},
+flip(ziel){FUSS.start('ab');if(FUSS.an!='ab'){if(ziel)SP.ende=.5;return}FUSS.ju={t:0,ziel:!!ziel,los:false,fang:false};this.weg=0;ruf('Ski-Flip','Belohnung für eine starke Fahrt')},
 /* ---- Schrei: Stimme aus Stimmbandpuls und Resonanzen des Vokals A, steigt an, kippt und zittert ---- */
 welle(dauer,g0){const sr=TON.c.sampleRate,n=Math.round(sr*dauer),B=TON.c.createBuffer(1,n,sr),d=B.getChannelData(0),R=[[830,95,1],[1290,120,.75],[2750,170,.42],[3500,230,.26],[4400,320,.12]].map(([f,b,a])=>({f:f*(.97+.06*Math.random()),b,a,y1:0,y2:0}));let ph=0,z=0,zi=0,alt=0,m=0;
  for(let i=0;i<n;i++){const t=i/sr,u=t/dauer;if(i%64==0)zi=Math.random()-.5;z+=(zi-z)*.004;

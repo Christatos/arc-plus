@@ -2,7 +2,7 @@
    Die Seiten (Start, Ski, Wetter, Steuerung) liegen in derselben Tafel. #menu[data-s] sagt, was zu sehen ist:
    haus, start, ski, wetter, hilfe, umk (Umkleide), pause, ziel */
 {const TEXT={arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark',streif:'Kitzbühel, 3,1 km mit Toren und Netzen'},
- TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter',helf:'Ghost und Hilfe',hilfe:'Steuerung',musik:'Radio'};
+ TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter und Grafik',helf:'Ghost und Hilfe',hilfe:'Steuerung',musik:'Musik'};
 window.HAUS={seite:'',px:0,py:0,d:0,t:0,
  auf(s){this.seite=s;$('hilfe').open=s=='hilfe';this.zeig();$('tafel').scrollTop=0;if(!s)$('los').focus({preventScroll:true})},
  zeig(){const z=SP.z;if(z!='menu'||UMK.an)this.seite='';const s=UMK.an?'umk':z!='menu'?z:this.seite||'haus';if($('menu').dataset.s!=s&&s!='hilfe')$('hilfe').open=false;$('menu').dataset.s=s;if(z=='menu'&&!UMK.an)$('kopf').textContent=TITEL[s]||'ARC+';
