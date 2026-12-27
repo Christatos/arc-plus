@@ -1,0 +1,38 @@
+# Optik: was seit dem 27. Dezember 2026 anders ist
+
+Nur Bild. Fahrphysik, Steuerung, Gelenke, Bewegungen und Kollisionen sind unverändert.
+
+## Geändert
+
+| Bereich | Dateien | Neu |
+|---|---|---|
+| Fahrer | `stoff.js`, `koerper.js`, `ausruestung.js`, `figur.js` | schmalere Proportionen, Hände mit Fingern, Helme und Brille neu geformt, Kragen, Kapuze und Gurte bewegen sich mit dem Körper, Knochengewichte auf Summe 1 (keine Zacken an den Umrissen) |
+| Licht | `licht.js`, `spiel.js`, `rennen.js` | Schnee wirft Licht zurück, Schattenseiten nicht mehr dunkelblau |
+| Lifte | `seilbahn.js` (neu), `arlberg.js`, `liftfahrt.js`, `stationen.js` | Sessel, Kabinen, Klemmen, Stützen mit Rollen, Podest und Leiter, Stationshauben, Diensthäuser |
+| Gebäude | `stationen.js`, `huetten.js`, `streifbau.js`, `japan.js`, `berg.js` | Fenster mit Laibung, Dachwerk, Schneelast, Rinnen, Balkone, Türen, Bruchstein, senkrechte und waagrechte Schalung |
+| Geräte | `maschinen.js` (neu) | Pistenraupe, Schneemobil, Schneekanone, Lanze, Bank |
+| Personen | `volk.js`, `leben.js`, `laden.js` | ruhigerer Stoff, Schuhe, Schirmbar, Ski und Jacken im Geschäft |
+
+## Feinheiten nach Abstand
+
+`STATION.Bau` hat drei Ebenen: `s`/`g`/`B` immer, `F`/`BF` nur nah, `BW` nur fern. Die nahe Ebene entsteht erst beim ersten Näherkommen (`Bau.grob`), damit das Laden kurz bleibt. `dichtGeo` legt gleiche Ecken zusammen und speichert Normalen und Farben in 16 Bit.
+Die Geräte aus `maschinen.js` sind keine Hindernisse. Wer das ändert, ändert die Physik.
+
+## Messung (Rechner ohne Grafikkarte, gleiche Kameraplätze am Arlberg)
+
+| Ort | Dreiecke vorher | nachher |
+|---|---|---|
+| Dorf Lech | 2 531 607 | 2 154 596 |
+| Schirmbar | 2 977 318 | 2 682 313 |
+| Liftschlange | 2 886 913 | 2 511 384 |
+| Talstation Kriegerhorn | 1 166 735 | 1 291 623 |
+| Stütze | 1 391 125 | 1 438 081 |
+| Pistenwirt | 2 401 260 | 2 089 627 |
+| Galzigbahn | 2 509 283 | 2 230 865 |
+| Flexenbahn | 1 186 839 | 1 169 358 |
+
+Zeichenaufrufe je Ort zwischen 1 und 11 % mehr. Speicher 646 → 481 MB.
+
+## Nachweis Fahrphysik
+
+Acht Fahrten mit fester Eingabe (alle drei Berge, Freeride, Slalom, Riesentorlauf, Super-G, Abfahrt), je einmal als PC und als Handy, vorher und nachher: Ort, Tempo, Lage, Punkte, Stürze und alle Gelenke sind in jedem Bild bitgleich. Dabei bekommt three.js einen eigenen Zufall, weil es für die Namen seiner Objekte sonst Zahlen aus derselben Reihe verbraucht wie die Stürze. Geländehöhe und Hindernisse um alle Stationen, Hütten, Kirchen und Geschäfte sind gleich.

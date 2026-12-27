@@ -9,7 +9,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
  const mat3 aus=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
  color=ein*mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956)*color;color=clamp((log2(max(color,vec3(1e-10)))+12.47393)/16.5,0.,1.);
  vec3 x2=color*color,x4=x2*x2;color=15.5*x4*x2-40.14*x4*color+31.96*x4-6.868*x2*color+.4298*x2+.1191*color-.00232;
- /* Blick: mehr Tiefe und Farbe */float l=dot(color,vec3(.2126,.7152,.0722));color=pow(max(color,vec3(0.)),vec3(1.36));l=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),l+1.38*(color-l));
+ /* Blick: mehr Tiefe und Farbe */float l=dot(color,vec3(.2126,.7152,.0722));color=pow(max(color,vec3(0.)),vec3(1.36));color+=.035*exp(-11.*color);/* Streulicht: am Schnee ist Schwarz nie ganz schwarz */l=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),l+mix(.80,1.34,smoothstep(.03,.36,l))*(color-l));/* dunkle Stellen nicht noch bunter machen */
  color=aus*color;color=pow(max(vec3(0.),color),vec3(2.2));color=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187)*color;return clamp(color,0.,1.);}`);
 R3.toneMapping=THREE.CustomToneMapping;
 /* Zwei Schattenkarten: scharf um den Fahrer, eine zweite weit herum, damit auch Baeume, Felsen und Haeuser in der Ferne Schatten werfen */
@@ -58,7 +58,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
   vec3 a=ort_(u+vec2(px.x,0.),ti_(u+vec2(px.x,0.)))-p,b=p-ort_(u-vec2(px.x,0.),ti_(u-vec2(px.x,0.))),c=ort_(u+vec2(0.,px.y),ti_(u+vec2(0.,px.y)))-p,e=p-ort_(u-vec2(0.,px.y),ti_(u-vec2(0.,px.y)));
   vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));float R=mix(.42,2.6,smoothstep(5.,45.,d)),r=min(R*proj[1][1]/d*.5,.12),w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,o=0.;
   for(int i=0;i<12;i++){float t=(float(i)+.5)/12.,g=w+float(i)*2.39996;vec2 q=u+vec2(cos(g)*proj[0][0]/proj[1][1],sin(g))*r*sqrt(t)*1.;vec3 s=ort_(q,ti_(q))-p;float l=dot(s,s),k=dot(s,n)-.015-.0016*d;o+=max(0.,k)/sqrt(l+1e-4)*smoothstep(1.,.35,l/(R*R));}
-  o=clamp(1.-o/12.*2.6,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(80.,140.,d)));}`,{td,pinv,proj,px}),
+  o=.16+.84*clamp(1.-o/12.*2.6,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(80.,140.,d)));}`,{td,pinv,proj,px}),
  mWe=M(LAGE_+`uniform sampler2D t;uniform vec2 ri;void main(){float z=ort_(u,ti_(u)).z,s=0.,g=0.;for(int i=-3;i<=3;i++){vec2 q=u+ri*float(i);float y=ort_(q,ti_(q)).z,k=exp(-abs(y-z)/(.05+.012*abs(z))*2.)*(1.-abs(float(i))*.17);s+=texture2D(t,q).r*k;g+=k;}gl_FragColor=vec4(s/g);}`,{td,pinv,t:v(null),ri:v(new THREE.Vector2())}),
  mAb=M('uniform sampler2D t;uniform vec2 px;uniform float erst,ex;void main(){vec3 s=vec3(0.);float g=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec3 c=min(texture2D(t,u+px*vec2(i,j)*1.2).rgb,vec3(40.));float k=(i==0?2.:1.)*(j==0?2.:1.);if(erst>.5){float l=max(c.r,max(c.g,c.b))*ex;c*=smoothstep(1.7,4.2,l);k/=1.+l*.25;}s+=c*k;g+=k;}gl_FragColor=vec4(s/g,1.);}',{t:v(null),px:v(new THREE.Vector2()),erst:v(0),ex:v(1)}),
  mAuf=M('uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 s=texture2D(t,u).rgb*4.;s+=(texture2D(t,u+px*vec2(1.,0.)).rgb+texture2D(t,u-px*vec2(1.,0.)).rgb+texture2D(t,u+px*vec2(0.,1.)).rgb+texture2D(t,u-px*vec2(0.,1.)).rgb)*2.;s+=texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+px*vec2(1.,-1.)).rgb+texture2D(t,u+px*vec2(-1.,1.)).rgb;gl_FragColor=vec4(s/16.*k,1.);}',{t:v(null),px:v(new THREE.Vector2()),k:v(1)}),
@@ -75,7 +75,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
    float wl=texture2D(nebR,(ro+r*min(L,nebN.x<1.?99999.:900.)).xy/(nebN.x<1.?2600.:420.)+r.z*1.7+nebZ*.0016).r;return mix(c,nebF*(.86+.3*wl),f);}
   void main(){vec3 c=texture2D(t,u).rgb;float z=ti_(u);
    /* leicht schaerfen, in hellen Flaechen nicht */vec3 n=min(texture2D(t,u+vec2(px.x,0.)).rgb,8.)+min(texture2D(t,u-vec2(px.x,0.)).rgb,8.)+min(texture2D(t,u+vec2(0.,px.y)).rgb,8.)+min(texture2D(t,u-vec2(0.,px.y)).rgb,8.);vec3 m=min(c,8.);c=max(c+clamp((m-n*.25)*.38,-.10*m,.12*m),0.);
-   if(z<1.){vec3 p=ort_(u,z);float l=dot(c,vec3(.3,.6,.1)),d=length(p);float a=mix(1.,texture2D(ao,u).r,aok);/* in der Sonne wirkt der Umgebungsschatten schwaecher */c*=mix(vec3(1.),mix(vec3(a),vec3(a*.86+.14,a*.93+.07,1.),.35),mix(1.,.45,smoothstep(.25,1.1,l*ex)));
+   if(z<1.){vec3 p=ort_(u,z);float l=dot(c,vec3(.3,.6,.1)),d=length(p);float a=mix(1.,texture2D(ao,u).r,aok);/* in der Sonne wirkt der Umgebungsschatten schwaecher *//* blaeulich nur auf hellem Schnee, dunkle Stoffe wuerden sonst knallblau */c*=mix(vec3(1.),mix(vec3(a),vec3(a*.86+.14,a*.93+.07,1.),.35*smoothstep(.10,.45,l*ex)),mix(1.,.45,smoothstep(.25,1.1,l*ex)));
     /* Luft zur Sonne hin leuchtet */float s=max(dot(p/d,sv),0.);c+=sf*(pow(s,5.)*.13+pow(s,40.)*.10)*(1.-exp(-d/3200.));}
    if(nebA>.5)c=nebel(c,ort_(u,min(z,.99999)),z>=1.);
    c+=(texture2D(gl,u).rgb)*glk+texture2D(st,u).rgb*stk;

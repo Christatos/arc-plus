@@ -6,7 +6,7 @@ const T=[];let da=false,laden=null,ladenP=null;const G_=new Map(),pause=()=>new 
 /* Netz auspacken: Werte liegen als Unterschiede, erst alle unteren, dann alle oberen Bytes */
 const netz=async([n,m,s],mimik)=>{const B=await ausp(s);let o=0;const w16=(k,z,teile)=>{const l=k*z,A=new(teile?Uint16Array:Int16Array)(l);for(let a=0;a<z;a++){let v=0;for(let j=0;j<k;j++){const i=a*k+j;v+=B[o+i]|B[o+l+i]<<8;A[i]=v}}o+=l*2;return A},w8=(z,C,d)=>{const l=n*z,A=new C(l);for(let a=0;a<z;a++){let v=0;for(let j=0;j<n;j++){const i=a*n+j;v=d?v+B[o+i]:B[o+i];A[i]=v}}o+=l;return A};
  const p=w16(n,3),u=w16(n,2,1),r=w16(n,3),x=w16(m,1,1),N=w8(3,Int8Array,1),c=w8(3,Uint8Array),w=w8(4,Uint8Array),b=w8(4,Uint8Array),y=w8(1,Uint8Array),g=new THREE.BufferGeometry(),q=(A,z,f,o=0)=>{const F=new Float32Array(n*z);for(let a=0;a<z;a++)for(let j=0;j<n;j++)F[j*z+a]=A[o+a*n+j]*f;return new THREE.BufferAttribute(F,z)};
- g.setAttribute('position',q(p,3,1/25000));g.setAttribute('normal',q(N,3,1/127));g.setAttribute('uv',q(u,2,1/65535));g.setAttribute('ruh',q(r,3,1/8000));g.setAttribute('color',q(c,3,1/255));g.setAttribute('typ',q(y,1,1));const X=new Uint16Array(n*4);for(let a=0;a<4;a++)for(let j=0;j<n;j++)X[j*4+a]=b[a*n+j];g.setAttribute('skinIndex',new THREE.BufferAttribute(X,4));g.setAttribute('skinWeight',q(w,4,1/255));g.setIndex(new THREE.BufferAttribute(x,1));
+ g.setAttribute('position',q(p,3,1/25000));g.setAttribute('normal',q(N,3,1/127));g.setAttribute('uv',q(u,2,1/65535));g.setAttribute('ruh',q(r,3,1/8000));g.setAttribute('color',q(c,3,1/255));g.setAttribute('typ',q(y,1,1));const X=new Uint16Array(n*4);for(let a=0;a<4;a++)for(let j=0;j<n;j++)X[j*4+a]=b[a*n+j];g.setAttribute('skinIndex',new THREE.BufferAttribute(X,4));{const W=q(w,4,1/255);/* Summe genau 1, sonst wird die Flaeche rau */for(let j=0;j<n;j++){const a=W.array,o=j*4,s=a[o]+a[o+1]+a[o+2]+a[o+3];if(s>0)for(let k=0;k<4;k++)a[o+k]/=s}g.setAttribute('skinWeight',W)}g.setIndex(new THREE.BufferAttribute(x,1));
  /* Mimik: blinzeln und Mund oeffnen */if(mimik){const M=w8(6,Int8Array);g.morphAttributes.position=[q(M,3,.04/127),q(M,3,.04/127,3*n)];g.morphTargetsRelative=true}return g};
 const hole=(datei,name)=>new Promise((ja,nein)=>{const los=async()=>{try{const L=window[name];for(const l of L){const e={mu:l.mu,inv:l.inv.map(m=>new THREE.Matrix4().set(...m,0,0,0,1)),nah:await netz(l.nah,true)};for(const a of['fern','weit'])if(l[a])e[a]=await netz(l[a]);const im=await createImageBitmap(new Blob([bin(l.bild)],{type:'image/webp'})),c=document.createElement('canvas'),q=grob?640:1024;c.width=c.height=q;c.getContext('2d').drawImage(im,0,0,q,q);im.close?.();const t=e.bild=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=grob?2:8;T[l.k]=e;await pause()}window[name]=null;ja()}catch(f){nein(f)}};if(window[name])los();else{window[name+'_DA']=los;const s=document.createElement('script');s.src=datei;s.onerror=()=>nein(new Error(datei));document.head.append(s)}});
 let daP=false;const lade=()=>laden||=hole('gaeste.js','GAESTE').then(()=>{da=true},f=>{laden=null;throw f}),personal=()=>ladenP||=hole('personal.js','PERSONAL').then(()=>{daP=true}).catch(f=>{ladenP=null;throw f});
@@ -16,16 +16,16 @@ const FARB=`float H_=0.,rau_=.88,glz_=0.;
 `,STOFF_=`
  {float T=typ_;vec3 r=ruh_,tx=diffuseColor.rgb,vc=pow(max(vColor.rgb*2.,0.),vec3(2.2)),c=tx;float n1=texture2D(rn,vec2(r.x*.9+r.y*1.3,r.z)*2.1).r,fein=1.-smoothstep(.0006,.004,fwidth(r.z)+fwidth(r.x));
  if(T<.5){c=tx*vc;if(mu>4.5)/* Kimono faerben, Muster bleibt */c=kj*(.12+1.9*dot(tx,vec3(.33)));H_=dot(tx,vec3(.33))*.006;}
- else if(T<2.5){/* Jacke */float h=pow(tx.g,.4545);bool arm=T>1.5,vorne=!arm&&r.y>.0;c=kj;float sch=1.;
+ else if(T<2.5){/* Jacke. Die Falten kommen aus einer groeberen Bildstufe, damit der Stoff weich faellt */float h=pow(texture2D(map,vMapUv,1.9).g,.4545);bool arm=T>1.5,vorne=!arm&&r.y>.0;c=kj;float sch=1.;
   if(mu<.5){if(!arm&&r.z>1.17&&r.z<1.265)c=ks;}else if(mu>1.5&&mu<2.5){if(r.z>1.27||arm&&r.z>1.16)c=ks;}else if(mu>3.5){if(arm)c=ks;}
-  if(mu>.5&&mu<1.5){/* Daunen */float f=fract((r.z+(arm?0.:abs(r.x)*.10)+.010*n1)/.066),q=pow(clamp(4.*f*(1.-f),0.,1.),.5);H_=.016*q+(h-.5)*.016+.003*texture2D(rn,vec2(r.x*7.+r.y*5.,r.z*2.)).r;sch=(.55+.5*smoothstep(0.,.55,q))*(.84+.32*h);rau_=.52;}
-  else{H_=(h-.5)*.045;sch=.62+.76*h;sch*=.94+.12*n1;rau_=.74;}
+  if(mu>.5&&mu<1.5){/* Daunen */float f=fract((r.z+(arm?0.:abs(r.x)*.10)+.010*n1)/.066),q=pow(clamp(4.*f*(1.-f),0.,1.),.5);H_=.015*q+(h-.5)*.012+.003*texture2D(rn,vec2(r.x*7.+r.y*5.,r.z*2.)).r;sch=(.55+.5*smoothstep(0.,.55,q))*(.84+.32*h);rau_=.52;}
+  else{H_=(h-.5)*.036;sch=.72+.56*h;sch*=.94+.12*n1;rau_=.74;}
   H_+=fein*.00016*texture2D(rn,vec2(r.x+r.y,r.z)*46.).r;
   if(!arm){if(vorne){float z=abs(r.x);sch*=1.-.6*(1.-smoothstep(.0035,.006,z));H_+=.0035*(1.-smoothstep(.010,.014,z));sch*=1.-.25*(1.-smoothstep(.0005,.0025,abs(z-.014)));float p=abs(abs(r.x)-.105-(r.z-1.)*.18),k=step(.95,r.z)*step(r.z,1.09);sch*=1.-.55*(1.-smoothstep(.002,.005,p))*k;H_+=.003*(1.-smoothstep(.006,.012,p))*k;}
    sch*=1.-.3*(1.-smoothstep(.002,.007,abs(r.z-.9)));/* Schulternaht */sch*=1.-.22*(1.-smoothstep(.001,.004,abs(r.z-1.36)));if(r.z>1.52)c=mix(c,ks,.55);}
   else{float b=smoothstep(.945,.935,r.z);c=mix(c,ks,b*.5);sch*=1.-.4*(1.-smoothstep(.002,.007,abs(r.z-.94)));sch*=1.-.2*(1.-smoothstep(.001,.004,abs(r.z-1.42)));}
   c*=sch;}
- else if(T<3.5){/* Hose */float h=tx.g>.97?.2+.62*texture2D(rn,vec2(r.x*1.5+r.y*.9,r.z*.62)).r:pow(tx.g,.4545),sch=.6+.8*h;H_=(h-.5)*.042+fein*.0004*texture2D(rn,vec2(r.x+r.y,r.z)*40.).r;sch*=.92+.16*n1;sch*=1.-.35*(1.-smoothstep(.001,.005,abs(r.y+.004)));/* Tasche am Oberschenkel */float ta=max(abs(r.z-.62)-.075,abs(r.y-.03)-.055);sch*=1.-.4*(1.-smoothstep(.001,.004,abs(ta)))*step(.13,abs(r.x));H_+=.004*(1.-smoothstep(-.002,.002,ta))*step(.13,abs(r.x));sch*=1.-.3*(1.-smoothstep(.002,.006,abs(r.z-.17)));c=kh*sch;rau_=.8;}
+ else if(T<3.5){/* Hose */float h=tx.g>.97?.2+.62*texture2D(rn,vec2(r.x*1.5+r.y*.9,r.z*.62)).r:pow(texture2D(map,vMapUv,1.7).g,.4545),sch=.70+.6*h;H_=(h-.5)*.034+fein*.0004*texture2D(rn,vec2(r.x+r.y,r.z)*40.).r;sch*=.92+.16*n1;sch*=1.-.35*(1.-smoothstep(.001,.005,abs(r.y+.004)));/* Tasche am Oberschenkel */float ta=max(abs(r.z-.62)-.075,abs(r.y-.03)-.055);sch*=1.-.4*(1.-smoothstep(.001,.004,abs(ta)))*step(.13,abs(r.x));H_+=.004*(1.-smoothstep(-.002,.002,ta))*step(.13,abs(r.x));sch*=1.-.3*(1.-smoothstep(.002,.006,abs(r.z-.17)));c=kh*sch;rau_=.8;}
  else if(T<5.5){/* Strick */bool rand=T>4.5;c=rand?kn_:km;float a=r.x*(rand?165.:125.),m=abs(sin(a)),z=r.z*170.+(fract(a/6.2832)>.5?1.6:0.);if(!rand&&mu<1.5&&fract(r.z*13.)<.34)c=kn_;H_=fein*(.0032*m+.0008*sin(z));c*=mix(.92,(.5+.55*m)*(.86+.18*sin(z)),fein);rau_=.96;}
  else if(T<6.5){c=vc*.35;rau_=.07;glz_=.9;}
  else if(T<7.5){vec3 n=normalize(wn_);float h=clamp(.5+n.z*.9+n.x*.35,0.,1.);c=mix(vec3(.16,.03,.14),vec3(.62,.2,.03),h)*.7;rau_=.08;glz_=1.1;}
@@ -38,11 +38,11 @@ const FARB=`float H_=0.,rau_=.88,glz_=0.;
  else if(T<15.5){float a=texture2D(rn,vec2(r.x*1.3+r.y*1.3,r.z*.9)).r;c=kn_*(.8+.26*a);H_=.006*a;}
  else if(T<16.5){/* Helm: Schale mit Luftschlitzen */c=km;rau_=.34;glz_=.22;float s=max(abs(abs(r.x)-.034)-.006,abs(fract((r.y+.09)/.062)-.5)*.062-.019);float o=step(.085,r.z);c*=mix(1.,.08+.92*smoothstep(-.001,.002,s),o);H_=-.004*(1.-smoothstep(-.002,.002,s))*o;float k=abs(r.z-.052+r.y*.12);c*=1.-.35*(1.-smoothstep(.001,.003,k));}
  else if(T<17.5){float a=texture2D(rn,vec2(r.x*3.,r.z*6.)).r;c=mix(kn_,km,step(.62,fract(r.z*21.+.2*a)));c*=.62+.6*a;H_=.012*a;}
- else if(T<18.5){c=vc*.32*(.8+.3*n1);rau_=.4;glz_=.08;}
+ else if(T<18.5){/* Schischuh: dunkel, hell oder in der Farbe der Jacke */float w=fract(dot(kj,vec3(7.3,3.1,5.7)));c=w<.5?vec3(.030,.032,.037):w<.72?vec3(.42,.43,.44):mix(ks,vec3(.03),.25);c*=.85+.3*n1;rau_=.34;glz_=.16;}
  else if(T<20.5){c=kj;rau_=.35;glz_=.2;}
  else if(T<21.5){c=ks;rau_=.35;glz_=.2;}
  if(ha_>.5&&T>8.5&&T<9.5){/* Handschuh */c=vec3(.022,.024,.028)*(.7+.6*n1);rau_=.7;}
- diffuseColor.rgb=c;}`,BEULE=`
+ if(T>.5&&T<3.5)c=max(c,vec3(.0125,.013,.0148));diffuseColor.rgb=c;}`,BEULE=`
  {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;vec3 gr=sign(de)*(dFdx(H_)*r1+dFdy(H_)*r2);normal=normalize(abs(de)*normal-clamp(gr,-abs(de)*2.2,abs(de)*2.2));}`,LICHT_=`
  {vec3 V=normalize(vViewPosition),R=reflect(-V,normal);float nv=clamp(dot(normal,V),0.,1.),f5=pow(1.-nv,5.);
  if(typ_>8.5&&typ_<9.5){/* Haut laesst Licht weich hindurch */float nl=dot(normal,directionalLights[0].direction);outgoingLight+=diffuseColor.rgb*vec3(.62,.17,.08)*directionalLights[0].color*(smoothstep(-.45,.45,nl)-max(nl,0.))*.16;outgoingLight+=umwelt_(R)*(.02+.22*f5);}
@@ -51,7 +51,7 @@ const FARB=`float H_=0.,rau_=.88,glz_=0.;
  if(glz_>.0)outgoingLight+=(umwelt_(R)*(.22+.78*f5)+directionalLights[0].color*sonne_(R,240.)*.9)*glz_;}`;
 /* viele: Farben und Haltung je Person, das Skelett kommt aus einem Bild (siehe leute.js) */
 const KNOCH=`uniform highp sampler2D kt;attribute vec4 iF;mat4 kn_h(float b,float z){ivec2 p=ivec2(int(b+.5)*3,int(z+.5));vec4 a=texelFetch(kt,p,0),c=texelFetch(kt,p+ivec2(1,0),0),d=texelFetch(kt,p+ivec2(2,0),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
-mat4 haltung_(){mat4 M=mat4(0.);for(int i=0;i<KNZ;i++){float w=skinWeight[i];if(w>.004)M+=w*(kn_h(skinIndex[i],iF.x)*(1.-iF.z)+kn_h(skinIndex[i],iF.y)*iF.z);}return M;}
+mat4 haltung_(){mat4 M=mat4(0.);float s=0.;for(int i=0;i<KNZ;i++){float w=skinWeight[i];if(w>.004){s+=w;M+=w*(kn_h(skinIndex[i],iF.x)*(1.-iF.z)+kn_h(skinIndex[i],iF.y)*iF.z);}}return M*(1./max(s,.01));}
 `;
 function naehen(s){const o=this.userData,I=o.viele;Object.assign(s.uniforms,o.u);const F='kj,ks,kh,km,kn_',V=`varying vec3 ruh_;varying float typ_;varying vec3 wn_;varying vec2 vUv_;`;
  s.vertexShader=`attribute vec3 ruh;attribute float typ;${V}${I?`attribute vec4 iC;attribute float iN;vec3 fa_(float v){vec3 c=vec3(floor(v/65536.),mod(floor(v/256.),256.),mod(v,256.))/255.;return c*c;}varying vec3 ${F};varying float mu;varying float ha_;${I=='weit'?'\n#define KNZ 2':'\n#define KNZ 4'}\nattribute vec4 skinIndex,skinWeight;\n${KNOCH}`:''}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n ruh_=ruh;typ_=typ;vUv_=uv;wn_=mat3(modelMatrix)*objectNormal;${I?'transformed=(HM_*vec4(transformed,1.)).xyz;kj=fa_(iC.x);ks=fa_(iC.y);kh=fa_(iC.z);km=fa_(iC.w);kn_=fa_(iN);mu=iF.w;ha_=0.;if(mu>9.5){mu-=10.;ha_=skinIndex.x>14.5&&skinIndex.x<16.5?1.:0.;}':''}`);

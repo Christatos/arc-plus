@@ -19,6 +19,26 @@ body.raum #aus{background:none}body.raum #aK{cursor:grab}body.raum #menu,body.ra
 .tu{display:flex;gap:8px}#aus .fuss.zwei{grid-template-columns:1fr}.zwei .tu>*{flex:1}@media(min-width:700px){#aus .fuss.zwei{width:min(600px,calc(100% - 24px));grid-template-columns:1fr auto}}
 #aZw{min-height:52px;padding:0 18px;border-radius:8px;background:var(--blau);color:#fff;font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap}#aus .kopf .kp{display:inline-grid;font-size:13px;line-height:1}#aus .tu .kp{margin-right:7px}
 #aLos{min-height:52px;padding:0 20px;border-radius:8px;background:var(--rot);color:#fff;font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+/* Handy: die Karte ist das Wichtigste. Oben nur zwei schmale Schalter, unten eine Zeile, der Hinweis verschwindet von selbst */
+@media (pointer:coarse) and (max-width:699px),(pointer:coarse) and (max-height:520px){
+#aus#aus .kopf{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:none;border-radius:0;width:auto;max-width:calc(100% - 72px - var(--l) - var(--r))}
+#aus#aus .kopf .um{display:flex;flex:none!important;margin:0;padding:2px;gap:2px;border-radius:20px;background:rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(16,35,60,.25)}
+#aus#aus .kopf .um button{min-height:38px;padding:0 10px!important;border-radius:18px;font-size:14px!important}
+#aus#aus #aH{position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:min(300px,calc(100vw - 90px));padding:5px 10px;border-radius:8px;background:rgba(16,35,60,.8);color:#fff;font-size:13px;opacity:0;visibility:hidden}#aus#aus #aH.da{animation:aHin 5s both}
+#aus#aus #aP,#aus#aus #aM{display:none}#aus#aus #aE{top:calc(64px + var(--o))}#aus#aus .kn{width:44px;height:44px;background:rgba(16,35,60,.7)}
+#aus#aus .fuss{padding:6px 6px 6px 12px;gap:4px 10px;bottom:calc(8px + var(--u));background:rgba(255,255,255,.92)}#aus#aus .fuss.zwei{grid-template-columns:minmax(0,1fr) auto;width:min(440px,calc(100% - 24px - var(--l) - var(--r)))}
+#aus#aus .fuss>div[role=status]{min-width:0}#aus#aus .fuss b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aus#aus .fuss [role=status] span{font-size:13px;line-height:1.2;display:block}
+#aus#aus .fuss:not(#tourF) .tu{gap:6px}#aus#aus .fuss:not(#tourF) .tu button{min-height:44px;padding:0 12px;font-size:18px}
+#aus#aus #aLeg{flex-wrap:wrap;justify-content:space-between;gap:2px 3px;font-size:11px;letter-spacing:-.01em}#aus#aus #aLeg i{width:9px;height:9px;margin-right:2px;vertical-align:-1px}
+#aus#aus #aL:not([hidden]){left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:calc(8px + var(--u));width:min(440px,calc(100% - 24px - var(--l) - var(--r)));max-height:none;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;background:rgba(255,255,255,.92)}
+#aus#aus #aL>b{display:none}#aus#aus #aL label{min-height:38px;font-size:14px;line-height:1.1;gap:8px}#aus#aus #aL label[hidden]{display:none}#aus#aus #aL input{width:20px;height:20px}#aus#aus #aL p{grid-column:1/-1;margin:2px 0 0;font-size:11.5px}
+#aus#aus:has(#aL:not([hidden])) .fuss{display:none!important}
+body.plan #aus#aus #tourF{gap:4px;padding-top:7px}#aus#aus #tourF .ts{gap:8px;align-items:center}#aus#aus #tourF #tNeu{min-height:42px;padding:0 12px;font-size:14px}
+#aus#aus #tourF>p,#aus#aus #tourF>small{margin:0;font-size:11px;line-height:1.2}#aus#aus #tourF .tu{gap:6px}#aus#aus #tourF .tu button{min-height:44px;font-size:14px}#aus#aus #tourF .tu #tLos{font-size:19px}#aus#aus #tourF .tu button:disabled{display:none}#aus#aus #tourF #tPr{height:34px}
+}
+@media (pointer:coarse) and (max-width:374px){#aus#aus .kopf .um button{padding:0 7px!important}}
+@media (pointer:coarse) and (max-height:520px) and (min-width:520px){#aus#aus #aL:not([hidden]){grid-template-columns:repeat(3,auto);width:min(560px,calc(100% - 24px))}#aus#aus #aH{max-width:none}}
+@keyframes aHin{0%{opacity:0;visibility:visible}5%,85%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 #hud #bA{position:absolute;right:calc(12px + var(--r));top:calc(64px + var(--o));width:46px;height:46px;border-radius:50%;background:rgba(16,35,60,.5);display:grid;place-items:center;pointer-events:auto}
 #orte .karte{grid-column:1/-1}#orte .karte small{display:block}
 </style>
@@ -31,6 +51,7 @@ body.raum #aus{background:none}body.raum #aK{cursor:grab}body.raum #menu,body.ra
 <div id="aL" hidden><b>Ebenen</b><label><input type="checkbox" data-e="n">Geländeneigung</label><label><input type="checkbox" data-e="g">Gefahrenzonen</label><label id="aLz"><input type="checkbox" data-e="z">Lifte und Hütten</label><label id="aLp"><input type="checkbox" data-e="p">Pisten und Liftseile</label><label><input type="checkbox" data-e="o">Namen</label><p>Neigung und Gefahren gelten nur fürs Spiel, nicht für echte Touren.</p></div>
 <div class="fuss"><div id="aLeg" hidden></div><div role="status"><b id="aO"></b><span id="aI"></span></div><div class="tu"><button id="aZw" hidden></button><button id="aLos">Hier aussetzen</button></div></div></div>`);
 $('hud').insertAdjacentHTML('beforeend','<button id="bA" aria-label="An anderer Stelle aussetzen"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg></button>');
+/* schmaler Bildschirm mit Fingerbedienung */const HANDY=matchMedia('(pointer:coarse) and (max-width:699px),(pointer:coarse) and (max-height:520px)');
 const AUS={drei:speich.lies('aus3d',true)!==false,offen:false,T:null,m:5,cx:0,cy:0,pin:null,ka:new Map(),bau:null,neu:true,alt:{},sch:new Map(),v:[0,0],zl:0,regt:false,
  /* d = 1: Norden oben. Am freien Berg und auf der Streif geht es nach Norden hinunter, dort steht der Gipfel oben */
  sx(x){return this.W/2+this.d*(x-this.cx)/this.m},sy(y){return this.H/2-this.d*(y-this.cy)/this.m},
@@ -57,7 +78,7 @@ const AUS={drei:speich.lies('aus3d',true)!==false,offen:false,T:null,m:5,cx:0,cy
  /* Ort des Fahrers wiederherstellen, die Abfrage der Namen verstellt ihn */
  ruhe(){const T=this.T,F=SP.F;if(T.naechst&&T.kurs)T.setz(T.kurs.naechst(F.p[0],F.p[1])[0]);T.ort(F.p)},
  rahmen(){const T=this.T;if(T.kurs){let a=1e9,b=1e9,c=-1e9,e=-1e9;for(let s=0;s<=T.kurs.ende;s+=20){const p=T.kurs.pkt(s,0);a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);e=Math.max(e,p[1])}this.R=[a-60,b-60,c+60,e+60]}else if(T.karte3)this.R=T.karte3.R;else{const N=ARL.nx;this.R=[T.wx(ARL.x0),T.wy(ARL.ny+ARL.y0),T.wx(N+ARL.x0),T.wy(ARL.y0)]}},
- /* Platz fuer den Kopf der Karte und die Nadel */ob(){return this.W<700?125:48},
+ /* Platz fuer den Kopf der Karte und die Nadel */ob(){return HANDY.matches?58:this.W<700?125:48},
  klemm(){this.m=cl(this.m,.45,this.mx);const R=this.R;const w=this.W/2*this.m,h=this.H/2*this.m,f=95*this.m,t=this.ob()*this.m,k=(v,a,b)=>a>b?(a+b)/2:cl(v,a,b),o=this.d>0?[f,t]:[t,f];this.cx=k(this.cx,R[0]+w,R[2]-w);this.cy=k(this.cy,R[1]+h-o[0],R[3]-h+o[1]);this.neu=true},
  zoom(f,X=this.W/2,Y=this.H/2){const a=this.ort(X,Y);this.m=cl(this.m*f,.45,this.mx);const b=this.ort(X,Y);this.cx+=a[0]-b[0];this.cy+=a[1]-b[1];this.klemm()},
  /* Knoepfe: auf die Nadel zu, wenn sie im Bild ist */stufig(f){if(this.drei){RAUM.stufig(f);return}const X=this.sx(this.pin.p[0]),Y=this.sy(this.pin.p[1]);if(X>0&&Y>0&&X<this.W&&Y<this.H)this.gleit(f,X,Y);else this.gleit(f,this.W/2,this.H/2)},
@@ -125,7 +146,7 @@ const LAGE={z:speich.lies('aus-z',true),n:speich.lies('aus-n',false),g:speich.li
  u:{lyT:{value:null},lyB:{value:new THREE.Vector4(0,0,1,1)},lyA:{value:new THREE.Vector2()}},
  auf(j){$('aL').hidden=!j;$('aE').setAttribute('aria-expanded',j)},
  um(k,w){this[k]=w??!this[k];speich.setz('aus-'+k,this[k]);if(RAUM.bunt)RAUM.bunt.visible=this.p;this.zeig()},
- zeig(){for(const e of document.querySelectorAll('[data-e]'))e.checked=this[e.dataset.e];$('aLp').hidden=!AUS.T?.LI;$('aLz').hidden=!AUS.ziele().length;const L=[],c=f=>`<i style="background:rgb(${f})"></i>`;if(this.n)for(const[,t,f]of this.KL)L.push(`<span>${c(f)}${t}</span>`);if(this.g){L.push(`<span>${c(this.FE)}Fels</span>`);if(!AUS.T?.kurs)L.push(`<span>${c(this.AB)}Absturz darunter</span>`);else L.push(`<span>${c(this.AB)}Sprungkante</span>`)}if(AUS.T?.kurs&&this.g)L.splice(L.length-2,1);
+ zeig(){for(const e of document.querySelectorAll('[data-e]'))e.checked=this[e.dataset.e];$('aLp').hidden=!AUS.T?.LI;$('aLz').hidden=!AUS.ziele().length;const L=[],c=f=>`<i style="background:rgb(${f})"></i>`;if(this.n)for(const[,t,f]of this.KL)L.push(`<span>${c(f)}${HANDY.matches?t.replace(' bis ','–').replace('über ','&gt;'):t}</span>`);if(this.g){L.push(`<span>${c(this.FE)}Fels</span>`);if(!AUS.T?.kurs)L.push(`<span>${c(this.AB)}${HANDY.matches?'Absturz':'Absturz darunter'}</span>`);else L.push(`<span>${c(this.AB)}Sprungkante</span>`)}if(AUS.T?.kurs&&this.g)L.splice(L.length-2,1);
   if((this.n||this.g)&&(this.T!=AUS.T||!this.D))L.push('<span>wird berechnet …</span>');$('aLeg').hidden=!L.length;$('aLeg').innerHTML=L.join('');this.bild=null;const fertig=this.D&&this.T==AUS.T;this.u.lyA.value.set(this.n&&fertig&&RAUM.an?1:0,this.g&&fertig&&RAUM.an?1:0);const pi=this.p&&RAUM.an&&!!AUS.T.PM;PISTE.u.lyZ.value=pi?1:0;if((this.n||this.g)&&fertig&&RAUM.an||pi)this.einbau();RAUM.wach=Math.max(RAUM.wach,8);AUS.neu=true},
  takt(ms){const T=AUS.T;if(!this.n&&!this.g||this.T==T&&this.D)return;if(this.T!=T){this.T=T;this.D=null;this.bau=this.rechne(T)}const t=performance.now();do{const r=this.bau.next();if(r.done){this.D=r.value;this.bau=null;const D=this.D,x=new THREE.DataTexture(D.px,D.NX,D.NY);x.magFilter=x.minFilter=THREE.LinearFilter;x.needsUpdate=true;this.u.lyT.value?.dispose();this.u.lyT.value=x;this.u.lyB.value.set(D.x0-D.d/2,D.y0-D.d/2,D.NX*D.d,D.NY*D.d);this.zeig();if(AUS.wahl)AUS.waehle(AUS.wahl);else if(AUS.pin)AUS.setz(AUS.pin.p[0],AUS.pin.p[1]);return}}while(performance.now()-t<ms)},
  *rechne(T){let NX,NY,d,x0,y0,z,gx,gy;const S=new Uint8Array(4);
@@ -229,3 +250,4 @@ $('a3').onclick=()=>{if(!AUS.drei){RAUM.vonKarte();AUS.modus(true)}};$('a2').onc
 $('aE').onclick=()=>LAGE.auf($('aL').hidden);$('aL').onchange=e=>LAGE.um(e.target.dataset.e,e.target.checked);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(e.code=='KeyM')AUS.offen?AUS.zu():AUS.oeffne();else if(AUS.offen&&(e.key=='+'||e.key=='-'))AUS.stufig(e.key=='+'?.7:1/.7);else if(AUS.offen&&(e.code=='KeyN'||e.code=='KeyG'))LAGE.um(e.code=='KeyN'?'n':'g')});
 addEventListener('resize',()=>{if(AUS.offen){AUS.mass();AUS.klemm();RAUM.wach=60}});
+/* Hinweis bei jedem neuen Text und beim Oeffnen kurz zeigen */new MutationObserver(()=>{const h=$('aH');if($('aus').hidden)return;h.classList.remove('da');void h.offsetWidth;h.classList.add('da')}).observe($('aH'),{childList:true,characterData:true,subtree:true});

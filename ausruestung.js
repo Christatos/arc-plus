@@ -143,14 +143,14 @@ const gewandNetze=()=>fest.gewand||=(()=>{const q=koerperGeo('frei'),{o,B}=ruhe(
  for(let i=0;i<n;i++)for(let j=0;j<3;j++)P[i*3+j]=lies(c,i,j);const zo=new Int8Array(N*4),si=new Uint8Array(N*4),sw=new Uint8Array(N*4);zo.set(Z);si.set(SI);sw.set(SW);for(let i=0;i<n;i++)zo[i*4+3]=-127;
  const E=new Uint32Array(ne*2);for(let e=0;e<ne;e++){const a=Math.floor(U[e]/65536),b=U[e]%65536,k=n+e;E[e*2]=a;E[e*2+1]=b;for(let j=0;j<3;j++)P[k*3+j]=(P[a*3+j]+P[b*3+j])/2+mi[e*3+j]*STOFF.ms;for(let j=0;j<4;j++)zo[k*4+j]=(zo[a*4+j]+zo[b*4+j])/2;const M=[];for(const x of[a,b])for(let j=0;j<4;j++){const w=SW[x*4+j],g=SI[x*4+j];if(!w)continue;const f=M.find(y=>y[0]==g);f?f[1]+=w:M.push([g,w])}M.sort((x,y)=>y[1]-x[1]);const S=M.slice(0,4).reduce((x,y)=>x+y[1],0);for(let j=0;j<4&&j<M.length;j++){si[k*4+j]=M[j][0];sw[k*4+j]=Math.round(M[j][1]/S*255)}}
  for(let i=0;i<ns;i++){const k=nf+i;for(let j=0;j<3;j++)P[k*3+j]=lies(sp,i,j);for(let j=0;j<4;j++){si[k*4+j]=ssi[i*4+j];sw[k*4+j]=ssw[i*4+j]}zo.set([-127,-127,-127,127],k*4)}
- /* Hosenbein unten schmaeler: es liegt am Schuh an statt sich wie ein Ballon zu bauschen, hinten reicht der Saum tiefer zur Ferse */
- for(let i=0;i<nf;i++){const k=P[i*3]<0?'L':'R',F=B[k=='L'?8:9],A=o.leg[k].ank,d=sub([P[i*3],P[i*3+1],P[i*3+2]],A),e=dot(d,F[2]);if(e>.34||e<-.2)continue;const x=dot(d,F[0]),y=dot(d,F[1]),r=Math.hypot(x,y);if(r>.2)continue;const u=1-sm(.10,.34,e),sl=1-sm(-.03,.09,e),f=1-.13*u-.13*sl,y0=.012,hi=1-sm(-.02,.08,y),X=x*f,Y=y0+(y-y0)*(f+.05*sl*(1-hi)),E_=e-(.030*hi+.004)*(1-sm(-.03,.16,e));for(let j=0;j<3;j++)P[i*3+j]=A[j]+F[0][j]*X+F[1][j]*Y+F[2][j]*E_}
+ /* Schnitt und Umfaenge stecken schon in stoff.js (form/gewand.py) */
+ /* Summe der Gewichte muss genau 255 sein. Schon 1/255 zu wenig zieht einen Punkt an der Schulter 6 mm nach unten, davon war die Kontur gezackt */for(let i=0;i<N;i++){let u=0,g=0;for(let j=0;j<4;j++){u+=sw[i*4+j];if(sw[i*4+j]>sw[i*4+g])g=j}if(u)sw[i*4+g]+=255-u}
  const F=new Uint32Array(m*12+(STOFF.H-1)*STOFF.W*6);let f=0;for(let i=0;i<m;i++){const[x,y,z]=[I[i*3],I[i*3+1],I[i*3+2]],a=NR.get(K[i]),b=NR.get(K[m+i]),d=NR.get(K[2*m+i]);for(const v of[x,a,d,y,b,a,z,d,b,a,b,d])F[f++]=v}
  const R=[],W=STOFF.W;for(let i=0;i<STOFF.H-1;i++)for(let j=0;j<W;j++){const q=(j+1)%W;R.push(i*W+j,i*W+q,(i+1)*W+j,i*W+q,(i+1)*W+q,(i+1)*W+j)}{/* Aussenseite nach aussen */const a=R.slice(0,3).map(x=>[P[(nf+x)*3],P[(nf+x)*3+1],P[(nf+x)*3+2]]),nn=crs(sub(a[1],a[0]),sub(a[2],a[0]));if(dot(nn,sub(a[0],[0,-.08,.98]))<0)for(let i=0;i<R.length;i+=3){const t=R[i];R[i]=R[i+1];R[i+1]=t}}for(const x of R)F[f++]=nf+x;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(F,1));g.computeVertexNormals();const V=g.attributes.normal.array;
  /* Tiefe der Falten: Abstand zur geglaetteten Flaeche, macht Taeler dunkler */const ho=new Float32Array(N);{let A=P.slice(0,nf*3);const zahl=new Float32Array(nf),kan=[];for(let i=0;i<m*12;i+=3)kan.push(F[i],F[i+1]);const kl=Uint32Array.from(kan);for(let i=0;i<kl.length;i++)zahl[kl[i]]++;for(let d=0;d<9;d++){const Q=new Float32Array(nf*3);for(let i=0;i<kl.length;i+=2){const a=kl[i]*3,b=kl[i+1]*3;for(let j=0;j<3;j++){Q[a+j]+=A[b+j];Q[b+j]+=A[a+j]}}for(let i=0;i<nf;i++)for(let j=0;j<3;j++)Q[i*3+j]=zahl[i]?mix(A[i*3+j],Q[i*3+j]/zahl[i],.7):A[i*3+j];A=Q}for(let i=0;i<nf;i++)ho[i]=(P[i*3]-A[i*3])*V[i*3]+(P[i*3+1]-A[i*3+1])*V[i*3+1]+(P[i*3+2]-A[i*3+2])*V[i*3+2]}
  const ga=new Float32Array(N*4),gl=new Float32Array(N*4),re=new Float32Array(N*4);
- const auf=(p,a,b,c,B1,B2,s)=>{const k=(a,b)=>{const d=sub(b,a),L=len(d),t=cl(dot(sub(p,a),d)/L/L,0,1);return[len(sub(p,add(a,mul(d,t)))),t*L,add(a,mul(d,t)),L]},u=k(a,b),v=k(b,c),f=v[0]<u[0],w=f?v:u,F=f?B2:B1,d=sub(p,w[2]);return[(f?u[3]:0)+w[1],dot(d,F[0])*s,dot(d,F[1])]};
+ const auf=(p,a,b,c,B1,B2,s)=>{const k=(a,b,o)=>{const d=sub(b,a),L=len(d),t=cl(dot(sub(p,a),d)/L/L,0,o);return[len(sub(p,add(a,mul(d,t)))),t*L,add(a,mul(d,t)),L]},u=k(a,b,1),v=k(b,c,1.3),f=v[0]<u[0],w=f?v:u,F=f?B2:B1,d=sub(p,w[2]);return[(f?u[3]:0)+w[1],dot(d,F[0])*s,dot(d,F[1])]};
  for(let i=0;i<N;i++){const p=[P[i*3],P[i*3+1],P[i*3+2]],k=p[0]<0?'L':'R',s=SG[k],a=o.arm[k],l=o.leg[k],j=k=='L'?0:1;let wa=0,wl=0,wu=0;for(let c=0;c<4;c++){const b=si[i*4+c],w=sw[i*4+c]/255;if(b>9)wa+=w;else if(b>7)wu+=w;else if(b>5)wl+=w}
   if(i>=nf){ga.set([0,0,0,0],i*4);gl.set([Math.floor((i-nf)/W)/(STOFF.H-1),0,0,0],i*4);re.set([0,.55,.45,0],i*4);continue}
   ga.set(auf(p,a.sh,a.el,a.wr,B[10+j],B[12+j],s),i*4);gl.set(auf(p,o.hip[k],l.kn,l.ank,B[6+j],B[8+j],s),i*4);ga[i*4+3]=wa;gl[i*4+3]=wl+wu;re.set([wu,wl+.3*(1-wa-wl-wu)*sm(1.05,.9,p[2]),1-wa-wl-wu,wa],i*4)}
@@ -172,20 +172,21 @@ void naht(float d){hh_-=.0011*ln(d,.0018);}
 float wrd(vec2 u,float a,float b){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;return texture2D(wm,vec2(mix(a,b,u.x),u.y)).r;}
 `;
 const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w),bei=step(.5,vb.w);
- float rock=step(0.,vz.w),hose=aa(vz.x)*(1.-rock),kr=aa(vz.z),jo=aa(vz.y);float zs=dot(p-vec3(0.,-.019,1.261),vec3(0.,.442,.897)),hue=dot(p-vec3(0.,-.116,.999),vec3(0.,.403,.915));
+ float rock=step(0.,vz.w),zs=dot(p-vec3(0.,-.019,1.261),vec3(0.,.442,.897)),hue=dot(p-vec3(0.,-.116,.999),vec3(0.,.403,.915)),hals=dot(p-vec3(0.,.132,1.425),vec3(0.,.304,.953));
+ /* Schulterteil: ein Schnitt quer durch Brust und Aermel */float zq=arm>.5&&va.x>.31?-.4:zs,jz=zq+.010,jo=aa(jz),hose=(1.-rock)*(1.-arm)*max(bei,aa(-hue-.05));
+ /* Saum der Hose: hinten bis zur Ferse, vorne am Rist hoeher, innen offen */float saum=mix(.918,.884,smoothstep(-.04,.06,vb.y))-vb.x;if(bei>.5&&saum<0.)discard;
  #if MU!=6
  /* Hose unter dem Jackenschoss nicht zeichnen, sonst sticht sie in der Bewegung durch */
- if(rock<.5&&arm<.5&&hue<-.03){vec2 q=vec2(p.x,dot(p-vec3(0.,-.02,.96),vec3(0.,.915,-.403)));if(hue>-.182+.07*pow(max(0.,q.y/max(length(q),1e-4)),.8)||vb.w>.4&&vb.z>-.02&&vb.x<.15+.02*vb.z*10.)discard;}
+ if(rock<.5&&arm<.5&&hue<-.03){vec2 q=vec2(p.x,dot(p-vec3(0.,-.02,.96),vec3(0.,.915,-.403)));if(hue>-.118+.05*pow(max(0.,q.y/max(length(q),1e-4)),.8)||vb.w>.4&&vb.z>-.02&&vb.x<.085+.02*vb.z*10.)discard;}
  #endif
- if(rock<.5&&arm<.5)hose=max(hose,aa(-hue-.05));
  float kz=mix(zs,.115-va.x,arm);
  vec3 c=kA;ro_=.78;
  #if MU==1
- c=mix(c,kB,jo);naht(vz.y*.04);
+ c=mix(c,kB,jo);naht(jz);naht(jz+.004);
  #elif MU==2
- {float s=arm>.5?kz:zs+x*.0;c=mix(c,kB,aa(.045-s)*1.);c=mix(c,kD,aa(.045-s)*aa(s+.035));c=mix(c,kC,ln(s-.045,.005));c=mix(c,kA,aa(-.2-s));naht(s-.045);naht(s+.035);}
+ {float s=zq;c=mix(c,kB,aa(.045-s)*1.);c=mix(c,kD,aa(.045-s)*aa(s+.035));c=mix(c,kC,ln(s-.045,.005));c=mix(c,kA,aa(-.2-s));naht(s-.045);naht(s+.035);}
  #elif MU==3
- {float s=kz+.02+(arm>.5?0.:x*.55-.06);c=mix(c,kB,aa(s-.035));naht(s-.035);naht(s-.0375);}
+ {float s=zq+x*.34-.055;c=mix(c,kB,aa(s));naht(s);naht(s-.004);}
  #elif MU==4
  {float q=vn_(p*vec3(6.,6.,6.))*.62+vn_(p*13.+4.)*.28+vn_(p*29.)*.1;float k=q*17.,f=fwidth(k);c=mix(c,kB,(1.-smoothstep(.06,.06+f*1.3,abs(fract(k)-.5)))*.75*clamp(1.6-f*2.,0.,1.));c=mix(c,kB,(1.-smoothstep(.13,.13+f,abs(fract(k*.2)-.5)*5.))*.8);}
  #elif MU==5
@@ -232,16 +233,16 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  }
  c=mix(c,h,hose);hh_=mix(hs,hh_,hose);
  /* Kragen, Buendchen, Gamaschen, Gurte des Rucksacks */
- {float rg=(1.-arm)*(1.-bei),kg=rg*max(step(1.5,p.z),step(x,.066)*step(1.40,p.z)),gu=rg*(1.-kg)*(1.-rock);vec3 k=kT;float hk=.0;
-  if(kg>.5){k=mix(kA,kT,.55);hk=.00025*sin(p.z*900.);}if(bei>.5){k=kT*1.15;hk=.0007*sin(vb.x*420.);}
-  float st=kr*(1.-gu)*(1.-rock);if(gu>.5){k=kG;float w=vz.z;hk=.004+.0006*sin(p.z*700.);k=mix(k,k*1.9+.02,ln(w-.16,.02));}
+ {float rg=(1.-arm)*(1.-bei)*(1.-rock),kg=rg*aa(hals-.052),bu=arm*aa(va.x-.488);vec3 k=kT;float hk=.00022*sin(p.z*900.);
   #if MU==6
   if(arm>.5)k=kA*.86;
   #endif
-  c=mix(c,k,st);hh_=mix(hh_,hk,st);ro_=mix(ro_,.85,st);}
+  float st=max(kg,bu);if(bu>kg)hk=.0004*sin(va.x*900.);c=mix(c,k,st);hh_=mix(hh_,hk,st);ro_=mix(ro_,.9,st);
+  /* Kante der Hose: doppelte Naht und Scheuerschutz innen am Knoechel */if(bei>.5){naht(saum-.007);naht(saum-.022);hh_+=.0012*aa(.022-saum);}}
  /* Falten und Gewebe */
  #if MU!=5
- {vec3 q=mix(p*vec3(15.,15.,24.),vec3(va.y*16.,va.z*16.,va.x*34.),arm);q=mix(q,vec3(vb.y*14.,vb.z*14.,vb.x*26.),hose);float f=vn_(q+vn_(q*.5)*1.6),r=1.-(2.*f-1.)*(2.*f-1.);r*=r;float bg=arm>.5?exp(-pow((va.x-.262)*9.,2.)):hose>.5?exp(-pow((vb.x-.442)*7.,2.)):.35;hh_+=(.0004+.0012*bg)*r;hh_+=.00028*vn_(p*70.)+.00016*vn_(p*160.);}
+ {vec3 q=mix(p*vec3(15.,15.,24.),vec3(va.y*16.,va.z*16.,va.x*34.),arm);q=mix(q,vec3(vb.y*14.,vb.z*14.,vb.x*26.),hose);float f=vn_(q+vn_(q*.5)*1.6),r=1.-(2.*f-1.)*(2.*f-1.);r*=r;float bg=arm>.5?exp(-pow((va.x-.262)*9.,2.)):hose>.5?exp(-pow((vb.x-.442)*7.,2.)):.35;hh_+=(.0009+.0040*bg)*r;hh_+=.00028*vn_(p*70.)+.00016*vn_(p*160.);
+  /* weiche Knicke, wie sie fester Stoff wirft: Grate einer verzerrten Flaeche, an Schultern und Brust sparsamer */vec3 z=arm>.5?vec3(va.y*8.,va.z*8.,va.x*13.):hose>.5?vec3(vb.y*7.,vb.z*7.,vb.x*11.)+4.:p*vec3(8.,8.,10.);float w1=vn_(z+1.3*vn_(z*.7+2.)),g1=1.-abs(2.*w1-1.);g1*=g1*g1;float st1=mix(.45,1.,clamp(bg*1.4+hose*.35+smoothstep(.02,-.25,zs)*(1.-arm)*.5,0.,1.));hh_+=.0042*st1*g1;c*=1.-.09*st1*smoothstep(.35,.95,g1)+.05*st1*smoothstep(.35,.0,g1);}
  #endif
  {float f=fwidth(p.x)+fwidth(p.z);c*=1.+.05*clamp(1.5-f*900.,0.,1.)*sin(p.x*2400.)*sin(p.z*2400.+p.y*2400.);}
  /* Taeler der Falten bekommen weniger Licht, Ruecken sind etwas abgewetzt; Farbe leicht ungleichmaessig wie echter Stoff */
@@ -250,9 +251,34 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  diffuseColor.rgb=c;}
 `;
 function gewandMat(O,R,sa){const F=x=>({value:new THREE.Color(x)}),m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,side:THREE.DoubleSide});m.defines.MU=O.m;
- return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.034*smoothstep(.30,.15,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},wm:{value:marke()}}})}
-/* ---------- Kapuze, liegt im Nacken ---------- */
-const kapuze=pack=>merke('kap'+pack,()=>{const N=44,M=16,pos=[],idx=[];for(let i=0;i<=N;i++){const a=(i/N*2-1)*2.15,h=Math.cos(a/2.15*PI/2)**.6,x=Math.sin(a)*mix(.1,.122,h),y=(pack?.045:.025)-Math.cos(a)*mix(.08,pack?.115:.125,h),z=.205-.03*h+.03*(1-h),dk=mix(.014,pack?.034:.043,h),ho=mix(.02,pack?.046:.085,h),aus=[Math.sin(a),-Math.cos(a)];for(let j=0;j<M;j++){const b=j/M*2*PI,fal=1+.1*Math.sin(a*7+b*2)+.07*Math.sin(a*13-b*3),r=Math.cos(b)*dk*fal,v=Math.sin(b)*ho*fal-(pack?.0:.03*h);pos.push(x+aus[0]*(r-v*.35),y+aus[1]*(r-v*.35),z+v)}}for(let i=0;i<N;i++)for(let j=0;j<M;j++){const q=(j+1)%M,o=i*M;idx.push(o+j,o+q,o+M+j,o+q,o+M+q,o+M+j)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const n=g.attributes.normal;/* Umlaufsinn pruefen */{const i=Math.floor(N/2)*M;const d=n.getX(i)*0+n.getY(i)*-1;if(d<0){const I=g.index.array;for(let k=0;k<I.length;k+=3){const t=I[k];I[k]=I[k+1];I[k+1]=t}g.computeVertexNormals()}}return g});
+ return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.024*smoothstep(.24,.10,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},wm:{value:marke()}}})}
+/* ---------- Kragen und Kapuze ----------
+   Beide stehen im Rahmen des Halses: K0 Halsansatz, KA Richtung zum Kopf, KV nach vorne */
+const KA=[0,.304,.953],KV=[0,.953,-.304],K0=[0,.132,1.425],amHals=(w,rx,ry,h,y0=.014)=>add(K0,add([Math.sin(w)*rx,0,0],add(mul(KV,y0+Math.cos(w)*ry),mul(KA,h))));
+/* Flaeche aus Reihen gleicher Punktzahl; Umlauf wird an der Aussenseite geprueft */
+const reihen=(R,zu,aus)=>{const N=R.length,M=R[0].length,pos=R.flat(2),idx=[];for(let i=0;i<N-1;i++)for(let j=0;j<(zu?M:M-1);j++){const q=(j+1)%M,o=i*M;idx.push(o+j,o+q,o+M+j,o+q,o+M+q,o+M+j)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const n=g.attributes.normal;if(aus(k=>[n.getX(k),n.getY(k),n.getZ(k)],M)<0){for(let i=0;i<idx.length;i+=3){const t=idx[i];idx[i]=idx[i+1];idx[i+1]=t}g.setIndex(idx);g.computeVertexNormals()}return g};
+const inBrust=g=>{const p=g.attributes.position,n=g.attributes.normal,F=ruhe().B[4];for(let i=0;i<p.count;i++){p.setXYZ(i,...inK(4,[p.getX(i),p.getY(i),p.getZ(i)]));const v=[n.getX(i),n.getY(i),n.getZ(i)];n.setXYZ(i,dot(v,F[0]),dot(v,F[1]),dot(v,F[2]))}return g},
+/* Farbe wie der Stoff der Jacke im Shader: etwas gedaempft */tuchF=f=>{const c=new THREE.Color(f),g=c.r*.3+c.g*.55+c.b*.15;return c.lerp(new THREE.Color(g,g,g),.10).multiplyScalar(.96)};
+/* Stehkragen mit Fuetterung, gerollter Oberkante und Zipp bis zum Kinn. Sein Fuss steckt im Schulterteil, so gibt es keine Fuge */
+const kragen=O=>eines(O.renn?'kragenR':'kragen',[O.m,O.A,O.B,O.C,O.T,O.D].join(),()=>{if(O.renn)return rennKragen(O);const G=new Netz(),f=tuchF([1,3,5].includes(O.m)?O.B:O.A),wi=[],hood=O.m==6;for(const x of[0,.012,.030,.052])wi.push(x);for(let i=1;i<=30;i++)wi.push(.052+(PI-.052)*i/30);const W=[...wi.slice(1).reverse().map(x=>-x),...wi].slice(1),
+ ho=w=>(hood?.040:.092)+.016*(1-Math.cos(w))*.5-.006*Math.exp(-((w/.35)**2)),/* unten, Mitte, oben: Radius und Hoehe */lin=(w,q)=>{const H=ho(w),v=Math.cos(w)*.5+.5,wl=.0016*Math.sin(w*5+q*6)*(1-Math.exp(-((w/.3)**2)));return[mix(.116,.0815,sm(-.1,.75,q))+wl,mix(mix(.150,.0870,v),.0865,sm(-.05,.8,q))+wl,mix(mix(.008,-.022,v),H,q)]},
+ P=(w,q,d=0)=>{const[a,b,h]=lin(w,q);return amHals(w,a-d,b-d,h)},au=[0,.12,.26,.42,.58,.74,.88,.96].map(q=>W.map(w=>P(w,q))),ob=[[0,.9985],[.0022,1.018],[.0052,1.022],[.0078,1.008],[.0086,.97]].map(([d,q])=>W.map(w=>P(w,q,d))),inn=[.8,.6,.4].map(q=>W.map(w=>P(w,q,.0088))),raus=(n,M)=>{const k=2*M+(W.indexOf(0)),v=n(k);return dot(v,KV)};
+ G.g(reihen([...au,...ob],true,raus),f);G.g(reihen([ob.at(-1),...inn],true,(n,M)=>-dot(n(M+W.indexOf(0)),KV)),O.T);
+ if(!hood){/* Zipp: Band, Zaehne und Schieber */const zi=(b,d)=>reihen([.18,.35,.55,.75,.92,1.0].map(q=>[-1,1].map(s=>{const[a,r,h]=lin(0,q);return add(amHals(s*b/a,a+d,r+d,h),[0,0,0])})),false,(n)=>dot(n(4),KV));G.g(zi(.0085,.0012),O.T);G.g(zi(.0032,.0024),O.C);const[a,r,h]=lin(0,.86);const z=amHals(0,a,r+.0015,h);G.g(kissen(.009,.004,.022,.0018,2),O.C,lage(z[0],z[1]+.001,z[2]-.009,-.3))}
+ return inBrust(G.fertig())});
+/* Enger Stehkragen des Rennanzugs mit feinem Zipp */
+const rennKragen=O=>{const G=new Netz(),W=Array.from({length:48},(_,i)=>i/48*2*PI-PI),P=(w,q,d=0)=>{const v=Math.cos(w)*.5+.5;return amHals(w,mix(.079,.0605,sm(0,.6,q))-d,mix(mix(.058,.057,v),.0605,sm(0,.62,q))-d,mix(mix(-.030,-.036,v),.070+.010*(1-v),q),mix(.012,.027,sm(0,.6,q)))},raus=(n,M)=>dot(n(2*M+24),KV);
+ G.g(reihen([...[0,.15,.3,.45,.6,.75,.9,1].map(q=>W.map(w=>P(w,q))),W.map(w=>P(w,1.02,.0018)),W.map(w=>P(w,.99,.0036))],true,raus),O.D||O.B);G.g(reihen([W.map(w=>P(w,.99,.0036)),W.map(w=>P(w,.6,.0036))],true,(n,M)=>-dot(n(24),KV)),O.T);
+ const zi=(b,d,f)=>G.g(reihen([.1,.25,.4,.55,.7,.85,1].map(q=>[-1,1].map(s=>{const p=P(s*b/.062,q);return add(p,mul(KV,d))})),false,n=>dot(n(4),KV)),f);zi(.0045,.0009,'#15171b');zi(.0016,.0016,'#aab0b7');return inBrust(G.fertig())};
+/* Kapuze liegt als weicher Beutel hinter dem Kragen, mit Rucksack flach gedrueckt. Vorne laeuft sie neben dem Kragen aus */
+const kapuze=pack=>merke('kap'+pack,()=>{const N=40,M=18,R=[];for(let i=0;i<=N;i++){const u=i/N*2-1,w=PI-u*2.02,h=Math.max(0,Math.cos(u*PI/2))**.8,dk=mix(.002,pack?.030:.040,h),ho=mix(.004,pack?.036:.060,h),fall=1+.05*Math.sin(u*9)+.03*Math.sin(u*17+1),Z=[];for(let j=0;j<M;j++){const b=j/M*2*PI,c=Math.cos(b),s=Math.sin(b),e=(Math.abs(c)**2.6+Math.abs(s)**2.6)**(-1/2.6),/* Saum der Kapuze: eine Rille auf der Oberseite */ri=1-.16*Math.exp(-(((b-1.15)/.22)**2)),r=c*e*dk*fall*ri,v=s*e*ho*fall*ri;Z.push(amHals(w,.098+dk+r-v*.18,.100+dk*1.05+r-v*.22*h+(pack?0:.012*h),mix(.020,pack?.050:.036,h)+v-.012*h*(r/dk+1)))}R.push(Z)}
+ return inBrust(reihen(R,true,(n,M)=>-dot(n((N>>1)*M),KV)))});
+/* ---------- Anbauteile wandern mit dem Gewand ----------
+   Jeder Punkt eines Gurts, Kragens oder der Kapuze bekommt die Knochengewichte der naechsten Punkte des Gewands. So schwebt nichts vor der Brust und nichts driftet auseinander */
+const HAENGT=new WeakMap();let HF=null;
+const haengt=(g,i)=>{if(HAENGT.has(g))return HAENGT.get(g);const G=gewandGeo(1),Q=G.attributes.position.array,SI=G.attributes.skinIndex.array,SW=G.attributes.skinWeight.array,zo=G.attributes.zone.array,Z=.045,ks=(a,b,c)=>(a+60)*16384+(b+60)*128+c;if(!HF){HF=new Map();for(let k=0;k<Q.length/3;k++){if(zo[k*4+3]>0||Q[k*3+2]<.75)continue;const q=ks(Math.floor(Q[k*3]/Z),Math.floor(Q[k*3+1]/Z),Math.floor(Q[k*3+2]/Z)),a=HF.get(q);a?a.push(k):HF.set(q,[k])}}
+ const B=ruhe().B[i],P=g.attributes.position,n=P.count,o=new Float32Array(n*3),wi=new Uint8Array(n*4),ww=new Float32Array(n*4),alt=new Map();for(let v=0;v<n;v++){const p=add(B[3],add(add(mul(B[0],P.getX(v)),mul(B[1],P.getY(v))),mul(B[2],P.getZ(v))));o.set(p,v*3);const key=Math.round(p[0]*500)*4e6+Math.round(p[1]*500)*2e3+Math.round(p[2]*500);let e=alt.get(key);if(!e){const a=Math.floor(p[0]/Z),b=Math.floor(p[1]/Z),c=Math.floor(p[2]/Z),W=new Float32Array(14);let su=0;for(let r=1;r<4&&!su;r++)for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++)for(const k of HF.get(ks(a+x,b+y,c+z))||[]){const d=(Q[k*3]-p[0])**2+(Q[k*3+1]-p[1])**2+(Q[k*3+2]-p[2])**2,w=1/(d+1e-4)**2;su+=w;for(let j=0;j<4;j++)W[SI[k*4+j]]+=w*SW[k*4+j]}if(!su)W[i]=1;const L=[...W.keys()].sort((x,y)=>W[y]-W[x]).slice(0,4),t=L.reduce((s,k)=>s+W[k],0)||1;alt.set(key,e=[L,L.map(k=>W[k]/t)])}wi.set(e[0],v*4);ww.set(e[1],v*4)}
+ const H=new THREE.BufferGeometry();for(const a in g.attributes)H.setAttribute(a,g.attributes[a]);if(g.index)H.setIndex(g.index);H.setAttribute('position',new THREE.BufferAttribute(o,3));const N=g.attributes.normal.array,m=new Float32Array(n*3);for(let v=0;v<n;v++)for(let j=0;j<3;j++)m[v*3+j]=B[0][j]*N[v*3]+B[1][j]*N[v*3+1]+B[2][j]*N[v*3+2];H.setAttribute('normal',new THREE.BufferAttribute(m,3));H.setAttribute('skinIndex',new THREE.BufferAttribute(wi,4));H.setAttribute('skinWeight',new THREE.BufferAttribute(ww,4));H.dispose=()=>{};HAENGT.set(g,H);return H};
 /* ---------- Rucksack ----------
    Eigener Rahmen am Ruecken: Ursprung zwischen den Schulterblaettern, z entlang des Rueckens nach oben, y nach vorne. Er haengt oben am Brustkorb und unten an
    der Lende, damit er auch in der Hocke anliegt. prof(z) ist die Woelbung des Rueckens, die Rueckseite des Rucksacks folgt ihr */
@@ -286,7 +312,7 @@ const gurtGeo=(R,k)=>eines('gurt',[R.l,R.tour,R.b,R.c,k].join(),()=>{const G=new
  const vorne={};for(const s of[-1,1]){const X=q=>s*mix(.066,.118,sm(0,.55,q)),pts=[];for(let i=0;i<=30;i++){const q=i/30,a=mix(-62,112,q)*RAD;pts.push([[X(q),.03,1.3],[0,Math.sin(a),Math.cos(a)]])}const[P,N]=linie(pts);G.g(flach(P,N,t=>mix(.062,.05,t)*(1-.35*sm(.9,1,t)),polster),D);/* Paspel auf dem Polster */for(const v of[-1,1])G.g(rohr(P.slice(3,-1).map((p,i)=>add(p,add(mul(N[i+3],polster*1.0),[v*.021,0,0]))),.0013,50,4),hellD);vorne[s]=P;
   /* Gurtband vom Ende des Polsters unter dem Arm nach hinten */const e=add(C[3],add(add(mul(C[0],P.at(-1)[0]),mul(C[1],P.at(-1)[1])),mul(C[2],P.at(-1)[2]))),w0=Math.atan2(Math.abs(e[0]),e[1]-.0),p2=[];for(let i=0;i<=20;i++){const q=i/20,a=mix(w0,150*RAD,q),z=mix(e[2]+.012,add(RR.A,mul(RR.R[2],zo-h*.86))[2]+.02,q);p2.push([[0,mix(.0,-.1,q),z],[s*Math.sin(a),Math.cos(a),0]])}const[Q,M]=linie(p2);if(Q.length>5)G.g(flach(Q.map((p,i)=>add(p,mul(M[i],.0045))),M,()=>.02,.003),D);G.g(kissen(.034,.01,.026,.004,2),'#0c0e11',lage(P.at(-1)[0],P.at(-1)[1]+.007,P.at(-1)[2]-.004,-.25))}
  const setz=(form,f,x,z,ho=.006)=>{const t=strahl(g,[x,-.02,z],nrm([0,.95,.12]))||{p:[x,.16,z],n:[0,1,0]};let n=t.n;if(n[1]<0)n=mul(n,-1);n=nrm(add(n,[0,1.6,0]));const Z=nrm(sub([0,.3,1],mul(n,dot([0,.3,1],n)))),X=crs(n,Z),p=loc(add(t.p,mul(n,ho+(Math.abs(x)>.05?polster:0)))),a=lv(X),b=lv(n),c=lv(Z),M=new THREE.Matrix4();M.set(a[0],b[0],c[0],p[0],a[1],b[1],c[1],p[1],a[2],b[2],c[2],p[2],0,0,0,1);G.g(form,f,M)};
- {/* Brustgurt, liegt nur vorne auf */const pts=[];for(let i=0;i<=16;i++){const x=mix(-.112,.112,i/16);pts.push([[x,-.02,1.225],[0,1,.05]])}const[P,N]=linie(pts);if(P.length>4){const y=Math.max(P[2][1],P.at(-3)[1]);for(const p of P)p[1]=Math.max(p[1],y-.004)+.006;G.g(flach(P,N,()=>.019,.003),D);const m=P[P.length>>1];G.g(kissen(.048,.012,.025,.005,3),'#0c0e11',lage(m[0],m[1]+.006,m[2]));G.g(kissen(.016,.004,.01,.002,2),R.c,lage(m[0],m[1]+.0125,m[2]))}}
+ {/* Brustgurt, liegt nur vorne auf */const pts=[];for(let i=0;i<=16;i++){const x=mix(-.120,.120,i/16);pts.push([[x,-.02,1.262],[0,1,.05]])}const[P,N]=linie(pts);if(P.length>4){const y=Math.max(P[2][1],P.at(-3)[1]);for(const p of P)p[1]=Math.max(p[1],y-.004)+.006;G.g(flach(P,N,()=>.019,.003),D);const m=P[P.length>>1];G.g(kissen(.048,.012,.025,.005,3),'#0c0e11',lage(m[0],m[1]+.006,m[2]));G.g(kissen(.016,.004,.01,.002,2),R.c,lage(m[0],m[1]+.0125,m[2]))}}
  if(R.air){/* Ausloesegriff links in Signalfarbe, in seiner Tasche */setz(kissen(.036,.016,.09,.007,3),'#0d0f12',-.112,1.285,.006);setz(kissen(.026,.02,.05,.009,4),R.c,-.108,1.352,.014);setz(kissen(.03,.014,.018,.006,3),R.c,-.108,1.334,.016);setz(kissen(.01,.005,.01,.002,2),'#46ff8a',-.112,1.262,.0155)}
  if(R.tour||R.air){setz(kissen(.034,.02,.056,.008,3),'#14171b',.112,1.31,.008);setz(kissen(.018,.004,.02,.004,2),'#3a4048',.112,1.313,.0195)}return G.fertig()});
 const huefteGeo=R=>eines('huefte',[R.b,R.l].join(),()=>{const G=new Netz(),g=rumpfGeo(),B=ruhe().B[1],o=add(B[3],add(mul(B[2],.02),mul(B[1],.02))),lok=f=>{const p=f.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...inK(1,[p.getX(i),p.getY(i),p.getZ(i)]));f.computeVertexNormals();return f},fl=R.l<20?.026:.05;
@@ -298,17 +324,14 @@ const airGeo=()=>merke('air',()=>{const K=new THREE.CatmullRomCurve3([[-.27,-.05
 const HO=[0,-.012,.022];/* Mitte des Helms */
 const bandGeo=f=>merke('band'+f,()=>{const g=koerperGeo('helm'+f),e1=nrm([0,-1,.02]),e2=[1,0,0];return band(g,HO,e1,e2,-2.02,2.02,.04,.0022,64,0,3)});
 const helmTeile=H=>eines('helmt',[H.f,H.cam,H.o].join(),()=>{const G=new Netz(),g=koerperGeo('helm'+H.f),an=(form,f,ri,h=.004)=>{const t=strahl(g,HO,nrm(ri));if(!t)return;const n=nrm(ri),Z=nrm(sub([0,0,1],mul(n,n[2]))),X=crs(Z,n),p=add(t.p,mul(n,h)),M=new THREE.Matrix4();M.set(X[0],n[0],Z[0],p[0],X[1],n[1],Z[1],p[1],X[2],n[2],Z[2],p[2],0,0,0,1);G.g(form,f,M)};
- /* Haltespange fuer die Brille, Einstellrad, Belueftungsschieber */an(kissen(.03,.01,.05,.004,3),H.o,[0,-1,.2],.007);an(zyl(.017,.012,20).rotateX(PI/2),'#0f1114',[0,-1,-.42],.011);an(kissen(.02,.008,.032,.004,3),H.o,[0,-.12,1],.002);
+ /* Haltespange fuer das Band der Brille */an(kissen(.024,.007,.052,.003,3),H.o,[0,-1,.03],.0045);
  if(H.cam){an(kissen(.03,.012,.03,.004,3),'#16181c',[0,.42,.9],.006);const t=strahl(g,HO,nrm([0,.42,.9])),q=add(t.p,mul(nrm([0,.42,.9]),.034));G.g(kissen(.062,.032,.044,.006,3),'#24272c',lage(q[0],q[1],q[2]));G.g(zyl(.0145,.01,20).rotateX(PI/2),'#0b0c0e',lage(q[0]+.014,q[1]+.019,q[2]+.006));G.g(zyl(.009,.002,16).rotateX(PI/2),'#3d5a86',lage(q[0]+.014,q[1]+.0246,q[2]+.006));G.g(kissen(.006,.003,.004,.001,2),'#ff3a2a',lage(q[0]-.02,q[1]+.0165,q[2]+.012))}
  return G.fertig()});
 const HELM_F=`uniform vec3 kO,kA,kZ;uniform float bl;varying vec4 vz;
 float aa(float d){return clamp(d/max(fwidth(d),1e-5)+.5,0.,1.);}
 `;
-/* Zonen des Helms: x Band der alten Brille, y Ohrenteil und Innenfutter. Dazu Belueftung und Schalenkante */
+/* Zonen des Helms: y Oberteil und Schirm, z Ohrenteil, Innenfutter und Tiefe der Luftschlitze. Schlitze und Fugen sind modelliert (form/formen.py) */
 const HELM_M=`{vec3 p=vp_;float o=aa(vz.z);vec3 c=mix(mix(kA,kZ,aa(vz.y)),kO,o);ro_=mix(bl,.95,o);hh_+=o*.0012*vn_(p*260.);
- float l=1e3;for(int i=0;i<3;i++){float f=float(i);vec2 q=vec2(abs(p.x)-.028-.0*f,p.y+.062-f*.047);q=mat2(.97,.24,-.24,.97)*q;l=min(l,length(max(abs(q)-vec2(.003,.0125),0.))-.0052);}
- if(p.z>.085&&o<.5){float v=aa(-l);c=mix(c,vec3(.012),v);ro_=mix(ro_,1.,v);hh_-=.004*smoothstep(.004,-.002,l);}
- {float k=p.z-.052-.05*p.y;if(o<.5&&BAUF==1){hh_-=.0016*(1.-smoothstep(.0008,.0028,abs(k)));}}
  diffuseColor.rgb=c;}
 `;
 function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=x=>({value:new THREE.Color(x)});m.defines.BAUF=H.f=='F'?1:0;return belegt(m,u,{art:'helm'+H.f,vk:'attribute vec4 zone;varying vec4 vz;\n',vm:'vz=zone;',fk:HELM_F,fm:HELM_M,u:{kO:F(H.o),kA:F(H.a),kZ:F(H.b||H.a),bl:{value:H.r}}})}
@@ -316,7 +339,7 @@ function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=
 function glasMat(b,u){const m=new THREE.MeshStandardMaterial({color:'#000',roughness:.12,metalness:.2}),F=x=>({value:new THREE.Color(x)});return belegt(m,u,{art:'glas',dick:.35,u:{g1:F(b.g),g2:F(b.g2)},fk:'uniform vec3 g1,g2;\n',vm:'',fm:''},m).onBeforeCompile&&(()=>{const v=m.onBeforeCompile;m.onBeforeCompile=(s,re)=>{v.call(m,s,re);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {vec3 V=normalize(vViewPosition);float f=1.-clamp(dot(normal,V),0.,1.);vec3 r=normalize((vec4(reflect(-V,normal),0.)*viewMatrix).xyz);float w=atan(r.x,r.y)*2.4,gr=.05+.09*vn_(vec3(w*1.7,3.,1.))+.05*vn_(vec3(w*5.,8.,2.));
  vec3 hi=mix(vec3(.95,.98,1.),vec3(.22,.45,.85),smoothstep(0.,.8,r.z)),sn=vec3(.86,.9,.97),be=mix(vec3(.24,.3,.42),vec3(.62,.7,.86),smoothstep(0.,1.,r.z/gr));vec3 e=mix(sn*mix(.75,1.,smoothstep(-.7,0.,r.z)),be,smoothstep(-.03,.01,r.z));e=mix(e,hi,smoothstep(-.006,.012,r.z-gr));
- vec3 t=mix(g1,g2,smoothstep(.1,.75,f+.25*(vp_.z*9.)));totalEmissiveRadiance+=t*e*mix(.62,1.1,f)*(1.-sc_)*.8;}`)};return m})()}
+ vec3 t=mix(g1,g2,smoothstep(.1,.75,f+.25*(vp_.z*9.)));t=mix(t,vec3(dot(t,vec3(.3,.55,.15))),.16);/* zum Rand hin spiegelt das Glas mehr und zeigt weniger Farbe, innen ist es dunkler */totalEmissiveRadiance+=(t*mix(.62,1.05,f)+vec3(.22)*f*f*f)*e*(1.-sc_)*.82;}`)};return m})()}
 /* ---------- Ski: Deckblatt ---------- */
 const deck=S=>flaecheT(['deck',S.d,S.a,S.b,S.c,S.L,S.mitte].join(),256,2048,(g,W,H)=>{const w=200;g.fillStyle=S.a;g.fillRect(0,0,W,H);const z=i=>zuf_(i);g.save();g.beginPath();g.rect(0,0,w,H);g.clip();
  if(S.d=='holz'){for(let i=0;i<90;i++){g.strokeStyle=`rgba(70,40,18,${.08+.2*z(i)})`;g.lineWidth=1+3*z(i+.5);g.beginPath();const x=z(i+9)*w;for(let y=0;y<=H;y+=32)g.lineTo(x+14*Math.sin(y*.004+i)+6*Math.sin(y*.013+i*3),y);g.stroke()}for(let i=0;i<4;i++){const y=240+i*500,x=60+80*z(i+40);for(let r=5;r>0;r--){g.strokeStyle='rgba(60,32,14,.45)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,r*4,r*11,0,0,7);g.stroke()}}g.fillStyle=S.b;g.fillRect(0,1500,w,14)}
@@ -349,4 +372,4 @@ const schnallen=(teil,s)=>merke('schn'+teil+s,()=>{const G=new Netz(),g=koerperG
  if(teil=='schale'){um([0,.060,.085],[0,.45,.89],.013,1.35,.92,.036);um([0,.005,.115],[0,.72,.69],.013,1.3,.95,.038)}else{um([0,0,.075],[0,1,0],.014,1.75,1.0);um([0,0,.130],[0,1,0],.014,1.75,1.0);G.g(band(g,[0,0,.176],[0,1,0],[1,0,0],-PI,PI,.030,.0022,40,0,2),'#1a1d22')}return G.fertig()});
 /* Stockteller fuer Tiefschnee: Ring mit Speichen; Handschlaufe */
 const teller=()=>merke('teller',()=>{const G=new Netz(),g=new THREE.TorusGeometry(.05,.0055,8,28);g.rotateX(PI/2);G.g(g,'#16181c');for(let i=0;i<6;i++){const a=i*PI/3;G.g(rohr([[0,.008,0],[Math.cos(a)*.028,.004,Math.sin(a)*.028],[Math.cos(a)*.05,0,Math.sin(a)*.05]],.0042,6,5),'#16181c')}const n=new THREE.CylinderGeometry(.011,.013,.03,12);G.g(n,'#16181c',lage(0,.006,0));return G.fertig()});
-return{TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();
+return{TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();

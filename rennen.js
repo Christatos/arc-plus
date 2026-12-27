@@ -95,7 +95,7 @@ const ANZUG_M=`if(vt.w<.3&&vt.z>1.622-.30*(vt.y-.02))discard;{vec3 s=vt.xyz;floa
  /* Schriftzug: Brust, Ruecken und aussen am Oberschenkel */
  vec2 u=vec2((sx+.081)/.162,(s.z-(vo?1.425:1.44))/.0405+.5);if(ar<.5&&all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.)))&&nu<.5)c=mix(c,kT,texture2D(wm,u).r);
  u=vec2((.80-s.z)/.25,(s.x>0.?s.y-.045:.045-s.y)/.062+.5);if(ar<.5&&vz.x>-.01&&all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.))))c=mix(c,kT,texture2D(wm,u).r);
- float w1=sin(vp_.x*2600.)*sin(vp_.z*2600.)*smoothstep(.0012,.0003,fwidth(vp_.z));hh_+=.00018*w1;
+ float w1=sin(vp_.x*2600.)*sin(vp_.z*2600.)*smoothstep(.00052,.00014,max(fwidth(vp_.z),fwidth(vp_.x)));hh_+=.00018*w1;
  {/* leichte Zugfalten an Gesaess, Leiste und Taille */float z_=(1.-ar)*smoothstep(.70,.80,s.z)*(1.-smoothstep(1.0,1.14,s.z)),f_=vn_(vec3(s.x*13.,s.y*9.,s.z*34.+sin(s.x*16.)*1.2));hh_+=.0022*z_*smoothstep(.35,.9,f_);}
  /* Leiberl mit Startnummer */
  if(nu>.5){vec2 e=vec2(.5-abs(sx)/.40,min(s.z-1.12,1.485-s.z));float l=aa_(e.y)*(1.-ar);if(l>0.){vec3 n_=vec3(.95);u=vec2((sx+.15)/.30,(s.z-1.15)/.29);if(all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.))))n_=mix(n_,vec3(.05,.06,.08),texture2D(nr,u).r);n_=mix(n_,kB,aa_(.016-e.y));c=mix(c,n_,l);ro_=mix(.42,.8,l);hh_+=l*.0022*vn_(vp_*22.);}}

@@ -2,7 +2,7 @@
    Eine Flaeche laeuft rund um den Wagen: u 0 vorne Mitte, 1..2 Ecke, 2..4 Seite, 4..5 Ecke, 6 hinten Mitte; t 0 Schweller, 1 Oberkante.
    Stoffe je Punkt: 0 matt, 1 Wagenlack, 2 Glas, 3 Metall, 4 Licht weiss, 5 Licht rot, 6 Schnee, 7 fester Lack. Nachkomma = Salz und Schmutz */
 const SPIEGEL_GL=`
- vec3 umwelt_(vec3 R){float u=dot(R,hemisphereLights[0].direction);vec3 h=hemisphereLights[0].skyColor,b=hemisphereLights[0].groundColor;float a=atan(R.x,R.z)*3.;
+ vec3 umwelt_(vec3 R){float u=dot(R,hemisphereLights[0].direction);vec3 h=hemisphereLights[0].skyColor,b=hemisphereLights[0].groundColor*.5;float a=atan(R.x,R.z)*3.;
   float rand=.10+.05*sin(a*1.7)+.03*sin(a*4.1);vec3 o=mix(h*1.05,h*.5,smoothstep(rand,.95,u));vec3 m=b*mix(.34,.5,.5+.5*sin(a*2.3));vec3 s=b*.8+directionalLights[0].color*.10;
   return mix(mix(s,m,smoothstep(-.05,.0,u)),o,smoothstep(rand-.02,rand+.03,u))*.42;}
  float sonne_(vec3 R,float n){return pow(max(dot(R,directionalLights[0].direction),0.),n);}`;
@@ -28,7 +28,7 @@ class Blech{constructor(){this.p=[];this.n=[];this.c=[];this.s=[];this.r=[];this
   for(let i=0;i<8;i++){const a=i/8*6.2832,b=(i+1)/8*6.2832;this.d(P(a,ri*.23,-.002),P(b,ri*.23,-.002),[x+s*.008,y,r],n,n,n,fein?farbe('#6d7378'):me,3)}this.ro=[0,0,0];return this}
  /* Teile aus dem einfachen Baukasten uebernehmen, beidseitig */
  alt(b,stoff){const p=b.s[0],c=b.s[1];for(let i=0;i<p.length;i+=9){const A=p.slice(i,i+3),B=p.slice(i+3,i+6),C=p.slice(i+6,i+9),f=new THREE.Color(c[i],c[i+1],c[i+2]),n=crs(sub(B,A),sub(C,A));if(len(n)<1e-9)continue;const m=nrm(n),s=stoff(f);this.d(A,B,C,m,m,m,f,s);const k=mul(m,-1);this.d(A,B,C,k,k,k,f,s)}return this}
- geo(){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',this.p,3],['normal',this.n,3],['color',this.c,3],['stoff',this.s,1],['rad',this.r,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));return g}}
+ geo(){return dichtGeo(this.p,this.n.map(v=>v*3),this.c,this.s,this.r)}}
 const DU=farbe('#121417'),GL=farbe('#0d1216'),WE=farbe('#ffffff'),RO_=farbe('#8c1014'),CH=farbe('#c9ced2'),LA=farbe('#ffffff'),SN=farbe('#f6fafd');
 /* Rundlauf: Grundriss mit runden Ecken. v,h Laenge vorne und hinten, W halbe Breite, r Eckradius, bo Bauch der Front */
 const lauf=(u,W,v,h,r,bv,bh,bs)=>{let m=u<=3,L=m?v:h,b=m?bv:bh,w=m?u:6-u;let x,y;if(w<1){x=w*(W-r);y=L-b*(x/W)**2}else if(w<2){const a=(w-1)*Math.PI/2,b0=b*((W-r)/W)**2;x=W-r+r*Math.sin(a);y=L-b0-(r)*(1-Math.cos(a))}else{const b0=b*((W-r)/W)**2,yv=v-bv*((W-r)/W)**2-r,yh=-(h-bh*((W-r)/W)**2-r);y=yv+(yh-yv)*(u-2)/2;x=W-bs*(u-3)**2;return[x,y]}x-=w>1?bs*(w-1):bs*0;return[x,m?y:-y]};
