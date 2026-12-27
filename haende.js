@@ -4,12 +4,14 @@
 const HAND=window.HAND={
 /* Unterarm el nach wr, Wunschrichtung di des Stocks (zur Kleinfingerseite). Das Handgelenk kippt zur Kleinfingerseite hoechstens 30 Grad, zum Daumen 18.
    Dazu liegt der Stock schraeg durch die Faust. Was darueber hinausgeht, muss der Stock nachgeben. ys: wohin die Finger zeigen sollen (Handgelenk beugen oder strecken) */
-stell(k,el,wr,di,ys,sh){const h=nrm(sub(wr,el)),s=cl(dot(h,di),-1,1),b=Math.asin(s),lat=[k=='R'?1:-1,0,0],n=Math.abs(b),r=sm(1.2,1.5,n);let q=sub(di,mul(h,s));if(r>0)q=add(q,mul(sub(lat,mul(h,dot(h,lat))),.35*r));q=nrm(q);
+stell(k,el,wr,di,ys,sh,hk=0){const h=nrm(sub(wr,el)),s=cl(dot(h,di),-1,1),b=Math.asin(s),lat=[k=='R'?1:-1,0,0],n=Math.abs(b),r=sm(1.2,1.5,n);let q=sub(di,mul(h,s));if(r>0)q=add(q,mul(sub(lat,mul(h,dot(h,lat))),.35*r));q=nrm(q);
  /* Drehung des Unterarms: Daumen von der Ellbogenbeuge aus hoechstens 85 Grad nach innen und 95 nach aussen */
- if(sh){let T=sub(sh,el);T=sub(T,mul(h,dot(T,h)));const l=len(T);if(l>.02){T=mul(T,1/l);const S=mul(crs(h,T),k=='R'?1:-1),z=mul(q,-1),t=Math.atan2(dot(z,S),dot(z,T))-.09,g=1.571,m=Math.abs(t);if(m>g*.8){const c=Math.sign(t)*(g*.8+g*.2*Math.tanh((m-g*.8)/(g*.2)))*(1-sm(2.75,3.14,m)),a=mix(t,c,sm(.02,.08,l))+.09;q=mul(add(mul(T,Math.cos(a)),mul(S,Math.sin(a))),-1)}}}
- const G=b<0?1.18:.62,W=b<0?.52:.31,sg=Math.sign(b)||1,lauf=(x,m)=>m*Math.tanh(x/m*1.05)/Math.tanh(1.05*Math.max(1,1.5708/m)),e=n<=G*.8?n:G*.8+G*.2*Math.tanh((n-G*.8)/(G*.2)),w=Math.min(e,W*Math.tanh(e/W));
+ if(sh){let T=sub(sh,el);T=sub(T,mul(h,dot(T,h)));const l=len(T);if(l>.02){T=mul(T,1/l);const S=mul(crs(h,T),k=='R'?1:-1),z=mul(q,-1),t=Math.atan2(dot(z,S),dot(z,T))-.09,g=1.571,m=Math.abs(t);if(m>g*.8){const c=Math.sign(t)*(g*.8+g*.2*Math.tanh((m-g*.8)/(g*.2)))*(1-sm(2.75,3.14,m)),a=mix(t,c,sm(.02,.08,l)*(1-hk))+.09;q=mul(add(mul(T,Math.cos(a)),mul(S,Math.sin(a))),-1)}}}
+ /* hk Hocke: der Stock liegt lose und sehr schraeg in der Faust, dafuer bleibt das Handgelenk gerader */const G=b<0?mix(1.18,1.50,hk):.62,W=b<0?mix(.52,.36,hk):.31,sg=Math.sign(b)||1,lauf=(x,m)=>m*Math.tanh(x/m*1.05)/Math.tanh(1.05*Math.max(1,1.5708/m)),e=n<=G*.8?n:G*.8+G*.2*Math.tanh((n-G*.8)/(G*.2)),w=Math.min(e,W*Math.tanh(e/W));
  const d=add(mul(q,Math.cos(e)),mul(h,sg*Math.sin(e))),Z=mul(add(mul(q,Math.cos(w)),mul(h,sg*Math.sin(w))),-1);let Y=nrm(sub(h,mul(Z,dot(h,Z)))),X=crs(Y,Z);
  if(ys){const a=cl(Math.atan2(dot(ys,X),dot(ys,Y)),-1.05,1.05)*(ys[3]??1);if(isFinite(a)){const c=Math.cos(a),t=Math.sin(a);[X,Y]=[sub(mul(X,c),mul(Y,t)),add(mul(Y,c),mul(X,t))]}}
+ /* Hocke: die Faust steht mit dem Daumen oben und leicht nach innen, der Stock liegt lose darin und laeuft parallel zum Ski nach hinten */
+ if(hk>0){const s_=k=='R'?1:-1,z0=nrm([-.38*s_,.10,.92]),y0=nrm(sub(h,mul(z0,dot(h,z0)))),y1=nrm(add(y0,mul(z0,-.16))),z1=nrm(sub(z0,mul(y1,dot(z0,y1)))),mi=(a,b)=>add(mul(a,1-hk),mul(b,hk));Y=nrm(mi(Y,y1));let Z_=mi(Z,z1);Z_=nrm(sub(Z_,mul(Y,dot(Z_,Y))));return{di:nrm(mi(d,di)),X:crs(Y,Z_),Y,Z:Z_,grip:add(wr,mul(Y,.075))}}
  return{di:d,X,Y,Z,grip:add(wr,mul(Y,.075))}},
 /* die Hand dreht sich hoechstens um m weiter als im letzten Bild, P = Rahmen von dort */
 nach(H,P,m,wr){const M=new THREE.Matrix4(),v=a=>new THREE.Vector3(...a),q=F=>new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(v(F.X),v(F.Y),v(F.Z))),a=q(P),b=q(H),w=a.angleTo(b);if(!(w>m))return H;const R=toM((c=>[c.w,c.x,c.y,c.z])(a.slerp(b,m/w))),Y=colm(R,1);return{di:H.di,X:colm(R,0),Y,Z:colm(R,2),grip:add(wr,mul(Y,.075))}},

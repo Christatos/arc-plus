@@ -88,7 +88,8 @@ const BOERSE={START:2500,get n(){const x=speich.lies('geld',this.START);return t
  weite:w=>w<15?0:Math.min(60,Math.round((w-10)/2)),preis:(best,alt)=>!best?30:alt==null?100:150,
  text(x=this.n){return x.toLocaleString('de-AT',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2,useGrouping:true})+' €'}};
 /* Fahrwerte des gewaehlten Freeride-Ski */
-const fahrwerte=k=>k=='fr'?{...SKI.fr,...AUSR.skiWerte(KLEID)}:RENN.werte(SKI[k],RENN.w.k);
+/* Skistellung: breit steht er sicherer (Landung, Ruhe bei Tempo), dafuer braucht der Weg von Kante zu Kante laenger. Eng umgekehrt, 50 ist neutral */
+const fahrwerte=k=>{const S=k=='fr'?{...SKI.fr,...AUSR.skiWerte(KLEID)}:RENN.werte(SKI[k],RENN.w.k),x=((RENN.w.br??50)-50)/50;return{...S,wend:S.wend*(1-(x>0?.20:.13)*x),land:S.land*(1+.16*x),ruhe:S.ruhe*(1+.07*x),stand:x}};
 function ladeSki(k){if(SP.F&&SP.F.k==k&&SP.F.T==SP.T)return;ankleiden(k);SP.ski=k;SP.F=new Fahrt(SP.T,k);SP.F.S=fahrwerte(k);neustart()}
 function neustart(){LIFT.aus();if(FUSS.an)FUSS.weg();SP.F.neu();for(const k in SP.fig.schnee)SP.fig.schnee[k].value=0;SP.fig.airbag(false);SP.lag=0;SP.rp=null;SPUR.leer();GRAB.leer();STICH.leer();FELD.leer();FELD.vor={};KAM.neu();fleck(SP.F.p,true);if(window.GEIST_DA)GEIST.lade();SP.rufT=0;$('ruf').style.opacity=0;SP.tipp=SP.F.wartet?1:0;BOERSE.neu()}
 /* ---------- Lifte: an der Talstation einsteigen, oben geht es weiter ---------- */
