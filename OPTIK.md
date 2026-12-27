@@ -31,7 +31,7 @@ Die Geräte aus `maschinen.js` sind keine Hindernisse. Wer das ändert, ändert 
 | Galzigbahn | 2 509 283 | 2 230 865 |
 | Flexenbahn | 1 186 839 | 1 169 358 |
 
-Zeichenaufrufe je Ort zwischen 1 und 11 % mehr. Speicher 646 → 481 MB.
+Zeichenaufrufe je Ort zwischen 3 und 11 % mehr. Speicher 646 → 481 MB.
 
 ## Nachweis Fahrphysik
 
