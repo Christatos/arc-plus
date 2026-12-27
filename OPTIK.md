@@ -51,3 +51,14 @@ Acht Fahrten mit fester Eingabe (alle drei Berge, Freeride, Slalom, Riesentorlau
 | Bildschärfe | `spiel.js` (`LEIST`), `licht.js` | Median der Bildzeit statt Mittel, kurze Hänger zählen nicht, Auflösung steigt wieder, am Handy nicht mehr unter 1 außer im Notfall |
 
 Nachweis wie oben: acht Fahrten am PC und als Handy, gleiches `fahrt.js`, vorher und nachher bitgleich.
+
+## Dritte Runde: Hose
+
+| Was | Wo | Wie |
+|---|---|---|
+| Schritt | `stoff.js`, `koerper.js` (Gewichte), `aussehen.js` (`SCHNITT.c`, `br` in `hose`) | Der Stoff spannt sich glatt von einem Oberschenkel zum anderen, der Schritt sitzt gut 10 cm tiefer. Er hängt zu einem Drittel am Becken und zu zwei Dritteln an beiden Oberschenkeln |
+| Oberschenkel | `stoff.js`, `aussehen.js` (`SCHNITT.W`) | normal und baggy deutlich weiter, ab dem Knie gerade |
+| Saum am Skischuh | `figur.js` (`fb`), `koerper.js` (Gewichte), `stoff.js` | Der Saum liegt vorne auf dem Rist, seitlich und hinten fällt er über die Schale. Er hängt anteilig an zwei zusätzlichen Knochen 14 und 15, das sind die vorhandenen Schuhe. Gelenke unverändert |
+| Jackenschoß | `stoff.js` (`si`, `sw`), `ausruestung.js` (`ohne`) | steht über der weiteren Hose ab; Hosenstoff, der sicher darunter liegt, wird nicht gezeichnet |
+
+Nachweis wie oben: acht Fahrten am PC und als Handy bitgleich.
