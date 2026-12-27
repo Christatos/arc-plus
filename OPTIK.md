@@ -36,3 +36,18 @@ Zeichenaufrufe je Ort zwischen 3 und 11 % mehr. Speicher 646 → 481 MB.
 ## Nachweis Fahrphysik
 
 Acht Fahrten mit fester Eingabe (alle drei Berge, Freeride, Slalom, Riesentorlauf, Super-G, Abfahrt), je einmal als PC und als Handy, vorher und nachher: Ort, Tempo, Lage, Punkte, Stürze und alle Gelenke sind in jedem Bild bitgleich. Dabei bekommt three.js einen eigenen Zufall, weil es für die Namen seiner Objekte sonst Zahlen aus derselben Reihe verbraucht wie die Stürze. Geländehöhe und Hindernisse um alle Stationen, Hütten, Kirchen und Geschäfte sind gleich.
+
+## Zweite Runde: Brust, Helm, Brille, Hosen, Leute auf den Hütten
+
+| Was | Wo | Wie |
+|---|---|---|
+| Brust fällt nicht mehr ein | `koerper.js` (Gewichte `wi`, `w`), `stoff.js` | Der Brustkorb hängt am Brustknochen statt zu zwei Dritteln am Halsknochen, der Arm zieht nur noch die Achsel mit. Bauch vorne 3 cm flacher. Gelenke unverändert |
+| Helm mit kurzem Schirm | `koerper.js` (`helmF`, `helmR`) | Lippe knapp über der Brille, Mittelgrat, abgesetzte Oberschale, echte Luftschlitze, kleinere Ohrenteile |
+| Brille | `koerper.js` (`rahmen`, `glas`), `figur.js` | größeres, stärker gewölbtes Glas, davor nur gut 2 mm Rand, Schaumstoff dunkel |
+| Hosenschnitt | `aussehen.js` (`SCHNITT`, `hose`), `ausruestung.js` (`hose` in `ZUSATZ`, `STD`, `LISTE`) | 0 schmal, 1 normal, 2 baggy. Rechnet nur die Stoffpunkte um, gespeichert unter `hose` in der Ausrüstung |
+| Hals der Leute | `gaeste.js`, `personal.js` | Zwischen Kopf und Rumpf fehlte ein Ring Dreiecke, jetzt geschlossen. Hautton vom Kiefer bis zur Brust angeglichen, Kopfhaut unter hellem Haar nicht mehr dunkel |
+| Bedienung | `personal.js`, `volk.js` | Dirndl mit genähten Falten, Schürze mit Bund und Masche, Pufferl, Schnürung; lange und kurze Schürzen neu, Hose und Beine schauen beim Gehen nicht mehr durch; hochgestecktes Haar oder Pferdeschwanz; Halbschuh `halbschuh` in `koerper.js` |
+| Haltung der Leute | `volk.js` (`fuss`, `schmal`), `einkehr.js` (`steh`, `geh`) | Sohlen stehen am Boden (vorher 5 cm darüber), Knie fast gestreckt, Schultern der Frauen schmaler |
+| Bildschärfe | `spiel.js` (`LEIST`), `licht.js` | Median der Bildzeit statt Mittel, kurze Hänger zählen nicht, Auflösung steigt wieder, am Handy nicht mehr unter 1 außer im Notfall |
+
+Nachweis wie oben: acht Fahrten am PC und als Handy, gleiches `fahrt.js`, vorher und nachher bitgleich.
