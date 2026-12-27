@@ -62,3 +62,13 @@ Nachweis wie oben: acht Fahrten am PC und als Handy, gleiches `fahrt.js`, vorher
 | Jackenschoß | `stoff.js` (`si`, `sw`), `ausruestung.js` (`ohne`) | steht über der weiteren Hose ab; Hosenstoff, der sicher darunter liegt, wird nicht gezeichnet |
 
 Nachweis wie oben: acht Fahrten am PC und als Handy bitgleich.
+
+## Vierte Runde: Jacken und eigener Fahrer
+
+| Was | Wo | Wie |
+|---|---|---|
+| Schoß der Jacke | `stoff.js` (`s`, `si`, `sw`) | War vorne 11 cm länger als hinten. Jetzt neu gebaut, hinten länger als vorne |
+| Fünf Schnitte | `aussehen.js` (`JACKE`, `jacke`), `ausruestung.js` (`jacke`, `jackeVon`, `schnitt`) | 1 tailliert, 2 normal, 3 oversized, 4 boxy, 5 Anorak. 0 nimmt den Schnitt des Modells (`j` beim Outfit). Länge vorne, seitlich, hinten, Weite von Rumpf und Ärmel. Mit Rucksack bleibt die Taille gebunden |
+| Taschen und Zipps je Schnitt | `ausruestung.js` (`GEW_M`, Wert `js`) | Anorak mit kurzem Zipp und Kängurutasche, Boxy mit Brusttasche und Schnurzug, Oversized mit zwei Brusttaschen, tailliert mit Teilungsnähten |
+| Stoff hängt gerade | `figur.js` (`schossK`) | Vier Hilfsknochen in den Hüftgelenken, nur für die Kleidung. Gelenke unverändert |
+| Mein Fahrer | `menue.js`, `profil.js` | Wieder auf der Startseite, dazu ein Weg von der Ausrüstung hin und zurück |

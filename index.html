@@ -141,7 +141,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
  <div id="umk" hidden>
   <div class="reiter" id="reiter" role="group" aria-label="Bereich"></div>
   <div id="teile" role="group" aria-label="Auswahl"></div>
-  <div id="zusatz" class="reihe" hidden></div><div id="regler" hidden></div><div id="zonen" class="reihe"></div><div id="palette" class="reihe" hidden></div>
+  <div id="zusatz" class="reihe" hidden></div><div id="zusatz2" class="reihe" hidden></div><div id="regler" hidden></div><div id="zonen" class="reihe"></div><div id="palette" class="reihe" hidden></div>
   <div class="unten"><button id="zufall">Zufällig</button><button id="airz" hidden>Airbag auslösen</button><button id="fertig">Fertig</button></div>
  </div>
  <button id="los" disabled>Lädt …</button>
@@ -150,7 +150,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
  <p id="quelle">Streckendaten der Streif: Land Tirol, data.tirol.gv.at (CC BY 4.0). Arlberg: Höhen aus Terrain Tiles (Mapzen, Österreich: data.gv.at), Pisten, Lifte, Wald, Häuser, Straßen und Gewässer © OpenStreetMap-Mitwirkende (ODbL), über OpenSnowMap. Wald am Arlberg mit Luftbildern abgeglichen: basemap.at (CC BY 4.0). Körper und Gesichter nach MakeHuman (CC0). Schrift Barlow (SIL OFL), PeerJS, QR Code Generator und three.js (MIT). Die Daten sind für das Spiel bearbeitet.<br><br><b>Hütten:</b> Die Speisekarten, die meisten Hüttennamen, die Sportgeschäfte und ihre Marken sind erfunden. Bezahlt wird nur mit Spielgeld. ARC+ ist ein privates Projekt ohne Verbindung zu Skigebieten, Betrieben oder Veranstaltern.<br><br><b>Datenschutz:</b> ARC+ hat keine Werbung und keine Besucherzählung. Einstellungen und Bestzeiten bleiben im Speicher deines Browsers. Beim Laden erhalten der Webseiten-Anbieter (GitHub oder Claude) und Cloudflare (three.js) deine IP-Adresse. Nur wenn du mit Freunden fährst oder Handy und PC koppelst, stellen PeerJS und ein Google-Server die Verbindung her; auch die verbundenen Geräte können dann deine IP-Adresse sehen. Gekoppelte Geräte suchen einander bei jedem Öffnen, bis du die Kopplung aufhebst. Kontakt: github.com/Christatos/arc-plus</p>
  <button id="zurueck"><span>Fertig</span></button>
 </div></div>
-<script>/* Ladebalken im Knopf: geladene Skripte zaehlen */{let n=0;addEventListener('load',e=>{if(e.target.src)document.getElementById('los').style.setProperty('--p',Math.min(100,++n*100/53)+'%')},true)}</script>
+<script>/* Ladebalken im Knopf: geladene Skripte zaehlen */{let n=0;addEventListener('load',e=>{if(e.target.src)document.getElementById('los').style.setProperty('--p',Math.min(100,++n*100/54)+'%')},true)}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script>
 /* Ohne 3D-Grafik oder Bibliothek: sagen, was fehlt */
@@ -159,7 +159,7 @@ addEventListener('error',()=>{const b=document.getElementById('los');if(b.disabl
 <script src="haltung.js"></script>
 <script src="koerper.js"></script><script src="koepfe.js"></script>
 <script src="streifdaten.js"></script>
-<script src="stoff.js"></script><script src="figur.js"></script><script src="ausruestung.js"></script><script src="rennen.js"></script><script src="aussehen.js"></script>
+<script src="stoff.js"></script><script src="haende.js"></script><script src="figur.js"></script><script src="ausruestung.js"></script><script src="rennen.js"></script><script src="aussehen.js"></script>
 <script src="wegedaten.js"></script><script src="wege.js"></script><script src="geistdaten.js"></script><script src="gelaende.js"></script><script src="schnee.js"></script><script src="berg.js"></script><script src="spurfeld.js"></script><script src="stationen.js"></script><script src="seilbahn.js"></script><script src="maschinen.js"></script><script src="huetten.js"></script><script src="streifbau.js"></script><script src="wald.js"></script><script src="fels.js"></script><script src="naturnah.js"></script><script src="japan.js"></script><script src="spass.js"></script><script src="arlberg.js"></script>
 <script src="steuerung.js"></script>
 <script src="fahrt.js"></script><script src="sturz.js"></script>

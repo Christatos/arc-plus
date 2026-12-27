@@ -27,7 +27,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* Startseite und "Mehr" */
 [data-s=haus] #chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}#chips #cGe,#chips #cHb{grid-column:1/-1!important}#chips #cBu{grid-column:auto!important}
 @media (max-height:480px) and (orientation:landscape){[data-s=haus] #chips{grid-template-columns:repeat(3,minmax(0,1fr))!important}[data-s=haus] #tafel{width:min(500px,62%)!important}}
-#chips #cMe{order:9}[data-s=musik] #musik h2{display:none}[data-s=pause] #hilfe>summary::after{content:"";width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}[data-s=pause] #hilfe[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+#chips #cMe{order:9;grid-column:1/-1!important;min-height:42px;padding:4px 12px}#cMe>span{display:flex;flex-direction:row!important;align-items:baseline;gap:10px}#cMe small{font-size:15px;color:#fff;font-weight:600}#cMe b{font-weight:400;color:#c9d9ec}@media (max-height:480px) and (orientation:landscape){#chips #cMe{grid-column:span 2!important;min-height:0}}@media (max-height:820px) and (orientation:portrait){[data-s=haus] #berge button{height:80px}}@media (max-height:700px) and (orientation:portrait){[data-s=haus] #chips{gap:6px}#chips button{min-height:46px;padding:4px 10px}}#chips #cPr{grid-column:auto!important}[data-s=musik] #musik h2{display:none}[data-s=pause] #hilfe>summary::after{content:"";width:9px;height:9px;margin:-4px 4px 0 auto;border:solid var(--ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}[data-s=pause] #hilfe[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 #mehr{display:none}[data-s=mehr] #mehr{display:grid;gap:8px}[data-s=mehr] #wahlen>:not(#mehr),[data-s=mehr] :is(#hilfe,#quelle,#los){display:none!important}
 #mehr button{display:block;width:100%;min-height:60px;margin:0;padding:9px 14px;border-radius:8px;background:var(--eis);color:var(--ink);text-align:left;line-height:1.25}#mehr button[hidden]{display:none}
 #mehr small{display:block;font-size:14px;margin:0}#mehr b{display:block;font-weight:600;font-size:17px}#mehr button>span{display:flex;flex-direction:column}
@@ -51,7 +51,8 @@ const werte=[falt(wet,'Wetter',()=>$('cW').textContent),falt(anz,'Grafik und Ans
 /* ---- Startseite: Seltenes nach "Mehr" ---- */
 const mehr=neu('div','mehr');$('wahlen').append(mehr);
 const hi=neu('button','cHi','<span><small>Alle Tasten und Gesten, Quellen</small><b>Steuerung</b></span>');hi.dataset.auf='hilfe';
-for(const e of[$('cSch'),hi,$('cMu'),$('cFb'),$('cPr'),$('cFr')])if(e)mehr.append(e);
+for(const e of[$('cSch'),hi,$('cMu'),$('cFb'),$('cFr')])if(e)mehr.append(e);
+/* Der eigene Fahrer gehoert auf die Startseite, gleich vor die Ausruestung */if($('cPr')){$('kleid').before($('cPr'));const w=$('chips').querySelector('[data-auf=wetter]');if(w)$('kleid').after(w)}
 $('chips').append($('cHb'),$('cBu'),neu('button','cMe','<span><small>Mehr</small><b>Musik, Skischule</b></span>'));$('cMe').dataset.auf='mehr';$('cBu').querySelector('b').textContent='Raum öffnen';
 {const s=(id,t)=>{const e=$(id)?.querySelector('small');if(e)e.textContent=t};s('cFb','Gespeicherte Fahrten ansehen und filmen');s('cMu','Musik');s('cSch','Neu hier? Hier lernst du alles')}
 document.querySelector('[data-auf=wetter] small').textContent='Wetter und Grafik';

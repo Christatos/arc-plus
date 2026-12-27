@@ -5,27 +5,27 @@ const PI=Math.PI;
 /* ---------- Auswahl ---------- */
 const outfit=[
  {n:'Nordkar Zirbe',t:'Shell, Schulter abgesetzt',m:1,A:'#0f6b66',B:'#d99a22',P:'#26292e',C:'#f0b63c',T:'#15181c',H:['#23262b','#d99a22'],F:['#d9552b','#f3d9a4']},
- {n:'Nordkar Föhre',t:'weite Shell, zweifarbig',m:3,A:'#5d6640',B:'#454d31',P:'#9c5227',C:'#f08a3c',T:'#1c1e18',H:['#3a2a1e','#9c5227'],F:['#2c3226','#8d9668']},
- {n:'Nordkar Abendrot',t:'weite Shell, zweifarbig',m:3,A:'#e0573f',B:'#8f2742',P:'#4a1c33',C:'#ffd2a8',T:'#2a1020',H:['#1c1a20','#e0573f'],F:['#4a1c33','#e59a86']},
- {n:'Nordkar Blaue Stunde',t:'Shell, einfarbig mit Kontrastzipps',m:0,A:'#1c2f5e',B:'#1c2f5e',P:'#141a2a',C:'#d6ff3e',T:'#0b0f1a',H:['#141a2a','#d6ff3e'],F:['#0f1424','#5f79b8']},
- {n:'Nordkar Gams',t:'Daunenjacke, gesteppt',m:5,A:'#c7a87a',B:'#a98757',P:'#4b3a2c',C:'#2a2019',T:'#2a2019',H:['#8a5a30','#c7a87a'],F:['#4b3a2c','#c7a87a']},
+ {n:'Nordkar Föhre',t:'Shell, oversized, zweifarbig',m:3,A:'#5d6640',B:'#454d31',P:'#9c5227',C:'#f08a3c',T:'#1c1e18',H:['#3a2a1e','#9c5227'],F:['#2c3226','#8d9668']},
+ {n:'Nordkar Abendrot',t:'Shell, oversized, zweifarbig',m:3,A:'#e0573f',B:'#8f2742',P:'#4a1c33',C:'#ffd2a8',T:'#2a1020',H:['#1c1a20','#e0573f'],F:['#4a1c33','#e59a86']},
+ {n:'Nordkar Blaue Stunde',t:'Shell, boxy, Kontrastzipps',j:4,m:0,A:'#1c2f5e',B:'#1c2f5e',P:'#141a2a',C:'#d6ff3e',T:'#0b0f1a',H:['#141a2a','#d6ff3e'],F:['#0f1424','#5f79b8']},
+ {n:'Nordkar Gams',t:'Daunenjacke, boxy, gesteppt',m:5,A:'#c7a87a',B:'#a98757',P:'#4b3a2c',C:'#2a2019',T:'#2a2019',H:['#8a5a30','#c7a87a'],F:['#4b3a2c','#c7a87a']},
  {n:'Nordkar Latz',t:'Latzhose über Fleecehoody',m:6,A:'#ddd6c6',B:'#ddd6c6',P:'#1f5b57',C:'#f2a13a',T:'#1a2a2a',H:['#1a2a2a','#1f5b57'],F:['#1a2a2a','#ddd6c6']},
  {n:'Nordkar Höhenlinie',t:'Shell mit Kartendruck',m:4,A:'#e9ecee',B:'#5b84ad',P:'#3f5f80',C:'#e2572c',T:'#22303f',H:['#22303f','#e9ecee'],F:['#e2572c','#f3e3cf']},
  {n:'Nordkar 1992',t:'Anorak, Farbblöcke wie früher',m:2,A:'#5a2f8a',B:'#19a7a0',D:'#f2559a',P:'#22242e',C:'#ffe04a',T:'#1b1530',H:['#19a7a0','#f2559a'],F:['#f2559a','#ffe04a']},
  /* ab hier nur im Sportgeschaeft: p Preis in Euro, wo Orte (A St. Anton, L Lech, Z Zuers). Neue Teile immer hinten anfuegen */
  {n:'Nordkar Enzian',t:'Shell, Schulter abgesetzt',p:590,wo:'A',m:1,A:'#2b46b8',B:'#e9ecf4',P:'#1b2148',C:'#ff7a3c',T:'#10142a',H:['#1b2148','#2b46b8'],F:['#e9ecf4','#2b46b8']},
- {n:'Nordkar Firn',t:'weite Shell, ganz in Weiß',p:640,wo:'L',m:3,A:'#f1f0ec',B:'#d5dbe2',P:'#e6e4de',C:'#c8202b',T:'#30353d',H:['#30353d','#f1f0ec'],F:['#c8202b','#f1f0ec']},
- {n:'Nordkar Gletscher',t:'Daunenjacke, gesteppt',p:790,wo:'L',m:5,A:'#7fb6cf',B:'#4d87a6',P:'#22303f',C:'#f4f8fb',T:'#1a2430',H:['#22303f','#7fb6cf'],F:['#22303f','#cfe6f0']},
+ {n:'Nordkar Firn',t:'Shell, oversized, ganz in Weiß',p:640,wo:'L',m:3,A:'#f1f0ec',B:'#d5dbe2',P:'#e6e4de',C:'#c8202b',T:'#30353d',H:['#30353d','#f1f0ec'],F:['#c8202b','#f1f0ec']},
+ {n:'Nordkar Gletscher',t:'Daunenjacke, boxy, gesteppt',p:790,wo:'L',m:5,A:'#7fb6cf',B:'#4d87a6',P:'#22303f',C:'#f4f8fb',T:'#1a2430',H:['#22303f','#7fb6cf'],F:['#22303f','#cfe6f0']},
  {n:'Nordkar Preiselbeere',t:'Latzhose über Fleecehoody',p:520,wo:'A',m:6,A:'#e8c9c2',B:'#e8c9c2',P:'#8c1f36',C:'#f3e2b0',T:'#3a121c',H:['#3a121c','#8c1f36'],F:['#8c1f36','#e8c9c2']},
  {n:'Nordkar 1986',t:'Anorak, Farbblöcke wie früher',p:560,wo:'A',m:2,A:'#0f9d8a',B:'#f4c61e',D:'#e2392f',P:'#1f2a5a',C:'#ffffff',T:'#141c3c',H:['#1f2a5a','#f4c61e'],F:['#e2392f','#f4c61e']},
- {n:'Nordkar Nachtschicht',t:'Shell, schwarz mit Orange',p:680,wo:'Z',m:0,A:'#17191d',B:'#17191d',P:'#101215',C:'#ff6a1a',T:'#0a0b0d',H:['#101215','#ff6a1a'],F:['#17191d','#ff6a1a']},
- {n:'Nordkar Lärchengold',t:'Daunenjacke, gesteppt',p:760,wo:'L',m:5,A:'#d99a1f',B:'#a86c12',P:'#2f3a2a',C:'#1d2119',T:'#1d2119',H:['#6b4a22','#d99a1f'],F:['#2f3a2a','#e6c06a']},
+ {n:'Nordkar Nachtschicht',t:'Shell, oversized, schwarz mit Orange',j:3,p:680,wo:'Z',m:0,A:'#17191d',B:'#17191d',P:'#101215',C:'#ff6a1a',T:'#0a0b0d',H:['#101215','#ff6a1a'],F:['#17191d','#ff6a1a']},
+ {n:'Nordkar Lärchengold',t:'Daunenjacke, boxy, gesteppt',p:760,wo:'L',m:5,A:'#d99a1f',B:'#a86c12',P:'#2f3a2a',C:'#1d2119',T:'#1d2119',H:['#6b4a22','#d99a1f'],F:['#2f3a2a','#e6c06a']},
  {n:'Nordkar Seekarte',t:'Shell mit Kartendruck',p:720,wo:'Z',m:4,A:'#1d5a66',B:'#8fd0c4',P:'#12343c',C:'#ffd34d',T:'#0c2126',H:['#0c2126','#8fd0c4'],F:['#ffd34d','#1d5a66']},
  {n:'Nordkar Zielschuss',t:'Anorak wie im Rennsport von früher',p:540,wo:'A',m:2,A:'#c8202b',B:'#f4f1ea',D:'#1f2f6b',P:'#1a1f33',C:'#f4c61e',T:'#141826',H:['#1a1f33','#c8202b'],F:['#1f2f6b','#f4f1ea']},
- {n:'Nordkar Champagner',t:'Daunenjacke, seidig glänzend',p:940,wo:'L',m:5,A:'#dcc9a3',B:'#c4ab7c',P:'#f0ebe0',C:'#8a6a35',T:'#3b2f20',H:['#f0ebe0','#c4ab7c'],F:['#8a6a35','#f0ebe0']},
- {n:'Nordkar Tannengrün',t:'schmale Shell, Schulter abgesetzt',p:820,wo:'L',m:1,A:'#1f4a3a',B:'#16352a',P:'#e9e2d2',C:'#c99a2e',T:'#0f221b',H:['#6b4a2a','#1f4a3a'],F:['#c99a2e','#1f4a3a']},
- {n:'Nordkar Lawine',t:'weite Shell, Signalfarbe',p:690,wo:'Z',m:3,A:'#ff5a1c',B:'#2a2e34',P:'#3a4048',C:'#d6ff3e',T:'#15181c',H:['#15181c','#ff5a1c'],F:['#d6ff3e','#2a2e34']},
- {n:'Nordkar Graphit',t:'Shell mit Kartendruck',p:730,wo:'Z',m:4,A:'#3b4149',B:'#7d8792',P:'#1f2328',C:'#35d0c0',T:'#101215',H:['#1f2328','#35d0c0'],F:['#35d0c0','#1f2328']}];
+ {n:'Nordkar Champagner',t:'Daunenjacke, boxy, seidig glänzend',p:940,wo:'L',m:5,A:'#dcc9a3',B:'#c4ab7c',P:'#f0ebe0',C:'#8a6a35',T:'#3b2f20',H:['#f0ebe0','#c4ab7c'],F:['#8a6a35','#f0ebe0']},
+ {n:'Nordkar Tannengrün',t:'Shell, tailliert, Schulter abgesetzt',j:1,p:820,wo:'L',m:1,A:'#1f4a3a',B:'#16352a',P:'#e9e2d2',C:'#c99a2e',T:'#0f221b',H:['#6b4a2a','#1f4a3a'],F:['#c99a2e','#1f4a3a']},
+ {n:'Nordkar Lawine',t:'Shell, oversized, Signalfarbe',p:690,wo:'Z',m:3,A:'#ff5a1c',B:'#2a2e34',P:'#3a4048',C:'#d6ff3e',T:'#15181c',H:['#15181c','#ff5a1c'],F:['#d6ff3e','#2a2e34']},
+ {n:'Nordkar Graphit',t:'Shell, boxy, mit Kartendruck',j:4,p:730,wo:'Z',m:4,A:'#3b4149',B:'#7d8792',P:'#1f2328',C:'#35d0c0',T:'#101215',H:['#1f2328','#35d0c0'],F:['#35d0c0','#1f2328']}];
 const helm=[
  {n:'Gupf Grat, Kalk',t:'mit Schirm',f:'F',a:'#e9e4d8',o:'#1b1e23',r:.62},{n:'Gupf Grat, Moos',t:'mit Schirm, zweifarbig',f:'F',a:'#59643f',b:'#2e3424',o:'#1b1e23',r:.75},{n:'Gupf Grat, Rost',t:'mit Schirm und Kamera',f:'F',a:'#b5552b',b:'#e6d6bd',o:'#241a16',r:.6,cam:1},
  {n:'Gupf Schale, Schwarz',t:'glatt, matt',f:'R',a:'#1a1c20',o:'#2c2f35',r:.7},{n:'Gupf Schale, Eisblau',t:'glatt, glänzend',f:'R',a:'#8fb9d6',o:'#1f2a35',r:.22},{n:'Gupf Schale, Signal',t:'glatt, mit Kamera',f:'R',a:'#f26a1b',o:'#1b1e23',r:.4,cam:1},
@@ -73,10 +73,11 @@ const dekor=[
  {n:'Rennstreifen',p:79,wo:'A',d:'neon',a:'#f4f1ea',b:'#c8202b',c:'#1f2f6b',s1:'#c8202b',s2:'#f4f1ea'},{n:'Nussholz',p:149,wo:'L',d:'holz',a:'#7a4a28',b:'#e6c98a',c:'#e6c98a',s1:'#7a4a28',s2:'#e6c98a'},{n:'Beton',p:89,wo:'Z',d:'pur',a:'#7d8187',b:'#4a4f55',c:'#ff6a1a',s1:'#4a4f55',s2:'#ff6a1a'}];
 const laenge=[{n:'S, 42 cm',k:.92},{n:'M, 46 cm',k:1},{n:'L, 50 cm',k:1.08}];
 /* Zweite Reihe je Bereich und die Teile, die man einzeln einfaerben kann */
-const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],/* Schnitt der Hose, die Form dazu steht in aussehen.js (hose) */hose=[{n:'Schmal'},{n:'Normal'},{n:'Baggy'}],ZUSATZ={outfit:{k:'hose',n:'Hose',l:hose},brille:{k:'tuch',n:'Halstuch',l:tuch},ski:{k:'dekor',n:'Deckblatt',l:dekor},rucksack:{k:'laenge',n:'Rückenlänge',l:laenge}};
+const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],/* Schnitt der Hose, die Form dazu steht in aussehen.js (hose) */hose=[{n:'Schmal'},{n:'Normal'},{n:'Baggy'}],/* Schnitt der Jacke, Formen in aussehen.js (JACKE). 0 nimmt den Schnitt, den das Modell mitbringt */jacke=[{n:'Wie Modell'},{n:'Tailliert'},{n:'Normal'},{n:'Oversized'},{n:'Boxy'},{n:'Anorak'}],ZUSATZ={outfit:{k:'jacke',n:'Jacke',l:jacke,mit:{k:'hose',n:'Hose',l:hose}},brille:{k:'tuch',n:'Halstuch',l:tuch},ski:{k:'dekor',n:'Deckblatt',l:dekor},rucksack:{k:'laenge',n:'Rückenlänge',l:laenge}};
 for(const o of outfit){[o.Ha,o.Hb]=o.H;[o.Fa,o.Fb]=o.F;o.D??=o.B}
 const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4].includes(x.m)?[['B',x.m==4?'Linien':x.m==2?'Bauch':'Schulter']]:[]),...(x.m==2?[['D','Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...(x.f=='F'?[['b','Oberteil']]:[]),['o','Polster']],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
-const TEILE={outfit,helm,brille,rucksack,ski},STD={outfit:0,helm:0,brille:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1},LISTE={...TEILE,dekor,laenge,tuch,hose};
+const TEILE={outfit,helm,brille,rucksack,ski},STD={outfit:0,helm:0,brille:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1,jacke:0},LISTE={...TEILE,dekor,laenge,tuch,hose,jacke};
+/* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0);
 const pruef=w=>{const o={...STD};for(const k in STD){const x=w?.[k];if(Number.isInteger(x)&&x>=0&&x<LISTE[k].length)o[k]=x}for(let i=0;i<ski.length;i++){const q=w?.m?.[i];if(!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of SKIREG)if(Number.isFinite(q[k]))z[k]=Math.max(a,Math.min(b,Math.round(q[k])));(o.m||={})[i]=z}return o};
 /* Schluessel der eigenen Farben: je Modell, bei Ski je Deckblatt. farbig() liefert das Teil mit den eigenen Farben */
 const FK=(k,w)=>k+(k=='ski'?w.dekor:w[k]),FARB=/^#[0-9a-f]{6}$/i;
@@ -155,14 +156,14 @@ const gewandNetze=()=>fest.gewand||=(()=>{const q=koerperGeo('frei'),{o,B}=ruhe(
   if(i>=nf){ga.set([0,0,0,0],i*4);gl.set([Math.floor((i-nf)/W)/(STOFF.H-1),0,0,0],i*4);re.set([0,.55,.45,0],i*4);continue}
   ga.set(auf(p,a.sh,a.el,a.wr,B[10+j],B[12+j],s),i*4);gl.set(auf(p,o.hip[k],l.kn,l.ank,B[6+j],B[8+j],s),i*4);ga[i*4+3]=wa;gl[i*4+3]=wl+wu;re.set([wu,wl+.3*(1-wa-wl-wu)*sm(1.05,.9,p[2]),1-wa-wl-wu,wa],i*4)}
  const ALLE=[['position',P,3],['normal',V,3],['zone',zo,4,1],['ga',ga,4],['gl',gl,4],['re',re,4],['ho',ho,1],['skinIndex',si,4],['skinWeight',sw,4,1]];for(const[k,a,z,nn]of ALLE)g.setAttribute(k,new THREE.BufferAttribute(a,z,!!nn));
- /* Was sicher unter dem Jackenschoss liegt, wird nicht gezeichnet: sonst schaut die Hose in manchen Haltungen durch */const zu_=i=>{if(i>=nf)return false;const x=P[i*3],y=P[i*3+1]+.09,z=P[i*3+2],a=Math.atan2(Math.abs(x),y)/RAD;return z>.862+.075*sm(75,150,a)&&z<.905+.14*sm(20,130,a)&&ga[i*4+3]<.05},ohne=(I,n_)=>{const O=[];for(let i=0;i<I.length;i+=3)if(!(zu_(n_(I[i]))&&zu_(n_(I[i+1]))&&zu_(n_(I[i+2]))))O.push(I[i],I[i+1],I[i+2]);return Uint32Array.from(O)};g.setIndex(new THREE.BufferAttribute(ohne(F,i=>i),1));
+ /* Was sicher unter dem Jackenschoss liegt, wird nicht gezeichnet: sonst schaut die Hose in manchen Haltungen durch */const zu_=i=>{if(i>=nf)return false;const x=P[i*3],y=P[i*3+1]+.09,z=P[i*3+2],a=Math.atan2(Math.abs(x),y)/RAD;return z>.862+.075*sm(75,150,a)&&z<.885+.085*sm(20,130,a)&&ga[i*4+3]<.05},ohne=(I,n_)=>{const O=[];for(let i=0;i<I.length;i+=3)if(!(zu_(n_(I[i]))&&zu_(n_(I[i+1]))&&zu_(n_(I[i+2]))))O.push(I[i],I[i+1],I[i+2]);return Uint32Array.from(O)};g.setIndex(new THREE.BufferAttribute(ohne(F,i=>i),1));
  /* grobes Netz: erste Punkte des feinen, mit dessen Normalen */const G=new THREE.BufferGeometry();for(const[k,a,z,nn]of ALLE){const b=new a.constructor((n+ns)*z);b.set(a.subarray(0,n*z));b.set(a.subarray(nf*z),n*z);G.setAttribute(k,new THREE.BufferAttribute(b,z,!!nn))}{const J=new Uint32Array(I.length+R.length);J.set(I);R.forEach((x,i)=>J[I.length+i]=n+x);G.setIndex(new THREE.BufferAttribute(ohne(J,i=>i<n?i:nf),1))}
  g.dispose=G.dispose=()=>{};return{fein:g,grob:G}})();
 const gewandGeo=grob=>gewandNetze()[grob?'grob':'fein'];
 /* nur der Rumpf, zum Anlegen von Gurten */
 const rumpfGeo=()=>merke('rumpf',()=>{const G=gewandGeo(1),a=G.attributes.ga.array,l=G.attributes.gl.array,z=G.attributes.zone.array,p=G.attributes.position.array,I=G.index.array,J=[];for(let i=0;i<I.length;i+=3){let ok=1;for(let j=0;j<3;j++){const v=I[i+j];if(a[v*4+3]>.3||l[v*4+3]>.6||z[v*4+3]>0||p[v*3+2]>1.53)ok=0}if(ok)J.push(I[i],I[i+1],I[i+2])}const g=new THREE.BufferGeometry();g.setAttribute('position',G.attributes.position);g.setIndex(J);return g});
 const GEW_V='attribute float ho;varying float vh;attribute vec4 zone,ga,gl,re;uniform vec4 sa_;uniform float wt;varying vec4 vz,va,vb;\n';
-const GEW_F=`varying float vh;varying vec4 vz,va,vb;uniform vec3 kA,kB,kD,kP,kC,kT,kG;uniform float ru;uniform sampler2D wm;
+const GEW_F=`varying float vh;varying vec4 vz,va,vb;uniform vec3 kA,kB,kD,kP,kC,kT,kG;uniform float ru,js,js_h;uniform sampler2D wm;
 float aa(float d){return clamp(d/max(fwidth(d),1e-5)+.5,0.,1.);}
 float ln(float d,float w){float f=max(fwidth(d),1e-5);return clamp((w-abs(d))/f+.5,0.,1.)*min(1.,2.6*w/f);}
 float sg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
@@ -178,7 +179,7 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  /* Saum der Hose: hinten bis zur Ferse, vorne am Rist hoeher, innen offen */float saum=mix(.918,.884,smoothstep(-.04,.06,vb.y))-vb.x;if(bei>.5&&saum<0.)discard;
  #if MU!=6
  /* Hose unter dem Jackenschoss nicht zeichnen, sonst sticht sie in der Bewegung durch */
- if(rock<.5&&arm<.5&&hue<-.03){vec2 q=vec2(p.x,dot(p-vec3(0.,-.02,.96),vec3(0.,.915,-.403)));if(hue>-.118+.05*pow(max(0.,q.y/max(length(q),1e-4)),.8)||vb.w>.4&&vb.z>-.02&&vb.x<.085+.02*vb.z*10.)discard;}
+ if(rock<.5&&arm<.5&&hue<-.062){vec2 q=vec2(p.x,dot(p-vec3(0.,-.02,.96),vec3(0.,.915,-.403)));float qr=q.y/max(length(q),1e-4);if(hue>(qr>0.?-.118+.05*pow(qr,.8):mix(-.118,-js_h,smoothstep(0.,.55,-qr)))||vb.w>.4&&vb.z>-.02&&vb.x<.085+.02*vb.z*10.)discard;}
  #endif
  float kz=mix(zs,.115-va.x,arm);
  vec3 c=kA;ro_=.78;
@@ -203,18 +204,17 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  float ja=(1.-hose);
  #if MU!=6
  if(arm<.5&&vo>.5){/* Front: Hauptzipp mit Leiste, Brusttasche, Einschubtaschen, Saum */
-  float hz=1.;
-  #if MU==2
-  hz=step(.0,zs-.0);{float e=ka(vec2(p.x,zs),vec2(0.,-.1),vec2(.13,.075),.02);naht(e);hh_+=.0022*aa(-e);c=mix(c,c*1.06,aa(-e));float d=ka(vec2(p.x,zs),vec2(0.,-.042),vec2(.132,.018),.004);c=mix(c,kC,aa(-d)*.0+ln(d,.0016));hh_+=.002*aa(-d);}
-  #endif
+  float hz=1.;if(js>4.5){/* Anorak: kurzer Zipp und Kaengurutasche mit Patte */hz=step(.0,zs);float e=ka(vec2(p.x,zs),vec2(0.,-.1),vec2(.13,.075),.02);naht(e);hh_+=.0022*aa(-e);c=mix(c,c*1.06,aa(-e));float d=ka(vec2(p.x,zs),vec2(0.,-.042),vec2(.132,.018),.004);c=mix(c,kC,ln(d,.0016));hh_+=.002*aa(-d);}
   zp(c,p.x+(1.-hz)*9.,p.z,kC);naht(x-.021+(1.-hz)*9.);hh_+=.0022*aa(.021-x)*hz;
-  #if MU!=2
-  zp(c,sg(vec2(p.x,p.z),vec2(-.046,1.15),vec2(-.04,1.33)),p.z,kC);
-  zp(c,sg(vec2(x,p.z),vec2(.152,1.09),vec2(.112,.93)),p.z,kC);{float e=sg(vec2(x,p.z),vec2(.162,1.09),vec2(.122,.93))-.017;naht(e);}
-  #endif
+  if(js<4.5){
+   if(js<3.5)zp(c,sg(vec2(p.x,p.z),vec2(-.046,1.15),vec2(-.04,1.33)),p.z,kC);else{/* Boxy: aufgesetzte Brusttasche mit Patte */float e=ka(vec2(p.x,zs),vec2(-.098,-.005),vec2(.05,.058),.010);naht(e);hh_+=.0026*aa(-e);c=mix(c,c*1.07,aa(-e));float d=ka(vec2(p.x,zs),vec2(-.098,.042),vec2(.053,.018),.004);naht(d);hh_+=.0026*aa(-d);c=mix(c,c*1.10,aa(-d));float o=length(vec2(p.x+.098,zs-.033))-.0055;c=mix(c,kC,aa(-o));}
+   if(js>2.5&&js<3.5){/* Oversized: auch rechts eine Brusttasche und grosse Balgtaschen unten */zp(c,sg(vec2(p.x,p.z),vec2(.105,1.13),vec2(.096,1.29)),p.z,kC);}
+   zp(c,sg(vec2(x,p.z),vec2(.152,1.09),vec2(.112,.93)),p.z,kC);{float e=sg(vec2(x,p.z),vec2(.162,1.09),vec2(.122,.93))-.017;naht(e);}
+   if(js<1.5){/* tailliert: Teilungsnaehte von der Achsel zur Huefte */naht(x-.098-.03*sin((p.z-1.02)*7.));}
+  }
   {float u=wrd(vec2((p.x-.022)/.044,(p.z-1.29)/.044),0.02,.23);c=mix(c,kC,u);}
  }
- if(arm<.5){if(rock>.5){naht(vb.x-.9);naht(vb.x-.93);}naht(hue+.028);if(vo<.5)naht(p.x);}
+ if(arm<.5){if(rock>.5){if(js>3.5&&js<4.5){/* Bund mit Schnurzug */float b=aa(vb.x-.80);{float w=atan(p.x,p.y+.09)*46.,f=fwidth(w);hh_+=b*(.0015+.0010*sin(w+1.5*sin(w*.37))*clamp(1.6-f,0.,1.));}naht(vb.x-.80);if(vo>.5){float o=length(vec2((x-.10)*1.,(vb.x-.9)*.12))-.007;c=mix(c,kT,aa(-o));hh_+=.003*aa(-o);}}else{naht(vb.x-.94);naht(vb.x-.955);}}naht(hue+.028);if(vo<.5)naht(p.x);}
  if(arm>.5){/* Aermel: Naht, Schriftzug, Klettlasche, Belueftung unter dem Arm */
   naht(va.z+.004+step(0.,va.y)*9.);if(va.y<0.)zp(c,sg(vec2(va.x,va.z),vec2(.05,.0),vec2(.22,.0)),va.x,kC);naht(va.x-.262+.02*sin(va.z*30.));
   if(va.y>0.){float u=wrd(vec2((va.x-.07)/.15,mix(.5+(va.z-.002)/.042,.5-(va.z-.002)/.042,step(p.x,0.))),.24,.98);c=mix(c,kC,u);hh_+=.0006*u;}
@@ -251,8 +251,8 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  if(!gl_FrontFacing)c=kT*.6;
  diffuseColor.rgb=c;}
 `;
-function gewandMat(O,R,sa){const F=x=>({value:new THREE.Color(x)}),m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,side:THREE.DoubleSide});m.defines.MU=O.m;
- return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.024*smoothstep(.24,.10,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},wm:{value:marke()}}})}
+function gewandMat(O,R,sa,j=2){const F=x=>({value:new THREE.Color(x)}),m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,side:THREE.DoubleSide});m.defines.MU=O.m;
+ return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.024*smoothstep(.24,.10,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},js:{value:j},/* Hoehe des Saums hinten, 5 cm darueber wird die Hose nicht mehr gezeichnet */js_h:{value:[0,.245,.285,.33,.155,.30][j]},wm:{value:marke()}}})}
 /* ---------- Kragen und Kapuze ----------
    Beide stehen im Rahmen des Halses: K0 Halsansatz, KA Richtung zum Kopf, KV nach vorne */
 const KA=[0,.304,.953],KV=[0,.953,-.304],K0=[0,.132,1.425],amHals=(w,rx,ry,h,y0=.014)=>add(K0,add([Math.sin(w)*rx,0,0],add(mul(KV,y0+Math.cos(w)*ry),mul(KA,h))));
@@ -373,4 +373,4 @@ const schnallen=(teil,s)=>merke('schn'+teil+s,()=>{const G=new Netz(),g=koerperG
  if(teil=='schale'){um([0,.060,.085],[0,.45,.89],.013,1.35,.92,.036);um([0,.005,.115],[0,.72,.69],.013,1.3,.95,.038)}else{um([0,0,.075],[0,1,0],.014,1.75,1.0);um([0,0,.130],[0,1,0],.014,1.75,1.0);G.g(band(g,[0,0,.176],[0,1,0],[1,0,0],-PI,PI,.030,.0022,40,0,2),'#1a1d22')}return G.fertig()});
 /* Stockteller fuer Tiefschnee: Ring mit Speichen; Handschlaufe */
 const teller=()=>merke('teller',()=>{const G=new Netz(),g=new THREE.TorusGeometry(.05,.0055,8,28);g.rotateX(PI/2);G.g(g,'#16181c');for(let i=0;i<6;i++){const a=i*PI/3;G.g(rohr([[0,.008,0],[Math.cos(a)*.028,.004,Math.sin(a)*.028],[Math.cos(a)*.05,0,Math.sin(a)*.05]],.0042,6,5),'#16181c')}const n=new THREE.CylinderGeometry(.011,.013,.03,12);G.g(n,'#16181c',lage(0,.006,0));return G.fertig()});
-return{TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,tuchF,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();
+return{TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,schnitt,jackeVon,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,tuchF,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();
