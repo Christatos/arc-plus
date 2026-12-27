@@ -72,3 +72,15 @@ Nachweis wie oben: acht Fahrten am PC und als Handy bitgleich.
 | Taschen und Zipps je Schnitt | `ausruestung.js` (`GEW_M`, Wert `js`) | Anorak mit kurzem Zipp und Kängurutasche, Boxy mit Brusttasche und Schnurzug, Oversized mit zwei Brusttaschen, tailliert mit Teilungsnähten |
 | Stoff hängt gerade | `figur.js` (`schossK`) | Vier Hilfsknochen in den Hüftgelenken, nur für die Kleidung. Gelenke unverändert |
 | Mein Fahrer | `menue.js`, `profil.js` | Wieder auf der Startseite, dazu ein Weg von der Ausrüstung hin und zurück |
+
+### Kopf und Gesicht neu
+
+| Was | Wo | Wie |
+|---|---|---|
+| Köpfe | `koepfe.js` (`neu`), `kopf.js` (`grund`, `form`) | Zwölf Köpfe auf einem gemeinsamen Netz nach MakeHuman (CC0), nur die linke Hälfte gespeichert. Echter Hals, Hinterhaupt bei allen gleich, damit Helm und Frisuren passen. Ohne Helm einmal feiner geteilt |
+| Formregler | `kopf.js` (`REGLER`), `profil.js` (`formen`) | 16 Regler von Alter bis Ohren, gespeichert unter `r` im Aussehen, nur was abweicht |
+| Haut, Lippen, Brauen, Sommersprossen | `kopf.js` (`hautMat`) | Gerechnet, keine Bilder mehr. Alles hängt an `p0`, der Lage am Durchschnittskopf, und wandert mit jeder Form mit |
+| Haare und Bart | `kopf.js` (`schichten`, `haarMat`), `aussehen.js` (`HAAR`, `BART`) | Dünne Schichten übereinander. Neue Einträge immer hinten anfügen, die Nummern sind gespeichert |
+| Haaransatz und Bartzonen | `kopf.js` (`ansatz`, `zonen`, `ZONEN`) | Stehen zweimal da, in JS und für die Grafikkarte. Immer beide ändern |
+
+Nachweis: acht Fahrten am PC und als Handy bitgleich mit dem Online-Stand davor.
