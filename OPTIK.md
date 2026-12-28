@@ -139,3 +139,11 @@ Nachweis: acht Fahrten am PC und als Handy bitgleich, fünf Szenen ohne einen an
 | Anzeige | `licht.js` (`MESSER`) | Wetter und Grafik, „Leistung anzeigen“: Bilder je Sekunde, verspätete Bilder, Rechenzeit, Schärfe |
 
 Beim Laden (`T.nach_` mit `alle=2`) bleibt die Zahl der Schritte gleich, damit die Prozente in `bergladen.js` stimmen.
+
+## Jacke: Aermelbund und Schulter (28.12.2026, abends)
+
+- **Aermelbund** (`gewandNetze_`, Abschnitt BU): Der Aermel laeuft jetzt 2,2 cm ueber das Handgelenk auf den Handruecken und ist 3 cm nach innen umgeschlagen. Das Ende des alten Aermels wird dafuer entlang des Stoffes abgewickelt und neu geformt. Zwei eigene Knochen (HK1) kippen den Bund mit der Hand, die Drehung bleibt die des Unterarms (`Fahrer.bund`). Der Schaft des Handschuhs ist im Aermel schlank (`HAND.imAermel`).
+- **Schulter**: Oben und aussen liegt der Stoff auf einer Rundung um das Gelenk (Halbmesser 7,6 cm), die ohne Kante in den Aermel uebergeht. Der Bewegungsuebergang sitzt auf dieser Rundung (`weichSchulter`, `kappe`), zwei Knochen fuer das Schulterblatt (HK2) nehmen die Kappe mit, wenn das Gelenk nach vorne wandert. Gurte und Kragen folgen denselben Knochen.
+- **Armloch**: eigene Naht von der Schulterspitze bis in die Achsel. Genau dort wechselt jetzt auch der Schnitt von Rumpf auf Aermel (vorher eine gestrichelte Linie mitten auf dem Oberarm).
+- **Latzhose**: Die Hose wird ohne Jackenschoss vollstaendig gezeichnet, vorher war an der Huefte ein schwarzes Loch.
+- Geprueft: Physik und Gelenke in 8 Fahrten bitgleich, sechs Outfits, feines und grobes Netz, schmaler und kraeftiger Koerper, gehobene Arme, Huette, Gehen.

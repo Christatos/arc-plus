@@ -77,7 +77,7 @@ const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],/* Schnitt der 
 for(const o of outfit){[o.Ha,o.Hb]=o.H;[o.Fa,o.Fb]=o.F;o.D??=o.B}
 const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4].includes(x.m)?[['B',x.m==4?'Linien':x.m==2?'Bauch':'Schulter']]:[]),...(x.m==2?[['D','Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...(x.f=='F'?[['b','Oberteil']]:[]),['o','Polster']],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
 const TEILE={outfit,helm,brille,rucksack,ski},STD={outfit:0,helm:0,brille:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1,jacke:0},LISTE={...TEILE,dekor,laenge,tuch,hose,jacke};
-/* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0);
+/* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0)+(outfit[w.outfit].m==6?1000:0);
 const pruef=w=>{const o={...STD};for(const k in STD){const x=w?.[k];if(Number.isInteger(x)&&x>=0&&x<LISTE[k].length)o[k]=x}for(let i=0;i<ski.length;i++){const q=w?.m?.[i];if(!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of SKIREG)if(Number.isFinite(q[k]))z[k]=Math.max(a,Math.min(b,Math.round(q[k])));(o.m||={})[i]=z}return o};
 /* Schluessel der eigenen Farben: je Modell, bei Ski je Deckblatt. farbig() liefert das Teil mit den eigenen Farben */
 const FK=(k,w)=>k+(k=='ski'?w.dekor:w[k]),FARB=/^#[0-9a-f]{6}$/i;
@@ -145,21 +145,54 @@ const gewandNetze_=function*(){if(fest.gewand)return fest.gewand;const q=koerper
  yield;const E=new Uint32Array(ne*2);for(let e=0;e<ne;e++){if(!(e&4095))yield;const a=Math.floor(U[e]/65536),b=U[e]%65536,k=n+e;E[e*2]=a;E[e*2+1]=b;for(let j=0;j<3;j++)P[k*3+j]=(P[a*3+j]+P[b*3+j])/2+mi[e*3+j]*STOFF.ms;for(let j=0;j<4;j++)zo[k*4+j]=(zo[a*4+j]+zo[b*4+j])/2;const M=[];for(const x of[a,b])for(let j=0;j<4;j++){const w=SW[x*4+j],g=SI[x*4+j];if(!w)continue;const f=M.find(y=>y[0]==g);f?f[1]+=w:M.push([g,w])}M.sort((x,y)=>y[1]-x[1]);const S=M.slice(0,4).reduce((x,y)=>x+y[1],0);for(let j=0;j<4&&j<M.length;j++){si[k*4+j]=M[j][0];sw[k*4+j]=Math.round(M[j][1]/S*255)}}
  yield;for(let i=0;i<ns;i++){const k=nf+i;for(let j=0;j<3;j++)P[k*3+j]=lies(sp,i,j);for(let j=0;j<4;j++){si[k*4+j]=ssi[i*4+j];sw[k*4+j]=ssw[i*4+j]}zo.set([-127,-127,-127,127],k*4)}
  /* Schnitt und Umfaenge stecken schon in stoff.js (form/gewand.py) */
+ /* Naehte und Farbkanten bleiben am urspruenglichen Schnitt, sonst fransen sie an der Ellenbeuge aus */const P0=P.slice();
  /* Schulterpartie: der Stoff lag dort bis zu 6 cm ueber dem Koerper, die Jacke fiel wie ein Umhang vom Kragen ab und der Oberarm schien zu tief zu sitzen.
-    Zwischen Kragen und Schulterkappe liegt er jetzt an, die Kappe selbst bleibt rund */{const g=o.arm.R.sh;for(let i=0;i<nf;i++){const x=Math.abs(P[i*3]),y=P[i*3+1]-g[1],z=P[i*3+2]-g[2],w=sm(.070,.125,x)*sm(.335,.215,x)*sm(.0,.085,z)*sm(.17,.09,Math.abs(y+.01));if(w>0)P[i*3+2]-=(window.JOCH??.031)*w}}
+    Zwischen Kragen und Schulterkappe liegt er jetzt an, die Kappe selbst bleibt rund */{const g=o.arm.R.sh;for(let i=0;i<nf;i++){const x=Math.abs(P[i*3]),y=P[i*3+1]-g[1],z=P[i*3+2]-g[2],w=sm(.070,.125,x)*sm(.335,.215,x)*sm(.0,.085,z)*sm(.17,.09,Math.abs(y+.01));if(w>0)P[i*3+2]-=(window.JOCH??.028)*w}}
+ /* Achsel: der Stoff spannte sich vom Aermel zum Rumpf wie ein Fluegel, die Achsel lag 8 cm tiefer als am Koerper. Der Scheitel wandert hinauf,
+    am Aermel dem Oberarm entlang, am Rumpf senkrecht. Dazu etwas mehr Schultermuskel aussen */{const g=o.arm.R.sh,a=nrm(sub(o.arm.R.el,g)),h=nrm(add(a,[0,0,-1])),ac=add(g,mul(h,window.ACT??.185)),r=window.ACR??.155,H=window.ACH??.062,D=window.DEL??.026;
+  for(let i=0;i<nf;i++){const s=P[i*3]<0?-1:1,p=[P[i*3]*s,P[i*3+1],P[i*3+2]],d=sub(p,g),t=dot(d,a),e=sub(p,ac),q=(e[0]*e[0]+e[1]*e[1]*.8+e[2]*e[2])/r/r;let v=[0,0,0];
+   if(q<1){const w=H*(1-q)*(1-q),k=sm(-.03,.03,dot(d,nrm(crs([0,1,0],h)))*(dot(crs([0,1,0],h),a)<0?-1:1));v=mul(nrm(mix3([0,0,1],mul(a,-1),k)),w)}
+   {const u=sub(d,mul(a,t)),l=len(u),au=dot(u,nrm(crs(crs(a,[0,0,1]),a)))/(l||1);const w=D*sm(-.06,.05,t)*sm(.24,.09,t)*sm(-.1,.8,au)*sm(.16,.10,l);if(w>0)v=add(v,mul(u,w/l));
+    /* Weite: der Aermel braucht rundum Luft, auch innen und bis ueber den Ellbogen hinaus auslaufend; die Brustseite unter der Achsel ebenso */const arm=sm(.02,.09,t)*sm(.36,.22,t)*sm(.15,.11,l),nn=l?mul(u,1/l):[0,0,0],W=(window.WEI??.017)*arm*(.55+.75*sm(.6,-.6,au))*(1+.22*Math.sin(t*62+Math.atan2(u[1],u[0])*1.3)*sm(.04,.1,t));if(W>0)v=add(v,mul(nn,W));
+    const br=(1-arm)*sm(.10,.15,p[0])*sm(-.05,-.13,d[2])*sm(-.34,-.20,d[2])*sm(.16,.11,Math.abs(d[1]));if(br>0)v=add(v,[(window.WEB_??.012)*br,0,0])}
+   P[i*3]+=v[0]*s;P[i*3+1]+=v[1];P[i*3+2]+=v[2]}}
  yield;/* Summe der Gewichte muss genau 255 sein. Schon 1/255 zu wenig zieht einen Punkt an der Schulter 6 mm nach unten, davon war die Kontur gezackt */for(let i=0;i<N;i++){let u=0,g=0;for(let j=0;j<4;j++){u+=sw[i*4+j];if(sw[i*4+j]>sw[i*4+g])g=j}if(u)sw[i*4+g]+=255-u}
  yield;const F=new Uint32Array(m*12+(STOFF.H-1)*STOFF.W*6);let f=0;for(let i=0;i<m;i++){const[x,y,z]=[I[i*3],I[i*3+1],I[i*3+2]],a=NR.get(K[i]),b=NR.get(K[m+i]),d=NR.get(K[2*m+i]);for(const v of[x,a,d,y,b,a,z,d,b,a,b,d])F[f++]=v}
+ yield;/* Schulter glaetten: eine Linie vom Kragen ueber die Kappe in den Aermel, ohne Kante und ohne Querfalten am Muskel */{const g=o.arm.R.sh,a=nrm(sub(o.arm.R.el,g)),w=new Float32Array(nf),kn=[];
+  for(let i=0;i<nf;i++){const d=[Math.abs(P[i*3])-g[0],P[i*3+1]-g[1],P[i*3+2]-g[2]],t=cl(dot(d,a),0,.24),l=len(sub(d,mul(a,t)));w[i]=sm(.15,.09,l)*sm(window.GLE??.32,(window.GLE??.32)-.08,dot(d,a))*sm(.065,.11,Math.abs(P[i*3]))}
+  for(let i=0;i<m*12;i+=3)for(let j=0;j<3;j++){const x=F[i+j],y=F[i+(j+1)%3];if(w[x]||w[y])kn.push(x,y)}const zahl=new Float32Array(nf);for(let i=0;i<kn.length;i+=2){zahl[kn[i]]++;zahl[kn[i+1]]++}
+  for(let d=0;d<(window.GLN??60);d++){if(d%8==7)yield;const Q=new Float32Array(nf*3);for(let i=0;i<kn.length;i+=2){const x=kn[i]*3,y=kn[i+1]*3;for(let j=0;j<3;j++){Q[x+j]+=P[y+j];Q[y+j]+=P[x+j]}}for(let i=0;i<nf;i++)if(w[i]&&zahl[i])for(let j=0;j<3;j++)P[i*3+j]=mix(P[i*3+j],Q[i*3+j]/zahl[i],.7*w[i])}}
+ yield;/* Schulterkappe: die Linie lief vom Kragen gerade schraeg hinunter und knickte erst am Oberarm ab, die Kappe war schmaler als der Aermel darunter. Jetzt liegt der Stoff oben und aussen
+    auf einer Rundung um das Gelenk, die im gleichen Umfang in den Aermel uebergeht. So bleibt die Linie auch dann glatt, wenn sich der Arm hebt oder nach vorne geht */{const g=o.arm.R.sh,a=nrm(sub(o.arm.R.el,g)),au=nrm(crs(crs(a,[0,0,1]),a)),RK=.076;for(let i=0;i<nf;i++){if(P[i*3+2]<.98||Math.abs(P[i*3])<.08)continue;const s=P[i*3]<0?-1:1,d=[P[i*3]*s-g[0],P[i*3+1]-g[1],P[i*3+2]-g[2]],r=len(d),t=dot(d,a);{/* Mulde zwischen Kragen und Kappe */const x=P[i*3]*s;P[i*3+2]+=.010*sm(.095,.150,x)*sm(.215,.180,x)*sm(.10,.03,Math.abs(d[1]))*sm(.03,.07,d[2])}if(r>.36||r<.03||t<-.12)continue;
+   const u=t>0?sub(d,mul(a,t)):d,l=len(u)||1,ps=Math.acos(cl(t/r,-1,1))/RAD,w=sm(-.15,.45,dot(u,au)/l)*sm(170,140,ps)*sm(.31,.20,t)*sm(.13,.105,l),R=mix(RK,.066,sm(.06,.28,t))*(1+.2*(Math.max(0,ps-120)/50)**2);
+   let v=(R-l)*w*.85;/* unter dem Muskel war der Aermel rundum eingeschnuert */v+=.007*(1-w)*sm(.115,.19,t)*sm(.295,.225,t)*sm(.12,.09,l);if(v){P[i*3]+=u[0]/l*v*s;P[i*3+1]+=u[1]/l*v;P[i*3+2]+=u[2]/l*v}}}
+ yield;/* Aermelbund: der Aermel endete vor dem Handgelenk in einem zerknitterten Buendchen, durch das der Handschuh stach. Jetzt laeuft er ueber den Schaft des Handschuhs bis auf den Handruecken und
+    ist am Saum nach innen umgeschlagen. Laengs gilt der Weg ueber den Stoff (E), so liegen auch die alten Umschlaege glatt. Gebaut wird gerade am Unterarm, das Handgelenk biegt spaeter der eigene Knochen */
+ const BU=[],SD=new Map(),ga_=i=>SD.get(i)??1;for(const j of[0,1]){const U=B[12+j],sg=j?1:-1,H0=.172,EN=.130,L1=len(sub(U[3],B[10+j][3])),LF=len(sub(o.arm['LR'[j]].wr,U[3])),SA=LF+.022/* Saum */,IN=.030/* Umschlag */,S=new Float32Array(nf).fill(-1),X=new Float32Array(nf),Y=new Float32Array(nf),V_=[];
+  for(let i=0;i<nf;i++){if(P[i*3]*sg<.2||P[i*3+2]>1.2)continue;const d=sub([P[i*3],P[i*3+1],P[i*3+2]],U[3]),s=-dot(d,U[2]);if(s<.13||s>.31)continue;const x=dot(d,U[0])*sg,y=dot(d,U[1]);if(x*x+y*y>.0121)continue;let w=0;for(let c=0;c<4;c++)if(si[i*4+c]==12+j||si[i*4+c]==10+j)w+=sw[i*4+c];if(w<200)continue;S[i]=s;X[i]=x;Y[i]=y;V_.push(i)}
+  const kg=[],kf=[];for(let i=0;i<m*12;i+=3)for(let q=0;q<3;q++){const a=F[i+q],b=F[i+(q+1)%3];if(a<b&&S[a]>0&&S[b]>0)kf.push(a,b)}for(let i=0;i<m*3;i+=3)for(let q=0;q<3;q++){const a=I[i+q],b=I[i+(q+1)%3];if(a<b&&S[a]>0&&S[b]>0)kg.push(a,b)}
+  const E=new Float32Array(nf).fill(9);for(const i of V_)if(S[i]<H0)E[i]=S[i]-H0;for(let n_=0,c=1;c&&n_<90;n_++){c=0;for(let e=0;e<kf.length;e+=2){const a=kf[e],b=kf[e+1],l=Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]);if(E[a]+l<E[b]-1e-6){E[b]=E[a]+l;c=1}if(E[b]+l<E[a]-1e-6){E[a]=E[b]+l;c=1}}}
+  yield;/* Laenge und Winkel ausgleichen */const T=new Float32Array(nf),C=new Float32Array(nf),D=new Float32Array(nf),frei=V_.filter(i=>E[i]>=0&&E[i]<EN),za=new Float32Array(nf);for(const i of V_){T[i]=E[i]<0?S[i]:H0+Math.min(1,E[i]/EN)*(SA+IN-H0);const u=sm(H0,SA,T[i]),x=X[i]+.004*(1-u),y=Y[i]+.010*(1-u),l=Math.hypot(x,y)||1;C[i]=x/l;D[i]=y/l}for(const x of kf)za[x]++;
+  for(let n_=0;n_<60;n_++)for(const[Z,k]of n_<14?[[T,.8],[C,.6],[D,.6]]:[[T,.8]]){const Q=new Float32Array(nf);for(let e=0;e<kf.length;e+=2){Q[kf[e]]+=Z[kf[e+1]];Q[kf[e+1]]+=Z[kf[e]]}for(const i of frei)Z[i]+=k*(Q[i]/za[i]-Z[i])}
+  /* Saum: je Kante, die ihn kreuzt, rueckt der naehere Punkt genau darauf. Erst im groben Netz, dann im feinen */const fe=new Uint8Array(nf);for(const K_ of[kg,kf])for(let e=0;e<K_.length;e+=2){const a=K_[e],b=K_[e+1];if((T[a]-SA)*(T[b]-SA)>=0||fe[a]||fe[b])continue;const c=Math.abs(T[a]-SA)<Math.abs(T[b]-SA)?a:b;T[c]=SA;fe[c]=1}
+  /* Umfang am Anfang: der des alten Aermels, ohne seine Falten */const M=[0,0,0,0,0];let nz=0;for(const i of V_)if(S[i]>.150&&S[i]<.186){const x=X[i]+.004,y=Y[i]+.010,l=Math.hypot(x,y),w=Math.atan2(y,x);nz++;[1,2*Math.cos(w),2*Math.sin(w),2*Math.cos(2*w),2*Math.sin(2*w)].forEach((c,k)=>M[k]+=l*c)}for(let k=0;k<5;k++)M[k]/=nz;
+  for(const i of V_){const t=T[i],w=Math.atan2(D[i],C[i]),in_=t>SA+1e-5,z=in_?2*SA-t:t,u=sm(H0-.01,SA-.055,z),r0=M[0]+M[1]*Math.cos(w)+M[2]*Math.sin(w)+M[3]*Math.cos(2*w)+M[4]*Math.sin(2*w);
+   /* vor dem Klett staut sich der Stoff leicht, am Saum steht er etwas ab */let r=mix(r0,mix(.0535,.0510,sm(SA-.055,SA-.022,z))+.0012*sm(SA-.020,SA-.004,z),u);r+=.0026*sm(H0-.012,H0+.015,z)*sm(SA-.030,SA-.055,z)*Math.sin(z*215+1.7*Math.sin(w+j*2)+.8*Math.sin(2*w+1+j))+.0008*Math.sin(3*w+j*2.1)*u;if(in_)r-=.0042*sm(0,.004,t-SA);
+   const cx=-.004*(1-u),cy=-.010*(1-u),zz=z+.0022*Math.sin(w*2+.7+j)*sm(SA-.03,SA,z),b=sm(.150,.176,S[i]),n_=[cx+r*Math.cos(w),cy+r*Math.sin(w)],p=add(U[3],add(add(mul(U[0],n_[0]*sg),mul(U[1],n_[1])),mul(U[2],-zz)));if(E[i]>=0||b>0)for(let q=0;q<3;q++)P[i*3+q]=mix(P[i*3+q],p[q],E[i]>=0?1:b);
+   if(t>.18){const h=sm(.205,SA-.022,z);BU.push([i,L1+t,n_[0],n_[1],12+j,h]);/* am Saum gilt die Richtung der Aussenseite, sonst flimmert die Kante */SD.set(i,t-SA);if(t>SA-.013)(BU.ru||=[]).push([i,...(in_?[]:add(mul(U[0],Math.cos(w)*sg),mul(U[1],Math.sin(w))))])}}
+  for(const i of V_)if(E[i]>EN)(BU.zu||=new Set()).add(i);yield}
  yield;const R=[],W=STOFF.W;for(let i=0;i<STOFF.H-1;i++)for(let j=0;j<W;j++){const q=(j+1)%W;R.push(i*W+j,i*W+q,(i+1)*W+j,i*W+q,(i+1)*W+q,(i+1)*W+j)}{/* Aussenseite nach aussen */const a=R.slice(0,3).map(x=>[P[(nf+x)*3],P[(nf+x)*3+1],P[(nf+x)*3+2]]),nn=crs(sub(a[1],a[0]),sub(a[2],a[0]));if(dot(nn,sub(a[0],[0,-.08,.98]))<0)for(let i=0;i<R.length;i+=3){const t=R[i];R[i]=R[i+1];R[i+1]=t}}for(const x of R)F[f++]=nf+x;
- yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(F,1));yield;g.computeVertexNormals();yield;const V=g.attributes.normal.array;
+ yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(F,1));yield;g.computeVertexNormals();yield;const V=g.attributes.normal.array,saum=BU.ru.filter(x=>x.length>1&&Math.abs(ga_(x[0]))<1e-4);g.userData.saum=saum;for(const[i,...v]of saum)V.set(v,i*3);
  yield;/* Tiefe der Falten: Abstand zur geglaetteten Flaeche, macht Taeler dunkler */const ho=new Float32Array(N);{let A=P.slice(0,nf*3);const zahl=new Float32Array(nf),kan=[];for(let i=0;i<m*12;i+=3)kan.push(F[i],F[i+1]);const kl=Uint32Array.from(kan);for(let i=0;i<kl.length;i++)zahl[kl[i]]++;for(let d=0;d<9;d++){yield;const Q=new Float32Array(nf*3);for(let i=0;i<kl.length;i+=2){const a=kl[i]*3,b=kl[i+1]*3;for(let j=0;j<3;j++){Q[a+j]+=A[b+j];Q[b+j]+=A[a+j]}}for(let i=0;i<nf;i++)for(let j=0;j<3;j++)Q[i*3+j]=zahl[i]?mix(A[i*3+j],Q[i*3+j]/zahl[i],.7):A[i*3+j];A=Q}for(let i=0;i<nf;i++)ho[i]=(P[i*3]-A[i*3])*V[i*3]+(P[i*3+1]-A[i*3+1])*V[i*3+1]+(P[i*3+2]-A[i*3+2])*V[i*3+2]}
+ for(const[i]of BU.ru)ho[i]=0;
  yield;const ga=new Float32Array(N*4),gl=new Float32Array(N*4),re=new Float32Array(N*4);
- yield;const auf=(p,a,b,c,B1,B2,s)=>{const k=(a,b,o)=>{const d=sub(b,a),L=len(d),t=cl(dot(sub(p,a),d)/L/L,0,o);return[len(sub(p,add(a,mul(d,t)))),t*L,add(a,mul(d,t)),L]},u=k(a,b,1),v=k(b,c,1.3),f=v[0]<u[0],w=f?v:u,F=f?B2:B1,d=sub(p,w[2]);return[(f?u[3]:0)+w[1],dot(d,F[0])*s,dot(d,F[1])]};
- yield;for(let i=0;i<N;i++){if(!(i&2047))yield;const p=[P[i*3],P[i*3+1],P[i*3+2]],k=p[0]<0?'L':'R',s=SG[k],a=o.arm[k],l=o.leg[k],j=k=='L'?0:1;let wa=0,wl=0,wu=0;for(let c=0;c<4;c++){const b=si[i*4+c],w=sw[i*4+c]/255;if(b>13)wl+=w;else if(b>9)wa+=w;else if(b>7)wu+=w;else if(b>5)wl+=w}
+ yield;const auf=(p,a,b,c,B1,B2,s)=>{const k=(a,b,o)=>{const d=sub(b,a),L=len(d),t=cl(dot(sub(p,a),d)/L/L,0,o);return[len(sub(p,add(a,mul(d,t)))),t*L,add(a,mul(d,t)),L]},u=k(a,b,1),v=k(b,c,1.3),f=v[0]<u[0],w=f?v:u,F=f?B2:B1,d=sub(p,w[2]);/* ueber dem Gelenk zaehlt die Laenge ins Minus weiter, sonst haetten Steppnaehte auf der Kappe keinen Abstand */const h=Math.min(0,dot(sub(p,a),nrm(sub(b,a))));return[h+mix(u[1],u[3]+Math.max(0,v[1]),sm(-.03,.03,u[0]-v[0])),dot(d,F[0])*s,dot(d,F[1])]};
+ yield;for(let i=0;i<N;i++){if(!(i&2047))yield;const p=[P0[i*3],P0[i*3+1],P0[i*3+2]],k=p[0]<0?'L':'R',s=SG[k],a=o.arm[k],l=o.leg[k],j=k=='L'?0:1;let wa=0,wl=0,wu=0;for(let c=0;c<4;c++){const b=si[i*4+c],w=sw[i*4+c]/255;if(b>13)wl+=w;else if(b>9)wa+=w;else if(b>7)wu+=w;else if(b>5)wl+=w}
   if(i>=nf){ga.set([0,0,0,0],i*4);gl.set([Math.floor((i-nf)/W)/(STOFF.H-1),0,0,0],i*4);re.set([0,.55,.45,0],i*4);continue}
   ga.set(auf(p,a.sh,a.el,a.wr,B[10+j],B[12+j],s),i*4);gl.set(auf(p,o.hip[k],l.kn,l.ank,B[6+j],B[8+j],s),i*4);ga[i*4+3]=wa;gl[i*4+3]=wl+wu;re.set([wu,wl+.3*(1-wa-wl-wu)*sm(1.05,.9,p[2]),1-wa-wl-wu,wa],i*4)}
- weichSchulter(si,sw,P,F);const ALLE=[['position',P,3],['normal',V,3],['zone',zo,4,1],['ga',ga,4],['gl',gl,4],['re',re,4],['ho',ho,1],['skinIndex',si,4],['skinWeight',sw,4,1]];for(const[k,a,z,nn]of ALLE)g.setAttribute(k,new THREE.BufferAttribute(a,z,!!nn));
- yield;/* Was sicher unter dem Jackenschoss liegt, wird nicht gezeichnet: sonst schaut die Hose in manchen Haltungen durch */const zu_=i=>{if(i>=nf)return false;const x=P[i*3],y=P[i*3+1]+.09,z=P[i*3+2],a=Math.atan2(Math.abs(x),y)/RAD;return z>.862+.075*sm(75,150,a)&&z<.885+.085*sm(20,130,a)&&ga[i*4+3]<.05},ohne=(I,n_)=>{const O=[];for(let i=0;i<I.length;i+=3)if(!(zu_(n_(I[i]))&&zu_(n_(I[i+1]))&&zu_(n_(I[i+2]))))O.push(I[i],I[i+1],I[i+2]);return Uint32Array.from(O)};g.setIndex(new THREE.BufferAttribute(ohne(F,i=>i),1));
- yield;/* grobes Netz: erste Punkte des feinen, mit dessen Normalen */const G=new THREE.BufferGeometry();for(const[k,a,z,nn]of ALLE){const b=new a.constructor((n+ns)*z);b.set(a.subarray(0,n*z));b.set(a.subarray(nf*z),n*z);G.setAttribute(k,new THREE.BufferAttribute(b,z,!!nn))}{const J=new Uint32Array(I.length+R.length);J.set(I);R.forEach((x,i)=>J[I.length+i]=n+x);G.setIndex(new THREE.BufferAttribute(ohne(J,i=>i<n?i:nf),1))}
+ weichSchulter(si,sw,P,F,130,1);for(const[i,t,x,y,b,h]of BU){ga.set([t,x,y,1],i*4);const v=Math.round(255*h);si.set([b,HK1+b-12,0,0],i*4);sw.set([255-v,v,0,0],i*4)}const ALLE=[['position',P,3],['normal',V,3],['zone',zo,4,1],['ga',ga,4],['gl',gl,4],['re',re,4],['ho',ho,1],['skinIndex',si,4],['skinWeight',sw,4,1]];for(const[k,a,z,nn]of ALLE)g.setAttribute(k,new THREE.BufferAttribute(a,z,!!nn));
+ yield;/* Was sicher unter dem Jackenschoss liegt, wird nicht gezeichnet: sonst schaut die Hose in manchen Haltungen durch */const latz=i=>BU.zu.has(i),jac=i=>{if(i>=nf)return false;if(BU.zu.has(i))return true;const x=P[i*3],y=P[i*3+1]+.09,z=P[i*3+2],a=Math.atan2(Math.abs(x),y)/RAD;return z>.862+.075*sm(75,150,a)&&z<.885+.085*sm(20,130,a)&&ga[i*4+3]<.05},ohne=(I,n_,zu_=jac)=>{const O=[];for(let i=0;i<I.length;i+=3)if(!(zu_(n_(I[i]))&&zu_(n_(I[i+1]))&&zu_(n_(I[i+2]))))O.push(I[i],I[i+1],I[i+2]);return Uint32Array.from(O)};g.setIndex(new THREE.BufferAttribute(ohne(F,i=>i),1));/* Latzhose: kein Schoss darueber, dort muss die Hose ganz sein */g.userData.voll=new THREE.BufferAttribute(ohne(F,i=>i,latz),1);
+ yield;/* grobes Netz: erste Punkte des feinen, mit dessen Normalen */const G=new THREE.BufferGeometry();for(const[k,a,z,nn]of ALLE){const b=new a.constructor((n+ns)*z);b.set(a.subarray(0,n*z));b.set(a.subarray(nf*z),n*z);G.setAttribute(k,new THREE.BufferAttribute(b,z,!!nn))}{const J=new Uint32Array(I.length+R.length);J.set(I);R.forEach((x,i)=>J[I.length+i]=n+x);G.setIndex(new THREE.BufferAttribute(ohne(J,i=>i<n?i:nf),1));G.userData.voll=new THREE.BufferAttribute(ohne(J,i=>i<n?i:nf,latz),1)}
  g.dispose=G.dispose=()=>{};return fest.gewand={fein:g,grob:G}},gewandNetze=()=>fest.gewand||laufG(gewandNetze_());
 const gewandGeo=grob=>gewandNetze()[grob?'grob':'fein'];
 /* nur der Rumpf, zum Anlegen von Gurten */
@@ -176,6 +209,7 @@ void naht(float d){hh_-=.0011*ln(d,.0018);}
 float wrd(vec2 u,float a,float b){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;return texture2D(wm,vec2(mix(a,b,u.x),u.y)).r;}
 `;
 const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w),bei=step(.5,vb.w);
+ /* Armloch: von der Schulterspitze vor und hinter dem Gelenk in die Achsel. Genau dort wechselt der Schnitt von Rumpf auf Aermel */float au_=clamp((1.42-p.z)/.20,0.,1.),aq=(x-.168-.004*au_+.35*(p.y-.085)*au_)*.96+.050*au_*(1.-au_);if(p.z>1.12&&p.z<1.47&&vz.w<0.)arm=step(0.,aq);
  float rock=step(0.,vz.w),zs=dot(p-vec3(0.,-.019,1.261),vec3(0.,.442,.897)),hue=dot(p-vec3(0.,-.116,.999),vec3(0.,.403,.915)),hals=dot(p-vec3(0.,.132,1.425),vec3(0.,.304,.953));
  /* Schulterteil: ein Schnitt quer durch Brust und Aermel */float zq=arm>.5&&va.x>.31?-.4:zs,jz=zq+.010,jo=aa(jz),hose=(1.-rock)*(1.-arm)*max(bei,aa(-hue-.05));
  /* Saum der Hose: hinten bis zur Ferse, vorne am Rist hoeher, innen offen */float saum=mix(.918,.884,smoothstep(-.04,.06,vb.y))-vb.x;if(bei>.5&&saum<0.)discard;
@@ -218,11 +252,17 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  }
  if(arm<.5){if(rock>.5){if(js>3.5&&js<4.5){/* Bund mit Schnurzug */float b=aa(vb.x-.80);{float w=atan(p.x,p.y+.09)*46.,f=fwidth(w);hh_+=b*(.0015+.0010*sin(w+1.5*sin(w*.37))*clamp(1.6-f,0.,1.));}naht(vb.x-.80);if(vo>.5){float o=length(vec2((x-.10)*1.,(vb.x-.9)*.12))-.007;c=mix(c,kT,aa(-o));hh_+=.003*aa(-o);}}else{naht(vb.x-.94);naht(vb.x-.955);}}naht(hue+.028);if(vo<.5)naht(p.x);}
  if(arm>.5){/* Aermel: Naht, Schriftzug, Klettlasche, Belueftung unter dem Arm */
-  naht(va.z+.004+step(0.,va.y)*9.);if(va.y<0.)zp(c,sg(vec2(va.x,va.z),vec2(.05,.0),vec2(.22,.0)),va.x,kC);naht(va.x-.262+.02*sin(va.z*30.));
+  naht(va.z+.004+step(0.,va.y)*9.);if(va.y<0.)zp(c,sg(vec2(va.x,va.z),vec2(.115,.0),vec2(.235,.0)),va.x,kC);naht(va.x-.262+.02*sin(va.z*30.));
   if(va.y>0.){float u=wrd(vec2((va.x-.07)/.15,mix(.5+(va.z-.002)/.042,.5-(va.z-.002)/.042,step(p.x,0.))),.24,.98);c=mix(c,kC,u);hh_+=.0006*u;}
-  {float e=ka(vec2(va.x,va.z),vec2(.478,.01),vec2(.013,.034),.006);if(va.y>0.){c=mix(c,kT,aa(-e));hh_+=.002*aa(-e);}}
+  
+  #if MU!=5
+  {/* Klettlasche und doppelte Naht am Saum */float e=ka(vec2(va.x,va.z),vec2(.516,.004),vec2(.0125,.036),.006);if(va.y>0.){c=mix(c,kT,aa(-e));naht(e+.003);hh_+=.0022*aa(-e);}naht(va.x-.546);naht(va.x-.5385);}
+  #endif
+
  }
  #endif
+ /* Naht am Armloch, daneben abgesteppt. Am Aermel ist der Stoff leicht eingehalten */
+ if(rock<.5&&p.z>1.19&&p.z<1.47){naht(aq);naht(aq+.0065);if(aq>0.){float w=atan(p.y-.09,p.z-1.32)*34.;hh_+=.0011*exp(-aq*55.)*sin(w+1.7*sin(w*.31))*clamp(1.7-fwidth(w),0.,1.)*float(MU!=5);}}
  /* Hose */
  vec3 h=kP;float hs=hh_;hh_=0.;
  {vec2 l=vec2(vb.x,vb.z);float au=step(0.,vb.y);if(au>.5){zp(h,sg(l,vec2(-.02,-.035),vec2(.62,-.045)),vb.x,kC);
@@ -236,7 +276,13 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  }
  c=mix(c,h,hose);hh_=mix(hs,hh_,hose);
  /* Kragen, Buendchen, Gamaschen, Gurte des Rucksacks */
- {float rg=(1.-arm)*(1.-bei)*(1.-rock),kg=rg*aa(hals-.052),bu=arm*aa(va.x-.488);vec3 k=kT;float hk=.00022*sin(p.z*900.);
+ {float rg=(1.-arm)*(1.-bei)*(1.-rock),kg=rg*aa(hals-.052),bu=0.;vec3 k=kT;
+  #if MU==6
+  bu=arm*aa(va.x-.488);
+  #elif MU==5
+  bu=arm*aa(va.x-.541);
+  #endif
+ float hk=.00022*sin(p.z*900.);
   #if MU==6
   if(arm>.5)k=kA*.86;
   #endif
@@ -250,7 +296,7 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  {float f=fwidth(p.x)+fwidth(p.z);c*=1.+.05*clamp(1.5-f*900.,0.,1.)*sin(p.x*2400.)*sin(p.z*2400.+p.y*2400.);}
  /* Taeler der Falten bekommen weniger Licht, Ruecken sind etwas abgewetzt; Farbe leicht ungleichmaessig wie echter Stoff */
  c*=1.-.42*smoothstep(.0,-.006,vh)+.10*smoothstep(.001,.006,vh);c*=.95+.1*vn_(p*7.);{float g=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(g),.10);}
- if(!gl_FrontFacing)c=kT*.6;
+ if(!gl_FrontFacing||arm>.5&&va.x>.5575)c=kT*.6;
  diffuseColor.rgb=c;}
 `;
 function gewandMat(O,R,sa,j=2){const F=x=>({value:new THREE.Color(x)}),m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,side:THREE.DoubleSide});m.defines.MU=O.m;
@@ -280,7 +326,7 @@ const kapuze=pack=>merke('kap'+pack,()=>{const N=40,M=18,R=[];for(let i=0;i<=N;i
    Jeder Punkt eines Gurts, Kragens oder der Kapuze bekommt die Knochengewichte der naechsten Punkte des Gewands. So schwebt nichts vor der Brust und nichts driftet auseinander */
 const HAENGT=new WeakMap();let HF=null;
 const haengt=(g,i)=>{if(HAENGT.has(g))return HAENGT.get(g);const G=gewandGeo(1),Q=G.attributes.position.array,SI=G.attributes.skinIndex.array,SW=G.attributes.skinWeight.array,zo=G.attributes.zone.array,Z=.045,ks=(a,b,c)=>(a+60)*16384+(b+60)*128+c;if(!HF){HF=new Map();for(let k=0;k<Q.length/3;k++){if(zo[k*4+3]>0||Q[k*3+2]<.75)continue;const q=ks(Math.floor(Q[k*3]/Z),Math.floor(Q[k*3+1]/Z),Math.floor(Q[k*3+2]/Z)),a=HF.get(q);a?a.push(k):HF.set(q,[k])}}
- const B=ruhe().B[i],P=g.attributes.position,n=P.count,o=new Float32Array(n*3),wi=new Uint8Array(n*4),ww=new Float32Array(n*4),alt=new Map();for(let v=0;v<n;v++){const p=add(B[3],add(add(mul(B[0],P.getX(v)),mul(B[1],P.getY(v))),mul(B[2],P.getZ(v))));o.set(p,v*3);const key=Math.round(p[0]*500)*4e6+Math.round(p[1]*500)*2e3+Math.round(p[2]*500);let e=alt.get(key);if(!e){const a=Math.floor(p[0]/Z),b=Math.floor(p[1]/Z),c=Math.floor(p[2]/Z),W=new Float32Array(14);let su=0;for(let r=1;r<4&&!su;r++)for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++)for(const k of HF.get(ks(a+x,b+y,c+z))||[]){const d=(Q[k*3]-p[0])**2+(Q[k*3+1]-p[1])**2+(Q[k*3+2]-p[2])**2,w=1/(d+1e-4)**2;su+=w;for(let j=0;j<4;j++)W[SI[k*4+j]]+=w*SW[k*4+j]}if(!su)W[i]=1;const L=[...W.keys()].sort((x,y)=>W[y]-W[x]).slice(0,4),t=L.reduce((s,k)=>s+W[k],0)||1;alt.set(key,e=[L,L.map(k=>W[k]/t)])}wi.set(e[0],v*4);ww.set(e[1],v*4)}
+ const B=ruhe().B[i],P=g.attributes.position,n=P.count,o=new Float32Array(n*3),wi=new Uint8Array(n*4),ww=new Float32Array(n*4),alt=new Map();for(let v=0;v<n;v++){const p=add(B[3],add(add(mul(B[0],P.getX(v)),mul(B[1],P.getY(v))),mul(B[2],P.getZ(v))));o.set(p,v*3);const key=Math.round(p[0]*500)*4e6+Math.round(p[1]*500)*2e3+Math.round(p[2]*500);let e=alt.get(key);if(!e){const a=Math.floor(p[0]/Z),b=Math.floor(p[1]/Z),c=Math.floor(p[2]/Z),W=new Float32Array(26);let su=0;for(let r=1;r<4&&!su;r++)for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++)for(const k of HF.get(ks(a+x,b+y,c+z))||[]){const d=(Q[k*3]-p[0])**2+(Q[k*3+1]-p[1])**2+(Q[k*3+2]-p[2])**2,w=1/(d+1e-4)**2;su+=w;/* Knochen von Schuh und Schoss (14 bis 19) nimmt kein Gurt mit, die der Schulter schon */for(let j=0;j<4;j++){const b=SI[k*4+j];if(b<14||b>19)W[b]+=w*SW[k*4+j]}}if(!su)W[i]=1;const L=[...W.keys()].sort((x,y)=>W[y]-W[x]).slice(0,4),t=L.reduce((s,k)=>s+W[k],0)||1;alt.set(key,e=[L,L.map(k=>W[k]/t)])}wi.set(e[0],v*4);ww.set(e[1],v*4)}
  const H=new THREE.BufferGeometry();for(const a in g.attributes)H.setAttribute(a,g.attributes[a]);if(g.index)H.setIndex(g.index);H.setAttribute('position',new THREE.BufferAttribute(o,3));const N=g.attributes.normal.array,m=new Float32Array(n*3);for(let v=0;v<n;v++)for(let j=0;j<3;j++)m[v*3+j]=B[0][j]*N[v*3]+B[1][j]*N[v*3+1]+B[2][j]*N[v*3+2];H.setAttribute('normal',new THREE.BufferAttribute(m,3));H.setAttribute('skinIndex',new THREE.BufferAttribute(wi,4));H.setAttribute('skinWeight',new THREE.BufferAttribute(ww,4));H.dispose=()=>{};HAENGT.set(g,H);return H};
 /* ---------- Rucksack ----------
    Eigener Rahmen am Ruecken: Ursprung zwischen den Schulterblaettern, z entlang des Rueckens nach oben, y nach vorne. Er haengt oben am Brustkorb und unten an

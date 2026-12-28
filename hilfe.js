@@ -21,5 +21,5 @@ const HILFE={alt:'',ruht:0,
  liste(){const F=SP.F,a=FUSS.an,L=[],ort=LIFT.nah?['R2','In den Lift einsteigen']:window.LADEN?.nah?['R2','Ins Sportgeschäft']:window.EINK?.nah?['R2',EINK.nah.o.bar?'An der Bar bestellen':'Einkehren']:null;if(LIFT.l)return LIFT.t>2?[['DP','Perspektive'],['R2','Gleich nach oben']]:L;if(F.sturz&&F.kannAuf&&!F.auf)return[['R2','Gleich aufstehen']];if(F.sturz||F.fertig)return L;
   if(a&&a!='geh')return[['R2','Halten: schneller']];
   if(a){L.push(['kreis','Ski anschnallen']);if(FUSS.packt())L.push(['quadrat',FUSS.art=='schulter'?'Ski auf den Rucksack':'Ski auf die Schulter']);L.push(['L2','Halten: joggen']);if(ort)L.push(ort);return L}
-  if(ort)L.push(ort);if(!F.air&&this.ruht>.35){if(F.wartet)L.push(['LS','Nach vorne: antauchen']);L.push(['kreis','Ski abschnallen'],['teilen','Woanders starten'])}return L},
+  if(ort)L.push(ort);if(!F.air&&this.ruht>.35){if(F.wartet||F.steht)L.push(['LS','Zur Seite: umtreten, nach vorne: los']);L.push(['kreis','Ski abschnallen'],['teilen','Woanders starten'])}return L},
  zeig(dt){const e=$('hilf'),F=SP.F;if(!F)return;this.ruht=!F.air&&!F.sturz&&F.tempo()<3.2?this.ruht+dt:0;const L=EIN.art=='pad'&&PAD.da&&SP.z=='faehrt'?this.liste():[],t=L.map(l=>`<div>${KNOPF.k(l[0])}${l[1]}</div>`).join('');e.classList.toggle('an',!!t);if(t&&t!=this.alt){this.alt=t;e.innerHTML=t}}};
