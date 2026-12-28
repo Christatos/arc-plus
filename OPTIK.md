@@ -84,3 +84,15 @@ Nachweis wie oben: acht Fahrten am PC und als Handy bitgleich.
 | Haaransatz und Bartzonen | `kopf.js` (`ansatz`, `zonen`, `ZONEN`) | Stehen zweimal da, in JS und für die Grafikkarte. Immer beide ändern |
 
 Nachweis: acht Fahrten am PC und als Handy bitgleich mit dem Online-Stand davor.
+
+## Fünfte Runde: Gesamtprüfung am 28. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Weniger Rechenzeit je Bild | `licht.js` (Block „Rechenzeit sparen“) | Unsichtbares wird beim Zeichnen nicht mehr mitgerechnet: am Arlberg 5 800 von 7 100 Objekten. Gleiches Material wird nach Netzart sortiert, damit die Shaderfassung nicht ständig wechselt |
+| Weniger Hänger beim Fahren | `licht.js` (`BILD.waermen`), `spiel.js` (`vorschau`, `FERTIG_`), `naturnah.js` (`vor`) | Alle Shaderfassungen und die Baumbilder entstehen beim Laden. Vorher blieb das Bild beim ersten Wald stehen |
+| Schneller laden | `arlberg.js`, `leben.js`, `stationen.js`, `ausruestung.js` (`band`) | Bergschatten, Karte, Parkplätze, Stationen und Gurte ohne Umwege gerechnet. Ergebnis Byte für Byte gleich |
+| Missionen und neues Gelände | `geschichte.js` (`weg`, `startS`) | Die Strecken kreuzten den Fels, der seit der Nacht davor abwirft. 24 Strecken laufen jetzt daneben, Fotos, Tore, Texte und Fundstücke sind auf die neuen Meter umgerechnet. „Steilwand“ startet unter dem Felsband, „Langer Zug“ über der Kante am offenen Hang |
+| Aufgeräumt | `gesicht.js` | entfernt, wurde nicht mehr geladen |
+
+Nachweis: alle Netze, Farben und Karten der drei Berge gleich, sieben Szenen ohne einen anderen Bildpunkt, acht Fahrten am PC und als Handy bitgleich. Wer Gelände oder Felsen ändert, sollte danach alle Missionen mit einem Autopiloten abfahren.
