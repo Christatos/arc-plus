@@ -91,7 +91,11 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  /* weite Schatten: nur neu, wenn er ein Stueck gefahren ist */
  let sx=1e9,sy=1e9,sl=new THREE.Vector3(),sn=0;const weit=()=>{SO2.visible=GRAFIK.stufe>1&&SO.castShadow;if(!SO2.visible)return;const p=AUS.offen?null:SP.F?.p,l=SP.licht;if(!p||!l)return;if(Math.hypot(p[0]-sx,p[1]-sy)<14&&sl.distanceTo(l)<1e-3&&++sn<150)return;sn=0;sx=p[0];sy=p[1];sl.copy(l);SO2.color.copy(SO.color);SO2.up.set(0,0,1);SO2.shadow.camera.up.set(0,0,1);SO2.target.position.set(p[0],p[1],p[2]);SO2.position.set(p[0]+l.x*420,p[1]+l.y*420,p[2]+l.z*420);SO2.target.updateMatrixWorld();SO2.shadow.needsUpdate=true};
  let bl=1;
- return{ok,nebel:mEnd.uniforms,neuSchatten(){sx=1e9},
+ /* Alle Shaderfassungen der Szene gleich nach dem Laden anstossen, je Material und Art der Netze einmal. Der Browser baut sie nebenher,
+    sonst bleibt das Bild kurz stehen, sobald etwas Neues ins Blickfeld kommt */
+ const waermen=(Z,C,mehr=[])=>{const L=[],da=new Set(),rt=R3.getRenderTarget(),nimm=o=>{for(const m of o.material?[].concat(o.material):[]){const g=o.geometry.attributes,k=[m.id,o.isInstancedMesh?o.instanceColor?2:1:0,o.isSkinnedMesh?1:0,g.color?.itemSize||0,g.uv?1:0].join();if(!da.has(k)){da.add(k);L.push(o)}}};
+  Z.traverse(nimm);mehr.forEach(nimm);if(GRAFIK.stufe>1){mass();R3.setRenderTarget(A)}else R3.setRenderTarget(null);R3.compile({traverse:f=>L.forEach(f),traverseVisible(){}},C,Z);R3.setRenderTarget(rt)};
+ return{ok,waermen,nebel:mEnd.uniforms,neuSchatten(){sx=1e9},
   /* eine Stufe zuruecknehmen, liefert false, wenn es nicht weiter geht */runter(){if(GRAFIK.wahl!='auto'||GRAFIK.stufe<2)return false;GRAFIK.stufe--;return true},
   zeig(Z,C){PXW.value=2*Math.tan(C.fov*Math.PI/360)/R3.domElement.height;weit();HK.material.uniforms.zeit.value=performance.now()/1000%3000;if(GRAFIK.stufe<2){R3.render(Z,C);return}mass();const au=R3.autoClear,sa=R3.shadowMap.autoUpdate;R3.setRenderTarget(A);R3.render(Z,C);R3.shadowMap.autoUpdate=false;
    td.value=A.depthTexture;proj.value.copy(C.projectionMatrix);pinv.value.copy(C.projectionMatrixInverse);px.value.set(1/W,1/H);const e=mEnd.uniforms,ex=R3.toneMappingExposure;
@@ -99,6 +103,17 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
    {const a=mAb.uniforms,o=mAuf.uniforms;let q=A.texture,x=W,y=H;B.forEach((b,i)=>{a.t.value=q;a.px.value.set(1/x,1/y);a.erst.value=i?0:1;a.ex.value=ex;lauf(mAb,b);q=b.texture;x=b.width;y=b.height});R3.autoClear=false;mAuf.blending=THREE.AdditiveBlending;mAuf.transparent=true;for(let i=B.length-1;i>0;i--){o.t.value=B[i].texture;o.px.value.set(1/B[i].width,1/B[i].height);o.k.value=.9;lauf(mAuf,B[i-1])}R3.autoClear=au;e.gl.value=B[0].texture;e.glk.value=.030}
    L.copy(SP.licht||SONNE.value).transformDirection(C.matrixWorldInverse);e.sv.value.copy(L);e.sf.value.copy(SO.color);const vor=L.z<-.02,s=mSt.uniforms.so.value;if(vor){const p=L.clone().applyMatrix4(C.projectionMatrix);s.set(p.x*.5+.5,p.y*.5+.5)}const rand=vor?cl(1-Math.max(Math.abs(s.x-.5),Math.abs(s.y-.5))/.95+.35,0,1):0;if(rand>0&&!window.EINK?.offen&&!window.LADEN?.offen){mSt.uniforms.t.value=A.texture;lauf(mSt,ST);e.st.value=ST.texture;e.stk.value=.20*rand}else{e.st.value=schwarz;e.stk.value=0}e.fl.value.set(s.x,s.y,vor&&!AUS.offen?cl(rand*1.4,0,1):0);
    e.t.value=A.texture;e.ex.value=ex;e.korn.value=(e.korn.value+1)%64;window.NEBEL?.vorBild(C);lauf(mEnd,null);R3.shadowMap.autoUpdate=sa}}})();
+/* ---------- Rechenzeit sparen, am Bild aendert sich nichts ----------
+   three.js rechnet in jedem Bild auch alles Unsichtbare mit: am Arlberg 5800 von 7100 Objekten (Huetten, Leute, Lifte weit weg).
+   Beim Zeichnen bleibt das aus und wird beim Einblenden nachgeholt. Wer updateMatrixWorld selbst aufruft, bekommt weiter alles */
+{const O=THREE.Object3D.prototype;let spar=false;
+ O.updateMatrixWorld=function(f){if(this.matrixAutoUpdate)this.updateMatrix();if(this.matrixWorldNeedsUpdate||f){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;f=true}
+  const K=this.children;for(let i=0,n=K.length;i<n;i++){const c=K[i];if(spar&&!c.visible){if(f)c.matrixWorldNeedsUpdate=true;continue}if(c.matrixWorldAutoUpdate===true||f===true)c.updateMatrixWorld(f)}};
+ THREE.Scene.prototype.updateMatrixWorld=function(f){const a=spar;spar=true;try{O.updateMatrixWorld.call(this,f)}finally{spar=a}};
+ /* Gleiches Material: erst die einzelnen Netze, dann die vielfachen, sonst wechselt die Shaderfassung staendig hin und her */
+ const art=o=>o.isInstancedMesh?o.instanceColor?2:1:0;
+ R3.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.material.id-b.material.id||art(a.object)-art(b.object)||a.z-b.z||a.id-b.id);
+ /* Shaderprotokolle holt nur der Test ab */R3.debug.checkShaderErrors=new URLSearchParams(location.search).has('test')}
 /* Wahl im Menue unter Wetter und in der Pause */
 {const e=$('graf'),t=()=>{for(const b of e.children)b.setAttribute('aria-pressed',b.dataset.g==GRAFIK.wahl)};t();e.onclick=x=>{const b=x.target.closest('button');if(!b)return;const g=b.dataset.g;GRAFIK.wahl=g=='auto'?g:+g;GRAFIK.stufe=BILD.ok?(g=='auto'?(grob?2:3):+g):1;speich.setz('grafik',GRAFIK.wahl);guete=LEIST.oben=Math.min(devicePixelRatio||1,grob?1.6:2);LEIST.L=[];LEIST.lang=LEIST.gut=0;if(!R3.shadowMap.enabled){R3.shadowMap.enabled=SO.castShadow=true;SZ.traverse(o=>{for(const m of o.material?[].concat(o.material):[])m.needsUpdate=true})}mass();BILD.neuSchatten();t()}}
 if(new URLSearchParams(location.search).has('test'))window.bildJetzt=()=>BILD.zeig(SZ,KA);

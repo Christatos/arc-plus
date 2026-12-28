@@ -192,7 +192,7 @@ const TA=Math.tan(21*RAD),RAUM={an:false,k:new THREE.PerspectiveCamera(42,1,1,45
  strahl(X,Y,S){const sw=Math.sin(S.w),cw=Math.cos(S.w),se=Math.sin(S.e),ce=Math.cos(S.e),u=(2*X/AUS.W-1)*TA*AUS.W/AUS.H,v=(1-2*(Y+this.vers())/AUS.H)*TA,d=nrm([sw*ce+cw*u+sw*se*v,cw*ce-sw*u+cw*se*v,-se+ce*v]);return{o:[S.t[0]-sw*ce*S.a,S.t[1]-cw*ce*S.a,S.t[2]+se*S.a],d}},
  vers:()=>AUS.H>AUS.W?0:22,
  /* erster Punkt im Schnee entlang des Strahls */
- trifft({o,d}){const T=AUS.T,R=AUS.R;if(T.kurs){if(!this.netze||this.netzT!=T){this.netzT=T;this.netze=[];SP.netz.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.receiveShadow)this.netze.push(m)})}const h=new THREE.Raycaster(new THREE.Vector3(...o),new THREE.Vector3(...d),1,45000).intersectObjects(this.netze,false)[0];return h?[h.point.x,h.point.y,h.point.z]:null}
+ trifft({o,d}){const T=AUS.T,R=AUS.R;if(T.kurs){if(!this.netze||this.netzT!=T){this.netzT=T;this.netze=[];SP.netz.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.receiveShadow)this.netze.push(m)})}SP.netz.updateMatrixWorld(true);const h=new THREE.Raycaster(new THREE.Vector3(...o),new THREE.Vector3(...d),1,45000).intersectObjects(this.netze,false)[0];return h?[h.point.x,h.point.y,h.point.z]:null}
   let s=0,a=0;for(let i=0;i<500&&s<30000;i++){const x=o[0]+d[0]*s,y=o[1]+d[1]*s,q=o[2]+d[2]*s-T.hoehe(x,y);if(q<=0){let b=s;for(let j=0;j<12;j++){const m=(a+b)/2;if(o[2]+d[2]*m>T.hoehe(o[0]+d[0]*m,o[1]+d[1]*m))a=m;else b=m}const p=[o[0]+d[0]*b,o[1]+d[1]*b,o[2]+d[2]*b];return p[0]<R[0]-90||p[0]>R[2]+90||p[1]<R[1]-90||p[1]>R[3]+90?null:p}a=s;s+=Math.max(1.5,this.a*.0015,Math.min(q*.42,90))}return null},
  treffer(X,Y){return this.trifft(this.strahl(X,Y,this))},
  /* Blickziel auf den Schnee in der Bildmitte legen. Die Ansicht aendert sich dabei nicht */

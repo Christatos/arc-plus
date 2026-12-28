@@ -2,6 +2,7 @@
    Rahmen je Station: Ursprung am Seilende, y zeigt zur Strecke, x nach rechts, z ab dem ebenen Platz */
 /* Netz verdichten: gleiche Ecken nur einmal, Normalen und Farben in 16 Bit. Die Laenge der Normale (bis 3) bleibt erhalten, darum durch 3 geteilt.
    P, N, C je drei Werte je Ecke, S Stoff je Ecke, R drei Werte fuer drehende Raeder (nur wenn benutzt) */
+const FARB_=new Map();/* Farben nur einmal auspacken */
 const dichtGeo=(P,N,C,S,R)=>{const n=P.length/3,FP=Float32Array.from(P),IN=new Int16Array(n*3),UC=new Uint16Array(n*3);for(let i=0;i<n*3;i++){IN[i]=Math.round(Math.max(-3,Math.min(3,N[i]))/3*32767);UC[i]=Math.round(Math.max(0,Math.min(1,C[i]))*65535)}
  let rad=null;if(R)for(let i=2;i<R.length;i+=3)if(R[i]){rad=Float32Array.from(R);break}
  let m=4;while(m<n*2)m*=2;const T=new Int32Array(m).fill(-1),PI_=new Int32Array(FP.buffer),X=new Uint32Array(n),W=new Uint32Array(n);let k=0;const gl=(a,b)=>{a*=3;b*=3;for(let j=0;j<3;j++)if(PI_[a+j]!=PI_[b+j]||IN[a+j]!=IN[b+j]||UC[a+j]!=UC[b+j]||rad&&rad[a+j]!=rad[b+j])return false;return!S||S[a/3]==S[b/3]};
@@ -18,7 +19,7 @@ class Bau{
  /* Feinheiten weglassen, solange nur die Fernform gebraucht wird */
  static grob(fn){const a=Bau.leicht;Bau.leicht=true;try{return fn()}finally{Bau.leicht=a}}
  lagen(){const L=[[this.geo(this.s),'fest',0],[this.geo(this.g),'glas',0]];if(this.f_&&!this.f_.leer)L.push([this.geo(this.f_.s),'fest',1],[this.geo(this.f_.g),'glas',1]);if(this.b_?.p.length)L.push([this.b_.geo(),'blech',0]);if(this.bf_?.p.length)L.push([this.bf_.geo(),'blech',1]);if(this.bw_?.p.length)L.push([this.bw_.geo(),'blech',2]);return L.filter(q=>q[0])}
- d(a,b,c,f,glas){const z=glas?this.g:this.s;f=farbe(f);z[0].push(...a,...b,...c);for(let i=0;i<3;i++)z[1].push(f.r,f.g,f.b);z[2].push(NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN);return this}
+ d(a,b,c,f,glas){const z=glas?this.g:this.s,N=NaN;if(typeof f=='string'){let q=FARB_.get(f);if(!q)FARB_.set(f,q=farbe(f));f=q}else f=farbe(f);const r=f.r,g=f.g,u=f.b;z[0].push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);z[1].push(r,g,u,r,g,u,r,g,u);z[2].push(N,N,N,N,N,N,N,N,N);return this}
  v(a,b,c,d,f,glas){return this.d(a,b,c,f,glas).d(a,c,d,f,glas)}
  /* Bretterrichtung fuer das, was fn baut, steckt in der Laenge der Normale: 2 senkrechte Schalung, 3 einzelnes Brett ohne Fugen */
  senk(m,fn){const Z=this.s,i0=Z[0].length;fn(this);const P=Z[0],N=Z[2];for(let i=i0;i<P.length;i+=9){const n=crs([P[i+3]-P[i],P[i+4]-P[i+1],P[i+5]-P[i+2]],[P[i+6]-P[i],P[i+7]-P[i+1],P[i+8]-P[i+2]]),l=len(n);if(l<1e-9)continue;for(let k=0;k<9;k++)N[i+k]=n[k%3]/l*m}return this}
