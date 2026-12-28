@@ -44,7 +44,7 @@ class Puppe{
  fuss(k){const a=this.g('a'+k),y=nrm(sub(this.g('t'+k),a)),z=orth(sub(this.g('k'+k),a),y);return[crs(y,z),y,z]}
  /* Punkt gegen den Schnee: Ort auf der Flaeche darunter */
  hoehe(q){const T=this.F.T;/* in der Felswand das glatte Gelaende darunter, die Zacken selbst druecken ihn zur Seite statt hinauf */if(!T.roh_)return T.hoehe(q[0],q[1]);return T.WG?.deck?.(q[0],q[1],q[2])??T.roh_(q[0],q[1])}
- schritt(dt){const F=this.F,T=F.T,{p,v}=this,n=F.n,fe=this.felsig_(dt),t=this.t=fe>.3?Math.min(1,this.t+dt):this.t+dt,alt=p.map(q=>q.slice()),nz=n[2],sink=this.sink=cl((F.tiefe||0)*.5*(1-fe),.015,.3),C_=[],nass=F.grund=='Ins Wasser gefahren';let vm=0;
+ schritt(dt){const F=this.F,T=F.T,{p,v}=this,n=F.n,fe=this.felsig_(dt),t=this.t=fe>.3?Math.min(1,this.t+dt):this.t+dt,alt=p.map(q=>q.slice()),nz=n[2],sink=this.sink=cl((F.tiefe||0)*.5*(1-fe),.015,.3+.5*(F.mehr_||0)),C_=[],nass=F.grund=='Ins Wasser gefahren';let vm=0;
   const vP=this.vP=mul(add(add(v[0],v[1]),add(v[2],v[3])),.25),tempo=len(vP),luft=!this.boden;
   /* Bindungen und Stoecke loesen sich, sobald etwas anschlaegt */
   for(const k of'LR'){if(!this.ski[k]&&t>this.auf[k]&&!luft){const[x,y,z]=this.fuss(k),c=add(sub(this.g('a'+k),mul(z,KP.SOLE)),mul(y,.06)),w=v[I['a'+k]],zu=()=>(Math.random()-.5),d=add(mul(w,.72),add(mul(n,.4+1.0*Math.random()*this.sev),[zu()*1.8,zu()*1.8,0])),o=add(mul(x,zu()*4),add(mul(z,zu()*5),mul(y,zu()*4)));const q=[add(c,mul(y,.8)),sub(c,mul(y,.7)),add(add(c,mul(y,.05)),mul(x,.3))];this.ski[k]={p:q,v:q.map(e=>add(d,crs(o,sub(e,c)))),z};this.st.push([c,3,w])}
@@ -140,7 +140,7 @@ P.stuerz=function(warum){if(this.sturz>0)return;const flug=this.air||this.ta>.05
  const w=sub(v,mul(n,vn*.55));if(l<3)for(let i=0;i<3;i++)w[i]+=vh[i]*1.5;this.n=this.nB=n;this.pu=new S.Puppe(this,bb,add(w,mul(n,pr?.5:.2+.015*l)),om,{bremsF:A[2],wucht:vn});this.auf=null;this.frei_=false;this.e=this.ve=this.pf=0;this.stock=this.tip=null;this.letztS=0;this.felsT=0};
 const setz=F=>{const p=F.pu.p,c=mul(add(p[0],p[1]),.5),g=F.T.hoehe(c[0],c[1]);F.p=[c[0],c[1],g+Math.max(0,c[2]-g-1.3)]};
 P.liegt=function(dt){this.sturz+=dt;const T=this.T;if(!this.pu){this.sturz=0;return}
- const D0=this.pulver()*sm(.5,.64,this.n[2]);this.tiefe=D0<.32?D0:.32+.42*(1-Math.exp(-(D0-.32)/.55));
+ this.tiefe=this.schicht(this.n[2]);
  if(this.auf){const a=this.auf,u=(a.t+=dt)/DA;this.v=mul(a.f,2.6*sm(.72,1,u));this.p=add(this.p,mul(this.v,dt));this.p[2]=T.hoehe(this.p[0],this.p[1]);this.n=this.normal(this.p[0],this.p[1]);this.v=sub(this.v,mul(this.n,dot(this.v,this.n)));T.ort(this.p);
   if(u>=1){this.sturz=0;this.pu=this.auf=null;this.s_=T.ort(this.p);while(this.tor<T.tore.length&&this.s_>=T.tore[this.tor].s)this.tor++}return}
  const P_=this.pu,hart=P_.schritt(dt);if(!P_.p.every(q=>Number.isFinite(q[0]+q[1]+q[2])))return this.aufstehen(true);
