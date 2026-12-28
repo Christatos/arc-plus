@@ -93,7 +93,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  let bl=1;
  return{ok,nebel:mEnd.uniforms,neuSchatten(){sx=1e9},
   /* eine Stufe zuruecknehmen, liefert false, wenn es nicht weiter geht */runter(){if(GRAFIK.wahl!='auto'||GRAFIK.stufe<2)return false;GRAFIK.stufe--;return true},
-  zeig(Z,C){weit();HK.material.uniforms.zeit.value=performance.now()/1000%3000;if(GRAFIK.stufe<2){R3.render(Z,C);return}mass();const au=R3.autoClear,sa=R3.shadowMap.autoUpdate;R3.setRenderTarget(A);R3.render(Z,C);R3.shadowMap.autoUpdate=false;
+  zeig(Z,C){PXW.value=2*Math.tan(C.fov*Math.PI/360)/R3.domElement.height;weit();HK.material.uniforms.zeit.value=performance.now()/1000%3000;if(GRAFIK.stufe<2){R3.render(Z,C);return}mass();const au=R3.autoClear,sa=R3.shadowMap.autoUpdate;R3.setRenderTarget(A);R3.render(Z,C);R3.shadowMap.autoUpdate=false;
    td.value=A.depthTexture;proj.value.copy(C.projectionMatrix);pinv.value.copy(C.projectionMatrixInverse);px.value.set(1/W,1/H);const e=mEnd.uniforms,ex=R3.toneMappingExposure;
    if(ste>2){lauf(mAO,AO[0]);const w=mWe.uniforms;w.t.value=AO[0].texture;w.ri.value.set(2/W,0);lauf(mWe,AO[1]);w.t.value=AO[1].texture;w.ri.value.set(0,2/H);lauf(mWe,AO[0]);e.ao.value=AO[0].texture}else e.ao.value=weiss1;
    {const a=mAb.uniforms,o=mAuf.uniforms;let q=A.texture,x=W,y=H;B.forEach((b,i)=>{a.t.value=q;a.px.value.set(1/x,1/y);a.erst.value=i?0:1;a.ex.value=ex;lauf(mAb,b);q=b.texture;x=b.width;y=b.height});R3.autoClear=false;mAuf.blending=THREE.AdditiveBlending;mAuf.transparent=true;for(let i=B.length-1;i>0;i--){o.t.value=B[i].texture;o.px.value.set(1/B[i].width,1/B[i].height);o.k.value=.9;lauf(mAuf,B[i-1])}R3.autoClear=au;e.gl.value=B[0].texture;e.glk.value=.030}

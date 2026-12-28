@@ -66,7 +66,7 @@ const F=x=>({value:new THREE.Color(x)});
 function hautMat(u,o){const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.5});if(o.gebunden)m.defines.GEBUNDEN=1;
  return AUSR.belegt(m,u,{art:'haut'+(o.gebunden?'z':''),dick:.35,vk:'attribute vec3 p0;attribute float ao;varying vec3 p0_;varying float ao_;\n',vm:'p0_=p0;ao_=ao;',u:{ht_:F(o.ton),hf_:F(o.haar),bf_:F(o.bart),br_:F(o.braue),bz_a:{value:new THREE.Vector3(...o.zone)},ar_:{value:new THREE.Vector4(o.glatt?1:0,o.stoppel,o.helm?1:0,o.mann?1:0)},as_:{value:new THREE.Vector3(o.alter,o.flecken,o.tiefer||0)}},
  fk:'varying vec3 p0_;varying float ao_;uniform vec3 ht_,hf_,bf_,br_,bz_a;uniform vec4 ar_;uniform vec3 as_;\n'+ZONEN,
- fm:`if(ar_.z>.5&&(vp_.z>.040||vp_.z<-.136||vp_.z<-.074&&vp_.y<.012||vp_.z<-.098&&vp_.y<.025))discard;
+ fm:`if(ar_.z>.5&&(vp_.z>.040||vp_.z<-.107||vp_.z<-.074&&vp_.y<.012||vp_.z<-.098&&vp_.y<.025))discard;
  {vec3 p=p0_,c=ht_;float a=abs(p.x),hell=clamp((c.r-.06)*2.2,0.,1.);
   /* Haut: fleckig, an Wangen, Nase und Ohren roeter, unter den Augen und am Kiefer kuehler */
   float n0=vn_(p*34.),n1=vn_(p*95.),n2=vn_(p*760.),n3=vn_(p*2100.);c*=.93+.09*n0+.05*n1;c*=.965+.07*n2;

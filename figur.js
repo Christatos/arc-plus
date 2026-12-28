@@ -10,7 +10,7 @@ const qm=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2
 const qa=(x,a)=>[Math.cos(a/2),x[0]*Math.sin(a/2),x[1]*Math.sin(a/2),x[2]*Math.sin(a/2)];
 const KP=HALT.K,SG={L:-1,R:1};
 /* Zwei Glieder: Gelenk zwischen a und b, Beugung Richtung pole */
-function ik(a,b,l1,l2,pole,voll=.985){let v=sub(b,a),L=len(v);const m=(l1+l2)*voll;if(L>m){b=add(a,mul(v,m/L));v=sub(b,a);L=m}const u=mul(v,1/L),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(l1*l1-x*x,1e-6)),p=nrm(sub(pole,mul(u,dot(pole,u))));return[add(add(a,mul(u,x)),mul(p,h)),b]}
+function ik(a,b,l1,l2,pole,voll=.985){let v=sub(b,a),L=len(v);/* Ziel genau in der Schulter: nach unten haengen statt durch null teilen */if(L<1e-4){L=Math.abs(l1-l2)+.05;v=[0,0,-L];b=add(a,v)}const m=(l1+l2)*voll;if(L>m){b=add(a,mul(v,m/L));v=sub(b,a);L=m}const u=mul(v,1/L),x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(l1*l1-x*x,1e-6)),p=nrm(sub(pole,mul(u,dot(pole,u))));return[add(add(a,mul(u,x)),mul(p,h)),b]}
 /* ---------- Haltung ----------
    47 Zahlen: Becken 0-2, Drehung Becken 3-6, Brust 7-10, Kopf 11-14, Fuss L und R (x, y, Drehung) 15-20, Kanten 21-22,
    Knierichtung 23-28, Haende ab Schulter 29-34, Ellbogenrichtung 35-40, Stockrichtung 41-46. x rechts, y nach vorne, z vom Schnee weg */

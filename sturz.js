@@ -47,22 +47,25 @@ class Puppe{
  schritt(dt){const F=this.F,T=F.T,{p,v}=this,n=F.n,t=this.t+=dt,alt=p.map(q=>q.slice()),nz=n[2],sink=this.sink=cl((F.tiefe||0)*.5,.015,.3),C_=[],nass=F.grund=='Ins Wasser gefahren';let vm=0;
   const vP=this.vP=mul(add(add(v[0],v[1]),add(v[2],v[3])),.25),tempo=len(vP),luft=!this.boden;
   /* Bindungen und Stoecke loesen sich, sobald etwas anschlaegt */
-  for(const k of'LR'){if(!this.ski[k]&&t>this.auf[k]&&!luft){const[x,y,z]=this.fuss(k),c=add(sub(this.g('a'+k),mul(z,KP.SOLE)),mul(y,.06)),w=v[I['a'+k]],zu=()=>(Math.random()-.5),d=add(mul(w,.72),add(mul(n,.8+1.7*Math.random()*this.sev),[zu()*2.5,zu()*2.5,0])),o=add(mul(x,zu()*9),add(mul(z,zu()*7),mul(y,zu()*8)));const q=[add(c,mul(y,.8)),sub(c,mul(y,.7)),add(add(c,mul(y,.05)),mul(x,.3))];this.ski[k]={p:q,v:q.map(e=>add(d,crs(o,sub(e,c)))),z};this.st.push([c,3,w])}
+  for(const k of'LR'){if(!this.ski[k]&&t>this.auf[k]&&!luft){const[x,y,z]=this.fuss(k),c=add(sub(this.g('a'+k),mul(z,KP.SOLE)),mul(y,.06)),w=v[I['a'+k]],zu=()=>(Math.random()-.5),d=add(mul(w,.72),add(mul(n,.4+1.0*Math.random()*this.sev),[zu()*1.8,zu()*1.8,0])),o=add(mul(x,zu()*4),add(mul(z,zu()*5),mul(y,zu()*4)));const q=[add(c,mul(y,.8)),sub(c,mul(y,.7)),add(add(c,mul(y,.05)),mul(x,.3))];this.ski[k]={p:q,v:q.map(e=>add(d,crs(o,sub(e,c)))),z};this.st.push([c,3,w])}
    if(!this.stock[k]&&t>this.lass[k]){const a=this.griff(k),e=this.g('p'+k),w=v[I['g'+k]],q=[a.slice(),add(a,mul(nrm(sub(e,a)),1.17))];this.stock[k]={p:q,v:q.map(()=>add(mul(w,.8),[(Math.random()-.5)*3,(Math.random()-.5)*3,1+2*Math.random()]))}}}
   /* Schwerkraft, Luft, Muskeln */
   const lw=.008*tempo*dt;for(let i=0;i<20;i++){const q=v[i];q[2]-=G_*dt;for(let j=0;j<3;j++)q[j]-=vP[j]*lw}
   /* bei Tempo verhakt sich immer wieder etwas im Schnee: es hebt ihn aus und er ueberschlaegt sich noch einmal */
-  this.hak=(this.hak||0)+(luft?0:dt);if(tempo>7.5&&this.boden>2&&this.hak>.12&&t<3.2&&Math.random()<dt*(1.2+.16*tempo)){this.hak=-.35;const z=Math.random,vh=nrm(sub(vP,mul(n,dot(vP,n)))),om=add(mul(crs(n,vh),1.5+tempo*.2+2*z()),add(mul(vh,(z()-.5)*9),mul(n,(z()-.5)*5))),m=mul(add(add(p[0],p[1]),add(p[2],p[3])),.25),ho=1+tempo*(.05+.06*z());for(let i=0;i<20;i++)v[i]=add(add(mul(v[i],.94),mul(n,ho)),mul(crs(om,sub(p[i],m)),.8))}
+  this.hak=(this.hak||0)+(luft?0:dt);if(tempo>12&&this.boden>2&&this.hak>.3&&t<2.2&&(this.nh||0)<(tempo>20?2:1)&&Math.random()<dt*(.35+.045*tempo)){this.hak=-.7;this.nh=(this.nh||0)+1;const z=Math.random,vh=nrm(sub(vP,mul(n,dot(vP,n)))),om=add(mul(crs(n,vh),1.4+tempo*.07+1.2*z()),add(mul(vh,(z()-.5)*5),mul(n,(z()-.5)*3))),m=mul(add(add(p[0],p[1]),add(p[2],p[3])),.25),ho=.5+tempo*(.02+.035*z());for(let i=0;i<20;i++)v[i]=add(add(mul(v[i],.94),mul(n,ho)),mul(crs(om,sub(p[i],m)),.8))}
   {/* zuerst faengt er sich mit den Haenden ab, im Ueberschlag macht er sich klein, beim Rutschen streckt er sich und bremst */
-   const x=nrm(sub(p[5],p[4])),z=nrm(sub(mid(p[4],p[5]),p[3])),vor=crs(z,x),auf=Math.exp(-t/.35),klein=sm(4,11,tempo)*(1-auf),wn=(a,b)=>Math.sin(t*a+this.ph*b),kraft=1-sm(1.2,3,t)*.5;
+   const x=nrm(sub(p[5],p[4])),z=nrm(sub(mid(p[4],p[5]),p[3])),vor=crs(z,x),auf=Math.exp(-t/.35),klein=sm(4,11,tempo)*(1-auf)*(1-sm(.9,1.7,t)),wn=(a,b)=>Math.sin(t*a+this.ph*b),kraft=1-sm(1.2,3,t)*.5;
    const zieh=(a,b,l,k)=>{const i=I[a],j=I[b],d=sub(p[j],p[i]),L=len(d)||1,c=cl((l-L)*k,-16,16)*dt/L*kraft;for(let h=0;h<3;h++){v[i][h]-=d[h]*c*WI[i]*5;v[j][h]+=d[h]*c*WI[j]*5}};
    const Zb=nrm(sub(p[2],mid(p[0],p[1]))),xb=nrm(sub(p[1],p[0])),vb=crs(Zb,xb);
    ['L','R'].forEach((k,i)=>{const s=i?1:-1;zieh('h'+k,'a'+k,mix(.79,.56,klein)+.08*wn(5.1+i,1+i),60);zieh('s'+k,'g'+k,mix(.47,.33,klein)+.05*wn(6.3-i,2+i),46);
     /* Haende vor die Brust und zum Schnee */const g=v[I['g'+k]],e=add(add(mul(vor,mix(7,11,auf)),mul(x,s*mix(7,2,klein))),mul(n,-9*auf));for(let h=0;h<3;h++){const q=e[h]*dt*kraft;g[h]+=q;v[3][h]-=q*WI[3]/WI[10]}
     const kn=v[I['k'+k]];for(let h=0;h<3;h++){const q=(vb[h]*7+x[h]*s*3)*dt*kraft;kn[h]+=q;v[i][h]-=q*WI[i]/WI[12]}})}
-  for(let i=0;i<20;i++)for(let j=0;j<3;j++)p[i][j]+=v[i][j]*dt;
+  this.ruhig(dt,luft,tempo);const E0=this.kraft();for(let i=0;i<20;i++)for(let j=0;j<3;j++)p[i][j]+=v[i][j]*dt;
+  {/* verheddern sich die Beine, zieht er sie wieder in eine normale Lage, statt verklemmt weiterzukugeln */
+   const xb=nrm(sub(p[1],p[0])),zb=orth(sub(p[2],p[0]),xb),yb=crs(zb,xb);['L','R'].forEach((k,q)=>{const h=p[q],kn=p[12+q],a=p[14+q],f=Math.max(Math.abs(len(sub(kn,h))-KP.LTH),Math.abs(len(sub(a,kn))-KP.LSH)),J=this.jam||(this.jam=[0,0]);J[q]=cl(J[q]+(f>.022?dt*6:-dt*3),0,1);
+    if(J[q]>.35){const s_=q?1:-1,K=add(h,add(mul(zb,-KP.LTH*.72),add(mul(yb,KP.LTH*.68),mul(xb,s_*.07)))),A=add(K,add(mul(zb,-KP.LSH*.85),mul(yb,-KP.LSH*.5))),Z=add(A,add(mul(yb,TL*.92),mul(zb,-TL*.05))),w=Math.min(.2,dt*14*J[q]);for(const[i,z]of[[12+q,K],[14+q,A],[16+q,Z]])for(let j=0;j<3;j++){const d=(z[j]-p[i][j])*w;p[i][j]+=d;alt[i][j]+=d}}})}
   /* Beruehrungen: Koerperpunkte, dazu Spitze und Ende der Ski oder Zehe und Ferse der Schuhe */
-  const mu=cl(.36+.2*t,0,1.2)*(nass?1.5:1),tief=(q,r)=>(this.hoehe(q)-q[2])*nz+r;
+  const mu=cl(.38+.27*t,0,1.3)*(nass?1.5:1),tief=(q,r)=>(this.hoehe(q)-q[2])*nz+r;
   for(let i=0;i<20;i++){if(i==16||i==17)continue;C_.push({i:[i],w:[1],r:RA[i]-(i<8?sink:sink*.75),o:null,m:mu,h:0,l:0,q:i})}
   for(const k of'LR'){const f=this.fuss(k),dr=!this.ski[k],a=I['a'+k],b=I['t'+k];for(const s of dr?[.93,.4,-.72]:[.2,-.12])C_.push({i:[a,b],w:[1-s/TL,s/TL],r:-sink*.7,o:mul(f[2],-KP.SOLE),m:dr?.22+.2*t:mu,h:0,l:0,q:a})}
   const ort=c=>{let q=[0,0,0];c.i.forEach((j,m)=>{for(let h=0;h<3;h++)q[h]+=p[j][h]*c.w[m]});return c.o?add(q,c.o):q};
@@ -81,12 +84,24 @@ class Puppe{
    const K=this.ko[i];K[0]=Math.max(K[0],l/dt);const auf=-dot(v[i],n);if(auf>2.2&&!c.auf_)K[1]=Math.max(K[1],auf*(i<8?1:.45));if(i<8&&auf>vm)vm=auf}
   /* lockerer Schnee bremst schon, bevor er traegt */
   for(let i=0;i<20;i++){const q=p[i],d=this.hoehe(q)-q[2]+RA[i];if(d>0&&sink>.03){const k=1-Math.min(.25,dt*(1.2+5*Math.min(1,d/sink)));for(let j=0;j<3;j++)q[j]=alt[i][j]+(q[j]-alt[i][j])*k}}
-  this.boden=am;const dae=Math.exp(-dt*(am>2&&tempo<1.2?3.5:am?.2:0));for(let i=0;i<20;i++)for(let j=0;j<3;j++)v[i][j]=cl((p[i][j]-alt[i][j])/dt*dae,-60,60);
+  for(let i=0;i<20;i++)for(let j=0;j<3;j++)v[i][j]=(p[i][j]-alt[i][j])/dt;this.ruhig(dt,luft&&!am,tempo,1);
+  this.boden=am;const dae=Math.exp(-dt*(am>2&&tempo<1.2?3.5:(am?.2:0)+.9*sm(3.6,5,t)));for(let i=0;i<20;i++)for(let j=0;j<3;j++)v[i][j]=cl((p[i][j]-alt[i][j])/dt*dae,-60,60);
+  {/* Der Schnee schluckt, er schleudert nicht: weder Gelenke noch Aufprall duerfen Schwung erfinden. Was der Koerper vorne an Tempo verliert, wird nur zum kleinen Teil zu Drehung */
+   const E1=this.kraft(),hoch=dot(E1.u,n),d=hoch-Math.max(dot(E0.u,n),.3+.035*tempo),q=E1.e>1e-6?Math.sqrt(Math.min(1,(E0.e+.22*Math.max(0,dot(E0.u,E0.u)-dot(E1.u,E1.u)))/E1.e)):1;
+   if(d>0||q<1)for(let i=0;i<20;i++)for(let j=0;j<3;j++)v[i][j]=E1.u[j]+(v[i][j]-E1.u[j])*q-(d>0?n[j]*d:0)}
   /* Baeume, Fels, Haeuser */
   let bu=0;for(const i of[2,3,6,7,0,1,12,13,14,15,10,11]){const q=p[i],b=T.hindernis(q[0],q[1]);if(b){const top=b.z+(b.fels?(b.top??b.r*.8)-NEUS.senk:b.h*.8);if(q[2]>top)continue;const d=nrm([q[0]-b.x,q[1]-b.y,0]),r=b.r+(i<8?.2:.08),a=Math.hypot(q[0]-b.x,q[1]-b.y);if(a<r){q[0]=b.x+d[0]*r;q[1]=b.y+d[1]*r;const w=dot(v[i],d);if(w<0){bu=Math.max(bu,-w);v[i]=add(mul(add(v[i],mul(d,-w)),.8),mul(d,-w*.22))}if(-w>4&&b!=this.baum){this.baum=b;this.holz=b.fels||b.haus||b.mast||b.text?null:b}}}}
   /* Netze geben nach und fangen ihn auf */for(const i of[0,1,3,7,14,15]){const w=T.wand(p[i]);if(w&&w.d>0){const q=dot(v[i],w.n);v[i]=add(v[i],mul(w.n,Math.min(w.d,1.2)*(w.weich?20:95)*dt-Math.min(0,q)*dt*7));for(let j=0;j<3;j++)v[i][j]*=1-dt*2.5}}
   for(const k of'LR'){if(this.ski[k])this.ding(this.ski[k],dt,n,nz,sink,true);if(this.stock[k])this.ding(this.stock[k],dt,n,nz,sink,false)}
   this.ruhe=tempo<.75&&am>1?this.ruhe+dt:0;return Math.max(vm,bu)}
+ /* Ein Koerper ist kein Seil: Muskeln und Gelenke bremsen, was gegen die gemeinsame Drehung schlenkert, und er wirbelt nie schneller als ein Turner.
+    Aus allen Punkten Schwerpunkt, Drehimpuls und daraus die gemeinsame Drehung, der Rest wird gedaempft. Der Schwung nach vorne bleibt */
+ kraft(){const v=this.v;let M=0,u=[0,0,0],e=0;for(let i=0;i<18;i++){const m=MA[i];M+=m;for(let j=0;j<3;j++){u[j]+=m*v[i][j];e+=m*v[i][j]*v[i][j]}}for(let j=0;j<3;j++)u[j]/=M;return{u,e:Math.max(0,e/M-dot(u,u))}}
+ ruhig(dt,luft,tempo,nach){const{p,v}=this;let M=0,c=[0,0,0],u=[0,0,0];for(let i=0;i<18;i++){const m=MA[i];M+=m;for(let j=0;j<3;j++){c[j]+=m*p[i][j];u[j]+=m*v[i][j]}}for(let j=0;j<3;j++){c[j]/=M;u[j]/=M}
+  let L=[0,0,0],a=.4,b=.4,d=.4,e=0,f=0,g=0;for(let i=0;i<18;i++){const m=MA[i],x=sub(p[i],c),w=sub(v[i],u),h=crs(x,w);for(let j=0;j<3;j++)L[j]+=m*h[j];a+=m*(x[1]*x[1]+x[2]*x[2]);b+=m*(x[0]*x[0]+x[2]*x[2]);d+=m*(x[0]*x[0]+x[1]*x[1]);e-=m*x[0]*x[1];f-=m*x[0]*x[2];g-=m*x[1]*x[2]}
+  const D=a*(b*d-g*g)-e*(e*d-g*f)+f*(e*g-b*f);if(!(Math.abs(D)>1e-6))return;const W=[(L[0]*(b*d-g*g)-e*(L[1]*d-g*L[2])+f*(L[1]*g-b*L[2]))/D,(a*(L[1]*d-g*L[2])-L[0]*(e*d-g*f)+f*(e*L[2]-L[1]*f))/D,(a*(b*L[2]-L[1]*g)-e*(e*L[2]-L[1]*f)+L[0]*(e*g-b*f))/D];
+  const l=len(W),mx=(luft?7:5.2)*(1-.78*sm(.8,2.1,this.t)),/* nach gut einer Sekunde streckt er alles weg und hoert auf zu rollen */k=(l>mx?1-(1-mx/l)*(nach?1:Math.min(1,dt*16)):1)*(nach?1:Math.exp(-dt*(luft?.15:mix(1.7,.6,sm(3,14,tempo))))),q=nach?1:Math.exp(-dt*(luft?4.5:6.5));if(nach&&l<=mx)return;
+  for(let i=0;i<20;i++){const x=sub(p[i],c),r=crs(W,x);let z=[0,1,2].map(j=>(v[i][j]-u[j]-r[j])*q);const n=len(z),m=i>17?14:6.5;if(n>m)z=mul(z,m/n);for(let j=0;j<3;j++)v[i][j]=u[j]+r[j]*k+z[j];/* verklemmte Gelenke duerfen ihn nicht wie einen Kreisel antreiben: auch die Lage zurueckdrehen */if(nach)for(let j=0;j<3;j++)p[i][j]-=r[j]*(1-k)*dt}}
  griff(k){const g=this.g('g'+k);return add(g,mul(nrm(sub(g,this.g('e'+k))),.075))}
  /* verlorener Ski oder Stock */
  ding(s,dt,n,nz,sink,ski){const{p,v}=s,a=p.map(q=>q.slice()),r=ski?.02:.012,L=ski?[[0,1,1.5],[0,2,Math.hypot(.75,.3)],[1,2,Math.hypot(.75,.3)]]:[[0,1,1.17]];if(s.still>.5)return;
@@ -112,8 +127,11 @@ P.bild=function(dt=0){if(!(this.sturz>0&&this.pu)){const b=bild.call(this,dt);th
 P.stuerz=function(warum){if(this.sturz>0)return;const flug=this.air||this.ta>.05&&/andung|landet|dreht|Salto/.test(warum);let b=this.lb;if(!b||len(sub(this.lbp,this.p))>4){b=bild.call(this,0);this.lbp=this.p.slice()}
  stuerz.call(this,warum);const n=this.normal(this.p[0],this.p[1]),d=sub(this.p,this.lbp),bb={o:b.o,basis:[...b.basis.slice(0,3),add(b.basis[3],d)]},v=this.v.slice(),l=len(v),z=Math.random,vn=flug?cl(this.vnz||0,0,20):0;
  /* im Fallen steckt schon Drehung: aus dem Flug, aus der Kurvenlage und nach vorne ueber die gebremsten Ski */
- const[rT,fT]=b.fahrt,q=this.om3,vh=nrm(sub(v,mul(n,dot(v,n)))),vor=crs(n,vh),pr=/troffen|Netz/.test(warum);let om=add(add(mul(rT,q[0]),mul(fT,q[1])),mul(n,q[2]));if(len(om)>8)om=mul(om,8/len(om));om=add(om,add(mul(vor,(pr?1:2.2)+Math.min(4.2,l*.17)),add(mul(vh,cl(this.phi,-1,1)*3+(z()-.5)*3),mul(n,(z()-.5)*3))));
- const w=sub(v,mul(n,vn*.55));if(l<3)for(let i=0;i<3;i++)w[i]+=vh[i]*1.5;this.n=this.nB=n;this.pu=new S.Puppe(this,bb,add(w,mul(n,pr?.8:.5+.03*l)),om,{bremsF:pr?.6:/Quer|Schief/.test(warum)?.35:.62,wucht:vn});this.auf=null;this.frei_=false;this.e=this.ve=this.pf=0;this.stock=this.tip=null;this.letztS=0};
+ const[rT,fT]=b.fahrt,q=this.om3,vh=nrm(sub(v,mul(n,dot(v,n)))),vor=crs(n,vh),pr=/troffen|Netz/.test(warum);let om=add(add(mul(rT,q[0]),mul(fT,q[1])),mul(n,q[2]));if(len(om)>8)om=mul(om,8/len(om));/* Wie er faellt, haengt vom Grund ab: rutschen die Ski quer weg, setzt er sich auf die Huefte und rutscht. Nach einer harten Landung knickt er ein und kippt
+    zur Seite. Nur wenn die Spitzen einstechen oder die Kante bei Tempo greift, geht es ueber die Ski nach vorne */
+ const quer=/Quer|Schief/.test(warum),hart=/harte/.test(warum),vorn=/Spitzen/.test(warum),se=(z()<.5?-1:1)*(.6+.4*z()),kante=quer&&l>13&&z()<.28,A=pr?[.7,.6,.6]:kante||vorn?[1.7+Math.min(1.8,l*.07),1,.75]:quer?[-1.1-.03*l,.7,1]:hart?[z()<.45?-.9:.8+Math.min(1.2,vn*.07),1.7,.9]:[.7+Math.min(1.3,l*.05),1.3,.9],lage_=quer&&!kante?0:this.phi;om=mul(om,.8);
+ om=add(om,add(mul(vor,A[0]),add(mul(vh,cl(lage_,-1,1)*2+se*A[1]),mul(n,(z()-.5)*2))));
+ const w=sub(v,mul(n,vn*.55));if(l<3)for(let i=0;i<3;i++)w[i]+=vh[i]*1.5;this.n=this.nB=n;this.pu=new S.Puppe(this,bb,add(w,mul(n,pr?.5:.2+.015*l)),om,{bremsF:A[2],wucht:vn});this.auf=null;this.frei_=false;this.e=this.ve=this.pf=0;this.stock=this.tip=null;this.letztS=0};
 const setz=F=>{const p=F.pu.p,c=mul(add(p[0],p[1]),.5),g=F.T.hoehe(c[0],c[1]);F.p=[c[0],c[1],g+Math.max(0,c[2]-g-1.3)]};
 P.liegt=function(dt){this.sturz+=dt;const T=this.T;if(!this.pu){this.sturz=0;return}
  const D0=this.pulver()*sm(.5,.64,this.n[2]);this.tiefe=D0<.32?D0:.32+.42*(1-Math.exp(-(D0-.32)/.55));
