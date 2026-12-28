@@ -124,3 +124,18 @@ Nachweis: acht Fahrten am PC und als Handy bitgleich, Höhenkarten aller drei Be
 | Automatik reagiert schneller | `spiel.js` (`LEIST.bild`) | Misst höchstens 1,8 s statt immer 50 Bilder |
 
 Nachweis: acht Fahrten am PC und als Handy bitgleich, fünf Szenen ohne einen anderen Bildpunkt.
+
+## Ruhiger Bildlauf am Handy, 28. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Nachladen am Arlberg | `arlberg.js` (`T.weiter`, `hol`, `MACH`), `gelaende.js` (`gitterNetzH`) | Fehlende Stücke kommen nach Entfernung geordnet in `AUFG` und entstehen zeilenweise, je Bild rund 2,5 ms. Sofort gebaut wird nur, was unmittelbar vor dem Fahrer fehlt. `stueck`, `wandStueck`, `felsStueck`, `waldStueck`, `baeumeH` und `blockH` sind Generatoren |
+| Straßenkarte | `wege.js` (`neuF`) | Nur das neue Feld von 32 × 32 Punkten geht zur Grafikkarte, nicht jedes Mal 1 MB |
+| Automatik | `spiel.js` (`LEIST`) | Zählt auch, wie viele Bilder zu spät kommen, nicht nur den Mittelwert. Reihenfolge am Handy: Kantenglättung 4 auf 2, Schärfe, Effekte, zuletzt gleichmäßige 30 Bilder. Wirken drei Stufen nicht, liegt es nicht an der Grafik (Stromsparmodus oder Prozessor), dann kommt die Schärfe zurück |
+| Merken | `licht.js` (`GRAFIKMERK`, `speich` „leist“) | Was flüssig lief, gilt drei Tage auch beim nächsten Start |
+| Bildtakt | `spiel.js` (`BT`) | Handys mit 120 Hz zeichnen gleichmäßig jedes zweite Bild |
+| Weniger Aufrufe | `berg.js` (`BLO`) | Ferne Geländestücke am freien Berg je 4 × 4 in einem Netz, 515 auf 287 Aufrufe |
+| Verkehr, Leute, Lifte | `leben.js`, `arlberg.js` (`T.lebt`) | Am Handy weit weg nur jedes dritte Bild |
+| Anzeige | `licht.js` (`MESSER`) | Wetter und Grafik, „Leistung anzeigen“: Bilder je Sekunde, verspätete Bilder, Rechenzeit, Schärfe |
+
+Beim Laden (`T.nach_` mit `alle=2`) bleibt die Zahl der Schritte gleich, damit die Prozente in `bergladen.js` stimmen.
