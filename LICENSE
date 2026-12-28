@@ -28,7 +28,10 @@ die Lizenzen der jeweiligen Rechteinhaber:
   der Gäste und des Personals: nach Daten von MakeHuman, CC0
 - Wald am Arlberg, mit Luftbildern abgeglichen: basemap.at, CC BY 4.0
 - peerjs.js: PeerJS, MIT-Lizenz, Text in LIZENZEN.txt
-- funk1.js: Musik „Black Diamond“ von Joth, CC0; funk2.js: Musik „Retroracing
-  Beach“ von Bogart VGM, CC BY 4.0, Nachweise in LIZENZEN.txt
+- lied1.js: Musik „Black Diamond“ von Joth, CC0; lied2.js: Musik „Retroracing
+  Beach“ von Bogart VGM, CC BY 4.0
+- lied3.js bis lied29.js: Musik von Of Far Different Nature, DavidKBD, Kevin
+  MacLeod, Scott Buckley, Alexander Nakarada (CC BY 4.0) und Zander Noriega
+  (CC BY 3.0), Titel und Nachweise in LIZENZEN.txt
 - schrift.css: Barlow, SIL Open Font License 1.1, Text in LIZENZEN.txt
 - Weitere Bibliotheken, die das Spiel lädt (etwa three.js): deren eigene Lizenz

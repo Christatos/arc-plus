@@ -146,18 +146,70 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-=== funk1.js: Musik „Black Diamond“ ===
+=== lied1.js: Musik „Black Diamond“ ===
 
 Black Diamond, Joth, https://opengameart.org/content/black-diamond
 CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 Neu komprimiert und in der Lautstärke angepasst.
 
-=== funk2.js: Musik „Retroracing Beach“ ===
+=== lied2.js: Musik „Retroracing Beach“ ===
 
 Retroracing Beach, Bogart VGM, https://opengameart.org/content/retroracing-beach
 https://www.facebook.com/BogartVGM/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Neu komprimiert und in der Lautstärke angepasst.
+
+=== lied3.js bis lied29.js: Musik der Radiosender ===
+
+Alle Lieder wurden für das Spiel bearbeitet: neu komprimiert, in der Lautstärke
+angepasst, Stille am Rand entfernt und am Ende ausgeblendet. Mit * bezeichnete Lieder
+sind außerdem gekürzt, die von Scott Buckley auch in der Dynamik leicht verdichtet.
+Die Musiker unterstützen dieses Spiel damit nicht ausdrücklich.
+
+Of Far Different Nature, https://fardifferent.bandcamp.com/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- „Rush“ (lied3.js), https://opengameart.org/content/escape-album-14-tracks-deep-massive
+- „Liquid Flame“ (lied4.js), https://fardifferent.itch.io/loops
+- „Ritual“* (lied5.js), https://opengameart.org/content/escape-album-14-tracks-deep-massive
+- „Another Step Back“ (lied6.js), https://fardifferent.itch.io/another-step-back
+- „Gain“* (lied12.js), https://opengameart.org/content/escape-album-14-tracks-deep-massive
+- „Deep Care“* (lied16.js), https://opengameart.org/content/escape-album-14-tracks-deep-massive
+
+DavidKBD, https://www.davidkbd.com/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- „Electric Pulse“* (lied7.js), https://davidkbd.itch.io/electric-pulse-synthwave-retro-futuristic-music-pack
+- „Retrochrome Nights“* (lied8.js), https://davidkbd.itch.io/electric-pulse-synthwave-retro-futuristic-music-pack
+- „Pink Bloom“ (lied9.js), https://davidkbd.itch.io/pink-bloom-synthwave-music-pack
+- „Lightyear City“ (lied11.js), https://davidkbd.itch.io/pink-bloom-synthwave-music-pack
+- „Maximum Blitz“ (lied13.js), https://davidkbd.itch.io/street-beat-electronictechno-music-pack
+- „Subway Scramble“ (lied15.js), https://davidkbd.itch.io/street-beat-electronictechno-music-pack
+- „Run Like the Wind“ (lied24.js), https://davidkbd.itch.io/reckless-punk-metal-music-pack
+- „Plasma Storm“ (lied27.js), https://davidkbd.itch.io/interstellar-edm-metal-music-pack
+
+Kevin MacLeod, https://incompetech.com/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- „Neon Laser Horizon“ (lied10.js), https://incompetech.com/
+- „Raving Energy (faster)“* (lied14.js), https://incompetech.com/
+- „Four Beers' Polka“ (lied21.js), https://incompetech.com/
+- „Double Polka“* (lied22.js), https://incompetech.com/
+- „Exhilarate“ (lied25.js), https://incompetech.com/
+- „Take the Lead“* (lied28.js), https://incompetech.com/
+
+Scott Buckley, https://www.scottbuckley.com.au/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- „Reverie“* (lied17.js), https://www.scottbuckley.com.au/library/
+- „Electric Dreams“* (lied18.js), https://www.scottbuckley.com.au/library/
+- „Ephemera“* (lied19.js), https://scottbuckley.com.au/library/ephemera
+- „The Long Dark“* (lied20.js), https://www.scottbuckley.com.au/library/
+
+Zander Noriega, https://opengameart.org/content/fight-them-until-we-cant
+CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+- „Fight Them Until We Can't“ (lied26.js), https://opengameart.org/content/fight-them-until-we-cant
+- „Blinding Lights“* (lied29.js), https://opengameart.org/content/blinding-lights
+
+Alexander Nakarada, https://creatorchords.com/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- „One Bard Band“ (lied23.js), https://creatorchords.com/
 
 Erzählstimmen (stimmen1.js bis stimmen18.js, stimmenxh.js, stimmenxw.js, stimmenxz.js)
 Künstlich erzeugt mit Piper, Stimme de_CH-swissdial_sg-medium von d41k4n (https://huggingface.co/d41k4n/piper-swissdial), trainiert mit SwissDial v1.1 (ETH Zürich, Media Technology Center). Lizenz CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/): nur nicht kommerziell, mit Namensnennung. Bearbeitet: Klang und Hall. Vor einem Verkauf des Spiels müssen diese Dateien ersetzt werden. Texte: eigene Nacherzählung.

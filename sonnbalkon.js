@@ -131,7 +131,24 @@ const S=[],s=(a,b,c,d,z0=-.9,z1=2.2,kam=0)=>S.push({a,b,c,d,z0,z1,kam});
  /* Stiege: Wangen, Rueckseite, Gelaender oben */for(const e of[-1,1]){const y=TREP.y+e*(TREP.w/2+.05);s(TREP.b,TREP.a+.1,y-.05,y+.05,-.9,9)}s(TREP.b-.05,TREP.b+.05,TREP.y-.6,TREP.y+.6,-.9,1.5);
  s(GAL.x-.06,GAL.x+.06,-7,7,1.9,9);s(-14,GAL.x,4.75,7,1.9,9);s(-14,GAL.x,-7,-4.75,1.9,9);for(const[x,y]of[[-12.2,3.1],[-9.4,3.1]])n(x,y,1.7,1.9,9)}
 const inR=(r,x,y)=>x>=r[0]&&x<=r[1]&&y>=r[2]&&y<=r[3],stiege=(x,y)=>x<=TREP.a&&x>=TREP.b&&Math.abs(y-TREP.y)<=TREP.w/2+.05,rampe=x=>FB+(GAL.z-FB)*cl((TREP.a-x)/(TREP.a-TREP.b),0,1);
-return{plan,raum,S,FB,GAL,
+/* ---- Hang davor, nach Fotos: Lawinenverbauung und aperes Gras unter der Mauer. H gibt die Hoehe ueber dem Hausboden ---- */
+const REIHEN=[[8,-24,47],[33,11,62]],/* von u bis u bei v */FELD=4.0;
+const verbau=()=>REIHEN.flatMap(([a,b,v])=>{const o=[];for(let u=Math.min(a,b);u<=Math.max(a,b)+.01;u+=1.3)o.push([u,v+.9]);return o});
+const hang=H=>{const b=new STATION.Bau(),ZS=['#6f6a63','#7c766d','#625d57'],
+  stab=(q,A,B,r,f)=>{const d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...d),n=d.map(x=>x/l),h=Math.abs(n[0])>.8?[0,1,0]:[1,0,0],kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],e=kr(n,h),el=Math.hypot(...e),p=e.map(x=>x/el*r),s=kr(n,p),E=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([i,j])=>[0,1,2].map(k=>p[k]*i+s[k]*j)),P=(C,i)=>C.map((x,k)=>x+E[i][k]);for(let i=0;i<4;i++){const j=(i+1)%4;q.v(P(A,i),P(A,j),P(B,j),P(B,i),f)}q.v(P(B,0),P(B,1),P(B,2),P(B,3),f).v(P(A,3),P(A,2),P(A,1),P(A,0),f)};
+ for(const[a,e,v]of REIHEN){const m=Math.min(a,e),n=Math.round(Math.abs(a-e)/FELD),oben=t=>[v+t*2.15,t*2.75];/* der Rost lehnt sich talwaerts, Stuetzen dahinter */
+  for(let i=0;i<n;i++){const u0=m+i*FELD+.12,u1=u0+FELD-.24,z0=H(u0,v),z1=H(u1,v);
+   for(const t of[.22,.78]){const u=u0+(u1-u0)*t,z=z0+(z1-z0)*t,[y,h]=oben(1.02),[ys,hs]=oben(.72);stab(b,[u,v-.05,z-.4],[u,y,z+h],.075,'#4d4a46');stab(b,[u,ys,z+hs],[u,v+4.5,H(u,v+4.5)-.3],.06,'#4d4a46')}
+   for(let k=0;k<8;k++){const t=.09+k*.128,[y,h]=oben(t),f=ZS[(i*3+k*5)%3];stab(b,[u0,y-.12,z0+h+.06],[u1,y-.12,z1+h+.06],.085,f);if(k==7)b.k((u0+u1)/2,y-.1,Math.min(z0,z1)+h+.16+Math.abs(z0-z1)/2,FELD-.5,.2,.07,'#f1f5f9')}}}
+ /* aperes Gras: flache Polster, oben am Sockel dicht, weiter unten einzeln */
+ const G_=['#8b7a4a','#a08c5a','#77693f','#b09c6c','#6c6538'],T=[];for(let i=0;i<40;i++)T.push([-17+i*1.02+.6*zuf(i*3.1),17.1+2.6*zuf(i*7.7)+(i%3==0?1.6:0),1+1.3*zuf(i*1.9),.5+.6*zuf(i*4.3)]);for(let i=0;i<34;i++){const u=-30+62*zuf(i*5.9+3),v=22+40*Math.pow(zuf(i*2.7+8),1.4);if(Math.abs(u-41.8)<6||REIHEN.some(([a,e,w])=>Math.abs(v-w-2)<4.5&&u>Math.min(a,e)-2&&u<Math.max(a,e)+2))continue;T.push([u,v,.5+1.2*zuf(i*8.3),.35+.6*zuf(i*6.1)])}
+ /* eigenes Netz ohne Holzmaserung: duenne Grasnarbe, dicht mit talwaerts liegenden Halmen besetzt */const V=[],C=[],NO=[],c=new THREE.Color(),tri=(p,q,r,f,h)=>{for(const[a,k]of[[p,h],[q,h],[r,1.25]]){V.push(...a);c.set(f);C.push(c.r*k,c.g*k,c.b*k);NO.push(0,.5,.87)}};
+ T.forEach(([u,v,ru,rv],i)=>{const N=12,R=[0,.4,.68],rand=w=>1+.34*Math.sin(w*2+i)+.24*Math.sin(w*5+i*2.3),P=(k,j)=>{const w=j/N*6.283,q=R[k]*rand(w),x=u+Math.cos(w)*ru*q,y=v+Math.sin(w)*rv*q;return[x,y,H(x,y)+[.1,.07,-.12][k]]};
+  for(let k=0;k<2;k++)for(let j=0;j<N;j++){const f=G_[i%5];tri(P(k,j),P(k+1,j),P(k+1,j+1),f,.8);if(k)tri(P(k,j),P(k+1,j+1),P(k,j+1),f,.8)}
+  for(let j=0,n=Math.round(150*ru*rv+45);j<n;j++){const w=zuf(i*17+j*3.3)*6.283,q=Math.sqrt(zuf(i*13+j*5.1))*rand(w)*1.02,x=u+Math.cos(w)*ru*q,y=v+Math.sin(w)*rv*q,z=H(x,y)-.02,l=.28+.34*zuf(j*2.1+i),b_=.035+.045*zuf(j*1.3),dx=(zuf(j*4.7+i)-.5)*.35;const A=[x-b_,y,z],B=[x+b_,y,z],S=[x+dx,y+l,H(x+dx,y+l)+.05+.22*zuf(j*6.1)],f=G_[(j*7+i)%5];tri(A,B,S,f,.68);tri(B,A,S,f,.68)}});
+ {const g=new THREE.BufferGeometry();for(const[n,a]of[['position',V],['normal',NO],['color',C]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,3));b.gras=g}
+ return b};
+return{plan,hang,verbau,raum,S,FB,GAL,
  /* Boden an der Stelle x, y fuer jemanden, der bei e=[x,y,z] steht. null: dort ist keiner */
  boden(x,y,e){if(e[2]<-.9)return null;if(stiege(e[0],e[1]))return rampe(x);if(!BODEN.some(r=>inR(r,x,y)))return null;if(x<GAL.x&&Math.abs(y)<7&&x>-14&&e[2]>1.7)return GAL.z;return FB},
  /* aus der Wand schieben; r Halbmesser */
