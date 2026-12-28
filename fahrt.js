@@ -194,18 +194,18 @@ class Fahrt{
    const nq=this.air?toM(this.q):null,U=this.air?cl(this.phi*1.3+Math.atan2(nq[2][0],nq[2][2])*.8*(1-rot_)+(this.stX||0)*.45,-1,1):cl((A.g[0]-A.gl[0])*1.1,-1,1);A.U+=(U-A.U)*W(.16);A.ph+=d*mix(5.2,6.6,A.un);
    const z=lauf*sm(.12,.4,aP)*(1-sm(.15,.5,ab))*(this.air||cg<.8?0:1);A.sw+=(z*(pB>=0?1:-1)-A.sw)*W(.15);A.au+=(this.aus-A.au)*W(.12);
    for(const k of'LR'){const o=A.o[k],w=A.w[k],e=k=='L'?.93:1.07;for(let i=0;i<3;i++){const soll=cl(-(A.g[i]-A.gl[i])*[.1,.11,.105][i],-.13,.13),om=9.6*e;w[i]+=((soll-o[i])*om*om-w[i]*2*.42*om)*d;o[i]+=w[i]*d}}}
-  const an=lauf*(1-.75*this.H)*sm(.5,3,v),luft=this.air?1:0,fg=this.fg&&this.fgG>.01?this.griff:null;if(an<.01)return h;h=h.slice();
+  const loc=typeof STIL=='undefined'?1:STIL.locker(),an=lauf*(1-.75*this.H)*sm(.5,3,v),luft=this.air?1:0,fg=this.fg&&this.fgG>.01?this.griff:null;if(an<.01)return h;h=h.slice();
   /* der Oberkoerper haelt etwas dagegen */
   {const w=-A.U*A.un*.13*(1-rot_)*(1-.7*this.fgG)*an;if(Math.abs(w)>.003){const g=(i,x)=>{const q=qm(qa([0,1,0],x),[h[i],h[i+1],h[i+2],h[i+3]]);for(let j=0;j<4;j++)h[i+j]=q[j]};g(7,w);g(11,w*.4)}}
-  const aus=A.au,seit=A.sw>=0?1:-1,v0=h.slice(29,47),L_=KP.LUA+KP.LFA;for(const k of'LR'){const j=k=='L'?0:3,s=SG[k],o=A.o[k],w=A.w[k],hg=A.hg*an,frei=fg?.ziel&&(fg.ziel.k==k||fg.ziel.auch)?1-this.fgG:1,m=(i,z,q)=>{for(let n=0;n<3;n++)h[i+j+n]=mix(h[i+j+n],z[n],q)};
+  const aus=A.au,seit=A.sw>=0?1:-1,v0=h.slice(29,47),L_=KP.LUA+KP.LFA;for(const k of'LR'){const j=k=='L'?0:3,s=SG[k],o=A.o[k],w=A.w[k],hg=A.hg*an*Math.min(1,.42*loc),frei=fg?.ziel&&(fg.ziel.k==k||fg.ziel.auch)?1-this.fgG:1,m=(i,z,q)=>{for(let n=0;n<3;n++)h[i+j+n]=mix(h[i+j+n],z[n],q)};
    /* haengen lassen: fast lang, halb lotrecht, halb zum Schnee, der Stock schleift locker nach */
    if(hg>.005){const e=.5,t=[-r[2]*e,-f[2]*e*.6,-u[2]*e-(1-e)],q=mul(nrm(t),L_*.84),at=.02*Math.sin(A.ph*.42+(s>0?0:1.9));m(29,[q[0]+s*.1,q[1]+.07+at*2,q[2]+.02+at],hg*.92);m(35,[s*.34,-.86,-.2],hg);m(41,[s*.13,-.83+at*3,-.52],hg)}
    /* durch den Schwung: aussen kommt die Hand nach vorne hoch und der Stock schwingt schon fuer den naechsten Einsatz vor; innen laeuft sie vom Einstich tief aus und kommt wieder */
    const sw=Math.abs(A.sw)*an;if(sw>.005){const inn=s==seit,fl=1-sm(.5,.85,aP),e=sm(.35,1,aus),b=1-sm(0,.55,aus);h[29+j]+=s*(inn?.0:.05*e)*sw;h[30+j]+=(inn?mix(.03,-.12,b)*mix(.6,1,fl):mix(-.06,.07,e))*sw;h[31+j]+=(inn?-.1*b*fl:mix(-.1,.06,e))*sw;h[42+j]+=(inn?-.05:.42*e)*sw;h[43+j]-=(inn?0:.25*e)*sw}
    /* Ausgleichen: die Hand gegenueber der Neigung geht hoch und hinaus, beide rudern in weichen, versetzten Kreisen */
-   const un=A.un*an*frei*(1-.65*rot_);if(un>.005){const c=A.ph+(s>0?0:2.3),geg=-s*A.U,l=mix(.6,1,luft);h[29+j]+=s*(.07*l+.15*Math.max(0,geg)+.03*Math.cos(c))*un;h[30+j]+=(.075*Math.sin(c)-.04*Math.max(0,geg))*un;h[31+j]+=(.05*l+.13*geg+.065*Math.cos(c))*un;h[35+j]+=s*.25*Math.max(0,geg)*un;h[41+j]+=s*(.12+.2*Math.max(0,geg))*un;h[42+j]+=.22*Math.sin(c-.9)*un;h[43+j]+=.18*Math.cos(c-.9)*un}
+   const un=A.un*an*frei*(1-.65*rot_)*mix(loc,1,.4);if(un>.005){const c=A.ph+(s>0?0:2.3),geg=-s*A.U,l=mix(.6,1,luft);h[29+j]+=s*(.07*l+.15*Math.max(0,geg)+.03*Math.cos(c))*un;h[30+j]+=(.075*Math.sin(c)-.04*Math.max(0,geg))*un;h[31+j]+=(.05*l+.13*geg+.065*Math.cos(c))*un;h[35+j]+=s*.25*Math.max(0,geg)*un;h[41+j]+=s*(.12+.2*Math.max(0,geg))*un;h[42+j]+=.22*Math.sin(c-.9)*un;h[43+j]+=.18*Math.cos(c-.9)*un}
    /* Pendel und nachschwingender Stock */
-   {const q=an*frei*mix(1,.4,rot_);for(let n=0;n<3;n++){h[29+j+n]+=o[n]*q;h[41+j+n]-=cl(w[n]*.2,-.2,.2)*q}}
+   {const q=an*frei*mix(1,.4,rot_)*loc;for(let n=0;n<3;n++){h[29+j+n]+=o[n]*q;h[41+j+n]-=cl(w[n]*.2,-.2,.2)*q}}
    /* nie durch den Koerper, nie ueberstreckt */
    if(frei>.5&&rot_<.3){/* nicht vor das Gesicht */{const z=h[31+j];if(z>0)h[31+j]=.05*Math.tanh(z/.05)}const x=h[29+j]*s,mi=h[31+j]<-.25?.09:.05;if(x<mi)h[29+j]=s*mi;if(h[41+j]*s<.07)h[41+j]=s*.07}
    const q=[h[29+j],h[30+j],h[31+j]],l=len(q),mx=L_*.95;if(l>mx)for(let n=0;n<3;n++)h[29+j+n]=q[n]*mx/l}
@@ -290,6 +290,7 @@ class Fahrt{
     {const R_=this.schau>0,v_=R_?18:15,n_=R_?15:18;h[v_+1]-=.25*A_;h[n_+1]+=.15*A_;h[1]-=.045*A_;h[0]+=.02*S_;h[2]-=.035*A_+.05*Math.abs(dre)*(1-w)*w*4;const kd=.22*S_;for(const i of[23,26]){h[i]+=kd}}
     const m=(i,z,f)=>{for(let j=0;j<3;j++)h[i+j]=mix(h[i+j],z[j],f)};for(const s_ of[-1,1]){const j=s_<0?0:3,vo=s_*this.schau>0;m(29+j,vo?[s_*.33,-.14,-.2]:[s_*.2,.33,-.2],.85*A_);m(35+j,vo?[s_*.6,-.45,-.45]:[s_*.6,-.2,-.6],.8*A_);m(41+j,vo?[s_*.62,.35,-.2]:[s_*.35,.62,-.3],.85*A_)}}}
   if(this.hf&&!this.sturz){if(this.ueber>0)this.ueber=Math.max(0,this.ueber-dt/.7);const k=weich(.055+.22*(this.ueber||0)),a2=this.hf[2],z2=h[2];h=misch(this.hf,h,k);if(this.ld&&!this.air){/* der Schwung des Koerpers geht beim Aufkommen ohne Halt in die Knie */const q=1-sm(.1,.4,this.ld.t);h[2]=mix(h[2],mix(a2,z2,weich(.016)),q)}else if(this.air&&this.art=='kante'&&z2>a2)/* rutscht der Boden an einer Kante weg, gehen die Beine ruhig auf */h[2]=mix(h[2],mix(a2,z2,weich(.17)),1-sm(.12,.4,this.ta));roll=mix(this.rf,roll,k);fd=mix(this.ff,fd,k)}this.hf=h;this.rf=roll;this.ff=fd;
+  if(this.k=='fr'&&!this.sturz&&typeof STIL!='undefined'){const z=(1-this.stossA)*(1-this.fgG)*(1-Math.min(1,this.bu||0))*(1-sm(.15,.6,this.H));h=STIL.haltung(h,z*(1-.75*this.luftG)*(1-.6*Math.min(1,Math.abs(this.wl||0)*3)),pB,z*(1-.45*this.luftG))}
   if(this.k=='fr'&&!this.sturz)h=this.arme(h,dt,r,f,u,pB,v);if(!this.sturz)h=this.hocke(h);
   if(!this.sturz)h=this.stand(h,weich);if(!this.sturz)h=this.gefuehl(this.wellen(h,dt,weich,v),dt,weich,v);
   /* Stockeinsatz: Hand hebt sich und fuehrt vor, der Stock pendelt aus dem Handgelenk nach vorne, sticht, dann laeuft die Hand tief am Stock vorbei nach hinten aus */

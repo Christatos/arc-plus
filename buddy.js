@@ -17,7 +17,7 @@ const zahl=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const stellWelt=async w=>{if(!w||!BERGE.includes(w.berg))return;const nr=++gen;if(HAUS.seite!='buddy'&&HAUS.seite)HAUS.auf('buddy');
  if(zahl(w.neu,0,100)){speich.setz('neuschnee',w.neu)}if(wB!=w.berg){wB=w.berg;speich.setz('berg',wB);orte()}
  if(Number.isInteger(w.ort)&&w.ort>=0&&w.ort<ORTE[wB].length){wT=w.ort;speich.setz(wB=='frei'?'start':'start-'+wB,wT)}
- vorschau();for(let i=0;i<600&&(SP.berg!=wB||!SP.F);i++){await new Promise(r=>setTimeout(r,50));if(nr!=gen)return}
+ vorschau();await LADER.bis();if(nr!=gen)return;
  if(zahl(w.neu,0,100)&&wB!='streif'){const e=$('neu_');if(+e.value!=w.neu){e.value=w.neu;e.oninput()}}if(zahl(w.uhr,7.5,17.5)&&Math.abs(UHR-w.uhr)>.01){$('uhr').value=w.uhr;$('uhr').oninput()}
  const f=w.frei;SP.T.waehl?.(wT);if(f&&Array.isArray(f.p)&&f.p.length==3&&f.p.every(x=>zahl(x,-1e5,1e5))&&zahl(f.psi,-50,50))setzStart(f.p,f.psi);neustart();wahl()};
 const setzStart=(p,psi)=>{const T=SP.T,s=T.ort(p);T.start={p:[p[0],p[1],T.hoehe(p[0],p[1])],psi,frei:true,s,tor:T.tore.filter(t=>t.s<=s).length}};
@@ -51,7 +51,7 @@ const stand=(i,s)=>{const q=C.get(i);s=String(s??'').replace(/[<>\u0000-\u001f]/
 /* ---- Gemeinsamer Start ---- */
 const gemeinsam=()=>{if(z!='an')return;if(!wirt){text(L.get(0),{a:'los'});return}const w=welt();alle({a:'los',w});startet(w,true)};
 const los_=()=>{const F=SP.F;if(F&&Object.hasOwn(F,'schritt'))delete F.schritt};
-const startet=async(w,schon)=>{if(!schon&&!w)return;const t0=performance.now();if(!await bereit())return;if(!schon){const a=JSON.stringify(welt()),b=JSON.stringify(w);if(a!=b)await stellWelt(w)}if(!SP.bereit||z!='an')return;HAUS.auf('');TON.start();SP.ende=0;neustart();zustand('faehrt');zaehle(t0)};
+const startet=async(w,schon)=>{if(!schon&&!w)return;const t0=performance.now();if(!await bereit())return;if(!schon){const a=JSON.stringify(welt()),b=JSON.stringify(w);if(a!=b)await stellWelt(w)}await LADER.bis();if(!SP.bereit||z!='an')return;HAUS.auf('');TON.start();SP.ende=0;neustart();zustand('faehrt');zaehle(t0)};
 /* 3, 2, 1: bis dahin steht er fest */const zaehle=(t0,los)=>{start={t:Math.max(t0+3600,performance.now()+1500),n:0,F:SP.F,los};SP.F.schritt=()=>{};SP.tipp=0;return start.t};
 const zaehl_=()=>{if(!start)return;if(SP.F!=start.F||SP.z=='menu'){los_();start=null;return}const r=(start.t-performance.now())/1000,n=Math.ceil(r);if(r<=0){delete start.F.schritt;start.F.t=0;const los=start.los;start=null;ruf('Los!');los?.();TON.schlag(.5);rumpel(PJ,.6,200);return}if(n!=start.n&&n<=3){start.n=n;ruf(String(n));TON.schlag(.25)}};
 /* neben den Freund stellen */

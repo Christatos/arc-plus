@@ -46,9 +46,8 @@ const S={an:false,nr:0,Z:{},t:0,gut:0,alt:null,wort:'',geschafft:0,taste:false,
  /* Uebungshang als freier Startplatz: der Neustart fuehrt damit von selbst wieder hierher */
  platz(){const T=SP.T,p=[HANG.x,HANG.y,T.hoehe(HANG.x,HANG.y)];T.start={p,psi:0,frei:true,s:T.ort(p),tor:0}},
  oben(){this.platz();neustart();const F=SP.F,n=F.n;SP.tipp=0;if(this.nr){F.wartet=false;F.v=mul(nrm([0,n[2],-n[1]]),7)}},
- async start(){if(this.an||this.warte||!SP.bereit)return;this.warte=true;$('sFrag').hidden=true;speich.setz('schule',1);TON.start();
-  this.alt={b:wB,s:wS,cm:NEUS.cm};HAUS.auf('');wB='frei';wS='fr';orte();vorschau();
-  for(let i=0;i<400&&!(SP.berg=='frei'&&SP.F?.k=='fr'&&!$('los').disabled);i++)await new Promise(r=>setTimeout(r,50));
+ async start(){if(this.an||this.warte)return;this.warte=true;$('sFrag').hidden=true;speich.setz('schule',1);TON.start();
+  this.alt={b:wB,s:wS,cm:NEUS.cm};HAUS.auf('');wB='frei';wS='fr';orte();vorschau();await LADER.bis();
   this.warte=false;if(SP.berg!='frei'||!SP.F||SP.z!='menu'||wB!='frei'){this.zurueck();return}
   NEUS.setz(12);FELS.stell();this.an=true;this.geschafft=0;document.body.classList.add('schule');this.platz();los();SP.tipp=0;$('schu').hidden=false;this.auf(0)},
  auf(i){this.nr=i;this.Z={};this.t=0;this.gut=0;this.wort='';$('schu').classList.remove('gut');if(i>=U.length){this.fertig();return}

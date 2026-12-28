@@ -58,7 +58,7 @@ const AUS={drei:speich.lies('aus3d',true)!==false,offen:false,T:null,m:5,cx:0,cy
  ort(X,Y){return[this.cx+this.d*(X-this.W/2)*this.m,this.cy-this.d*(Y-this.H/2)*this.m]},
  /* Grenzen des befahrbaren Gelaendes */
  drin(x,y){const T=this.T;return T.karte3?T.karte3.innen(x,y):!T.wand([x,y,0])},
- oeffne(){if(this.offen||!SP.F||!SP.bereit||SP.berg!=wB||$('los').disabled)return;const T=SP.T,F=SP.F;if(this.T!=T){this.T=T;this.ka.clear();this.bau=null;this.rahmen();if(T.PM)PISTE.bau(T)}this.d=SP.berg=='arl'?1:-1;
+ oeffne(){if(this.offen||SP.z=='menu'&&erstLaden(()=>this.oeffne())||!SP.F||!SP.bereit||SP.berg!=wB)return;const T=SP.T,F=SP.F;if(this.T!=T){this.T=T;this.ka.clear();this.bau=null;this.rahmen();if(T.PM)PISTE.bau(T)}this.d=SP.berg=='arl'?1:-1;
   this.von=SP.z;if(SP.z=='faehrt')zustand('pause');this.offen=true;$('aus').hidden=false;this.mass();const[a,b,c,e]=this.R;this.mx=Math.max((c-a)/this.W,(e-b)/(this.H-95-this.ob()))*1.02;this.m=Math.min(this.mx,SP.berg=='arl'?7:99);this.cx=F.p[0];this.cy=F.p[1];this.klemm();
   this.setz(F.p[0],F.p[1]);RAUM.anfang();this.modus(this.drei);$('aLos').focus({preventScroll:true})},
  /* 3D oder flache Karte */modus(d){this.drei=d;speich.setz('aus3d',d);$('a3').setAttribute('aria-pressed',d);$('a2').setAttribute('aria-pressed',!d);this.text();if(d)RAUM.auf();else RAUM.ab();this.v=[0,0];this.zl=0;LAGE.zeig();this.neu=true},

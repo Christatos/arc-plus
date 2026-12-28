@@ -14,8 +14,10 @@ float spall(vec2 P){vec4 s=spl(P)*1.2;float k=smoothstep(.0,.05+.7*s.g,s.r);retu
 /* Spurbaender ausserhalb der Karte weiterzeichnen, innerhalb weglassen */
 const LOCH_='{vec2 l_=abs(vP_.xy-spm.xy);if(spm.w>.5&&max(l_.x,l_.y)<spm.z-1.5)discard;}';
 /* Bergschatten fuer beliebigen Sonnenstand: H Hoehen im Raster, Spalte i nach Osten, Zeile j in Richtung jy (1 Nord, -1 Sued). Schreibt 0 bis 255 nach D ab Kanal 0 */
-function schattenKarte(H,NX,NY,dg,l,jy,D,ziel,a,b){const x=l[0],y=l[1]*jy,quer=Math.abs(x)>=Math.abs(y),A=quer?NX:NY,B=quer?NY:NX,m=quer?x:y,q=quer?y:x,f=q/Math.max(1e-4,Math.abs(m)),ab=dg*l[2]/Math.max(1e-4,Math.abs(m)),S=new Float32Array(NX*NY),id=quer?(p,r)=>r*NX+p:(p,r)=>p*NX+r,auf=m<0;
- for(let n=0;n<A;n++){const p=auf?n:A-1-n,v=auf?p-1:p+1;for(let r=0;r<B;r++){const o=id(p,r),h=H[o];let u=-1e9;if(n){const w=r+f,k=Math.floor(w),t=w-k,c=k<0?0:k>B-1?B-1:k,d=k+1<0?0:k+1>B-1?B-1:k+1;u=S[id(v,c)]*(1-t)+S[id(v,d)]*t-ab}S[o]=u>h?u:h;D[ziel(o)]=255*(1-sm(a,b,u-h))}}}
+function*schattenKarte_(H,NX,NY,dg,l,jy,D,ziel,a,b){const x=l[0],y=l[1]*jy,quer=Math.abs(x)>=Math.abs(y),A=quer?NX:NY,B=quer?NY:NX,m=quer?x:y,q=quer?y:x,f=q/Math.max(1e-4,Math.abs(m)),ab=dg*l[2]/Math.max(1e-4,Math.abs(m)),S=new Float32Array(NX*NY),id=quer?(p,r)=>r*NX+p:(p,r)=>p*NX+r,auf=m<0;
+ const zeile=n=>{const p=auf?n:A-1-n,v=auf?p-1:p+1;for(let r=0;r<B;r++){const o=id(p,r),h=H[o];let u=-1e9;if(n){const w=r+f,k=Math.floor(w),t=w-k,c=k<0?0:k>B-1?B-1:k,d=k+1<0?0:k+1>B-1?B-1:k+1;u=S[id(v,c)]*(1-t)+S[id(v,d)]*t-ab}S[o]=u>h?u:h;D[ziel(o)]=255*(1-sm(a,b,u-h))}};
+ for(let n=0;n<A;n++){if(!(n&15))yield;zeile(n)}}
+/* in einem Zug, fuer die Regler */const schattenKarte=(...a)=>laufG(schattenKarte_(...a));
 const NAHQ={value:new THREE.Vector3(1e6,1e6,0)},SONNE={value:new THREE.Vector3(0,0,1)},DUNST={value:new THREE.Color(.56,.70,.88)},weiss=(p=0)=>{const t=new THREE.DataTexture(new Uint8Array([255,255,p,255]),1,1);t.needsUpdate=true;return t},SHA={value:weiss()},SART={value:0},SHB={value:new THREE.Vector4(0,0,1,1)},RIL={value:weiss()},NES={value:0},/* 1 auf der Streif: vereiste Rennpiste innerhalb der Netze */RENP={value:0},
 /* Kirschhaine am freien Berg: Mitte, Radius, Staerke. Dort liegen Bluetenblaetter im Schnee */
 BLU={value:Array.from({length:8},()=>new THREE.Vector4(0,0,1,0))},/* Gelaendezeichnung: 0 wie die Sonne es zeigt, 1 sehr deutlich, etwa wie durch eine Kontrastbrille */KON={value:.7},/* Glitzern der Schneekristalle, 1 ist kraeftig */GLITZ={value:1};
