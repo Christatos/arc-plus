@@ -113,7 +113,7 @@ const KAM={d:0,h:0,ruhe:9,pos:new THREE.Vector3(),ziel:new THREE.Vector3(),ri:[0
  zieh(dt){const F=SP.F,v=F.tempo();if(!SP.lauf&&UMK.an){UMK.kamera(dt);return}if(!SP.lauf&&window.HAUS){HAUS.kamera(dt);return}if(!SP.lauf){this.menu+=dt*.1;const a=F.psi+2.35+.35*Math.sin(this.menu),q=innerWidth<760?5.4:6.2,p=F.p,s=[p[0]+Math.sin(a)*q,p[1]+Math.cos(a)*q];const z=Math.max(p[2]+1.1,SP.T.hoehe(s[0],s[1])+1);KA.position.set(s[0],s[1],z);const quer=innerWidth>=760?1.5:0,ho=innerWidth<760&&innerHeight>innerWidth?-1.7:.75;KA.lookAt(p[0]+Math.cos(a)*quer,p[1]-Math.sin(a)*quer,p[2]+ho);KA.fov=innerWidth<innerHeight?62:46;KA.updateProjectionMatrix();return}
   if(LIFT.l){/* siehe liftfahrt.js */LIFT.kamera(dt);KT.schieb();return}
   /* waehrend der Fahrt: die gewaehlte Perspektive, siehe kamera.js */this.fahr(dt)},
- dreh(dt){if(MAUS.x||MAUS.y){this.d+=MAUS.x*.006;this.h+=MAUS.y*.004;MAUS.x=MAUS.y=0;this.ruhe=0}if(EIN.kx||EIN.ky){this.d+=EIN.kx*2.4*dt;this.h-=EIN.ky*1.5*dt;this.ruhe=0}this.ruhe+=dt;this.h=cl(this.h,-.5,1)},
+ dreh(dt){if(MAUS.x||MAUS.y){this.d+=MAUS.x*.006;/* hinauf wischen hebt die Kamera, hinunter senkt sie */this.h-=MAUS.y*.004;MAUS.x=MAUS.y=0;this.ruhe=0}if(EIN.kx||EIN.ky){this.d+=EIN.kx*2.4*dt;this.h+=EIN.ky*1.5*dt;this.ruhe=0}this.ruhe+=dt;this.h=cl(this.h,-.5,1)},
  mit(d){this.pos.x+=d[0];this.pos.y+=d[1];this.pos.z+=d[2];this.ziel.x+=d[0];this.ziel.y+=d[1];this.ziel.z+=d[2]}};
 /* ---------- Abdruecke: alles, was unter die Schneeoberflaeche kommt, verformt sie ---------- */
 function praegen(b,W){const F=SP.F,T=SP.T,V=FELD.vor||(FELD.vor={}),v=F.tempo(),nB=F.nB||[0,0,1],nz=nB[2],hat=Math.max(.02,F.tiefe),
