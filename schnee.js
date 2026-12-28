@@ -56,7 +56,7 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
  .replace('#include <color_fragment>',`#include <color_fragment>
  ${o.loch?'if(max(abs(vP_.x-nahq.x),abs(vP_.y-nahq.y))<nahq.z)discard;':''}
  ${o.fein&&!o.innen?'if(max(abs(vU_.x-fei.x),abs(vU_.y-fei.y))<fei.z-.03)discard;':''}
- ${o.spur&&!o.fein?'if(max(abs(vU_.x-feq.x),abs(vU_.y-feq.y))<feq.z-.04)discard;':''}
+ ${o.spur&&!o.fein?'if(max(abs(vU_.x-feq.x),abs(vU_.y-feq.y))<feq.z-.04-min(.32,distance(cameraPosition,vP_)*.012))discard;/* weiter weg mehr ueberlappen, sonst blitzt an der Naht der Hintergrund durch */':''}
  float spS_=1.,spA_=1.,spG_=0.,glz_=0.,wd_=0.;vec3 N0=normalize(vN_),nW=N0;/* sha.b: am freien Berg (sart 0) die Schneetiefe, am Arlberg (sart 1) die praeparierte Piste, dort ist es glatt. sha.a unter 1: Fels schaut schon bei weniger Neigung heraus */
  vec2 pf_=${o.fern?'vec2(0.,1.)':'texture2D(sha,(vP_.xy-shb.xy)/shb.zw).ba'};float tie_=${o.fern?'.6':'mix(pf_.x*1.25,.6,sart)'};pf_.x*=sart;tie_+=nes*(nes>0.?.45:.3);float blas_=1.-smoothstep(.1,.34,tie_);float dist_=distance(cameraPosition,vP_),nah_=1.-smoothstep(12.,75.,dist_),mit_=1.-smoothstep(90.,520.,dist_);
  vec4 gr_=texture2D(rn,vP_.xy/${o.fern?'900.':'46.'}),mi_=texture2D(rn,vec2(vP_.x*.94-vP_.y*.34,(vP_.x*.34+vP_.y*.94)*.36)/${o.fern?'300.':'7.5'}),fe_=texture2D(rn,vP_.yx/1.9);

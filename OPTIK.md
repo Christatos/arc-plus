@@ -96,3 +96,19 @@ Nachweis: acht Fahrten am PC und als Handy bitgleich mit dem Online-Stand davor.
 | Aufgeräumt | `gesicht.js` | entfernt, wurde nicht mehr geladen |
 
 Nachweis: alle Netze, Farben und Karten der drei Berge gleich, sieben Szenen ohne einen anderen Bildpunkt, acht Fahrten am PC und als Handy bitgleich. Wer Gelände oder Felsen ändert, sollte danach alle Missionen mit einem Autopiloten abfahren.
+
+## Sechste Runde: Bestandsaufnahme und gezielte Optik am 28. Dezember 2026
+
+Zuerst geprüft, dann nur geändert, was in den Aufnahmen sichtbar schwach war. Zwölf der zwanzig Systeme blieben unangetastet (Bildaufbau, Schatten, Himmel, Schneeoberfläche, Fahrer, Kleidung, Häuser, Lifte und andere).
+
+| Was | Wo | Wie |
+|---|---|---|
+| Felswände nah | `arlberg.js` (`wandStueck`), `fels.js` (`wand`, `wandVor`) | Zusammenhängendes Netz mit geteilten Ecken statt loser Schuppen: Pfeiler, Rinnen, schräge Bänder. Bis 150 m um den Fahrer feiner. `fe` trägt die Sturzgrenze aus `T.fels`: wo der Fels abwirft, sieht man Fels. `T.fels` selbst ist unverändert |
+| Bäche und Flüsse | `wege.js` (`WEG_GL`, `STR`) | Strömung in zwei Phasen, die sich ablösen. Vorher zog sich das Muster mit der Spielzeit zu Schlieren. Der Himmel spiegelt sich mit |
+| Glitzern | `schnee.js` (`glz_`) | Körner etwa so groß wie ein Bildpunkt, ab 18 m schwächer, ab 190 m aus |
+| Nadelbäume nah | `naturnah.js` (`tafel`, `zweig`) | Schnee als lockere Polster statt Striche, kühleres Grün, graubraune Rinde und Lärchen. Die Baumbilder für die Ferne entstehen aus denselben Zweigen |
+| Wald am Gegenhang | `schnee.js` (Block „Wald auf den Gegenhängen“) | Waldboden dunkler, Körnung ruhiger, kaum mehr Orange |
+| Kulisse am freien Berg | `berg.js` (`NA`, `NM`, `kappe`) | Netz so dicht, dass jeder Grat mehrere Punkte bekommt. Vorher wurden aus Graten einzelne Nadeln. Nur Hintergrund, dort kann niemand fahren |
+| Naht am Schneestück | `schnee.js` (`discard` am Rand von `feq`) | In der Entfernung bis 36 cm Überlappung, die gestrichelte Linie bei tiefer Sonne ist weg |
+
+Nachweis: acht Fahrten am PC und als Handy bitgleich, Höhenkarten aller drei Berge gleich.
