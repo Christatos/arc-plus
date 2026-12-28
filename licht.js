@@ -14,20 +14,28 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
 R3.toneMapping=THREE.CustomToneMapping;
 /* Zwei Schattenkarten: scharf um den Fahrer, eine zweite weit herum, damit auch Baeume, Felsen und Haeuser in der Ferne Schatten werfen */
 {const a='#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',c=THREE.ShaderChunk.lights_fragment_begin,i=c.indexOf(a),j=c.indexOf('#if ( NUM_RECT_AREA_LIGHTS');
-THREE.ShaderChunk.lights_fragment_begin=c.slice(0,i)+`${a}
+/* Der Sicherheitsabstand gegen Streifen schneidet am Schnee den Schatten von Ski und Schuhen weg: streift die Sonne flach ueber den Hang, fehlt der untere halbe Meter, und der Fahrer scheint zu fliegen.
+   Der Schnee wirft selbst keinen Schatten auf sich (das schattenwerfende Gelaende liegt tiefer), er braucht den Abstand nicht */
+THREE.ShaderChunk.shadowmap_vertex=THREE.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias','(directionalLightShadows[ i ].shadowNormalBias*SNB_(UNROLLED_LOOP_INDEX))').replace(/^/,'#ifdef SCHNEE_\n#define SNB_(k) float(k)\n#else\n#define SNB_(k) 1.\n#endif\n');
+THREE.ShaderChunk.lights_fragment_begin=c.slice(0,i)+`#ifdef SCHNEE_
+#define SB_ .12
+#else
+#define SB_ 1.
+#endif
+${a}
  DirectionalLight directionalLight=directionalLights[0];getDirectionalLightInfo(directionalLight,directLight);
  #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
  if(directLight.visible&&receiveShadow){vec2 q_=abs(vDirectionalShadowCoord[0].xy/vDirectionalShadowCoord[0].w-.5)*2.;float k_=max(q_.x,q_.y),s_=1.;
   #if NUM_DIR_LIGHT_SHADOWS>1
-  if(k_>.86)s_=getShadow(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,vDirectionalShadowCoord[1]);
+  if(k_>.86)s_=getShadow(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,vDirectionalShadowCoord[1]);{/* zur Grenze hin sanft auslaufen: Mitte und Halbmesser reisen in der Farbe des zweiten Lichts mit, es leuchtet selbst nie */vec3 m_=directionalLights[1].color;s_=mix(s_,1.,smoothstep(.62,1.,length(vDirectionalShadowCoord[1].xy-m_.xy)/max(m_.z,1e-4)));}
   #endif
-  if(k_<1.)s_=mix(getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]),s_,smoothstep(.86,1.,k_));
+  if(k_<1.)s_=mix(getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias*SB_,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]),s_,smoothstep(.86,1.,k_));
   directLight.color*=s_;}
  #endif
  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
 #endif
 `+c.slice(j)}
-const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=GRAFIK.stufe>1;SO2.castShadow=true;{const r=grob?95:150,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=900;SO2.shadow.mapSize.set(grob?1024:2048,grob?1024:2048);SO2.shadow.bias=-.0009;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
+const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=true;SO2.castShadow=true;{const r=grob?230:330,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=1500;SO2.shadow.mapSize.set(grob?2048:3072,grob?2048:3072);SO2.shadow.bias=-.00055;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
 /* ---------- Himmel: Verlauf nach Sonnenstand, Sonnenscheibe, Schleierwolken ---------- */
 {const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};HK.material.dispose();
 HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -88,8 +96,13 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  const weiss1=weiss(255),schwarz=(()=>{const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;return t})(),L=new THREE.Vector3(),lauf=(m,z)=>{Q.material=m;R3.setRenderTarget(z);R3.render(S,K)},gr=new THREE.Vector2();
  let kg=4,kgA=0;const mass=()=>{R3.getDrawingBufferSize(gr);if(A&&gr.x==W&&gr.y==H&&ste==GRAFIK.stufe&&kg==kgA)return;W=gr.x;H=gr.y;ste=GRAFIK.stufe;kgA=kg;A?.depthTexture?.dispose();A?.dispose();A=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:W*H>4.5e6?2:kg,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});A.depthTexture=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);
   const h=[W>>1,H>>1];AO.forEach(a=>a.setSize(...h));ST.setSize(Math.max(2,W>>2),Math.max(2,H>>2));for(const b of B)b.dispose();B.length=0;for(let i=0,x=W,y=H;i<(ste>2?6:5);i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);const b=ziel();b.setSize(x,y);B.push(b)}};
- /* weite Schatten: nur neu, wenn er ein Stueck gefahren ist */
- let sx=1e9,sy=1e9,sl=new THREE.Vector3(),sn=0;const weit=()=>{SO2.visible=GRAFIK.stufe>1&&SO.castShadow;if(!SO2.visible)return;const p=AUS.offen?null:SP.F?.p,l=SP.licht;if(!p||!l)return;if(Math.hypot(p[0]-sx,p[1]-sy)<14&&sl.distanceTo(l)<1e-3&&++sn<150)return;sn=0;sx=p[0];sy=p[1];sl.copy(l);SO2.color.copy(SO.color);SO2.up.set(0,0,1);SO2.shadow.camera.up.set(0,0,1);SO2.target.position.set(p[0],p[1],p[2]);SO2.position.set(p[0]+l.x*420,p[1]+l.y*420,p[2]+l.z*420);SO2.target.updateMatrixWorld();SO2.shadow.needsUpdate=true};
+ /* weite Schatten: das Feld liegt voraus in Fahrtrichtung und wird erneuert, wenn er ein Stueck gefahren ist. Die weiche Grenze wandert dazwischen stufenlos mit, damit nirgends eine Kante springt */
+ let sx=1e9,sy=1e9,sl=new THREE.Vector3(),sn=0,zeit_=0,neu_=false;const vo=[0,0],hx=[0,0,0],HM=new THREE.Vector3(),ST_=grob?20:26,weit=()=>{SO2.visible=SO.castShadow;if(!SO2.visible)return;const p=AUS.offen?null:SP.F?.p,l=SP.licht;if(!p||!l)return;const r=SO2.r,n_=performance.now(),dt=Math.min(.1,(n_-zeit_)/1e3);zeit_=n_;
+  /* wohin geschaut wird, geglaettet */{const e=KA.matrixWorld.elements,a=-e[8],b=-e[9],h=Math.hypot(a,b)||1,k=sx>1e8?1:1-Math.exp(-dt/.9);vo[0]+=(a/h-vo[0])*k;vo[1]+=(b/h-vo[1])*k}
+  const cx=p[0]+vo[0]*r*.52,cy=p[1]+vo[1]*r*.52,L_=[l.x,l.y,l.z],a=nrm(crs([0,0,1],L_)),c=crs(L_,a);let d=Math.hypot(cx-sx,cy-sy);sn++;
+  if(d>ST_&&(sn>5||d>ST_*2)||sl.distanceTo(l)>1e-3||sn>(neu_?18:240)||sx>1e8){sn=0;neu_=false;sx=cx;sy=cy;d=0;sl.copy(l);/* auf ganze Punkte der Karte einrasten, sonst flimmern die Raender bei jedem Erneuern */const S=2*r/SO2.shadow.mapSize.x,q0=[cx,cy,p[2]],x=dot(q0,a),y=dot(q0,c),q=add(q0,add(mul(a,Math.round(x/S)*S-x),mul(c,Math.round(y/S)*S-y)));
+   SO2.up.set(0,0,1);SO2.shadow.camera.up.set(0,0,1);SO2.target.position.set(...q);SO2.position.set(q[0]+l.x*750,q[1]+l.y*750,q[2]+l.z*750);SO2.target.updateMatrixWorld();SO2.updateMatrixWorld();SO2.shadow.updateMatrices(SO2);hx[2]=p[2];SO2.shadow.needsUpdate=true}
+  const g=d>ST_*1.6?ST_*1.6/d:1;HM.set(sx+(cx-sx)*g,sy+(cy-sy)*g,hx[2]).applyMatrix4(SO2.shadow.matrix);SO2.color.r=HM.x;SO2.color.g=HM.y;SO2.color.b=(r-ST_*1.6)/(2*r)};
  let bl=1;
  /* Alle Shaderfassungen der Szene gleich nach dem Laden anstossen, je Material und Art der Netze einmal. Der Browser baut sie nebenher,
     sonst bleibt das Bild kurz stehen, sobald etwas Neues ins Blickfeld kommt */
@@ -97,10 +110,10 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
   Z.traverse(nimm);mehr.forEach(nimm);if(GRAFIK.stufe>1){mass();R3.setRenderTarget(A)}else R3.setRenderTarget(null);R3.compile({traverse:f=>L.forEach(f),traverseVisible(){}},C,Z);R3.setRenderTarget(rt)};
  /* dasselbe in Schritten, fuer das Laden *//* Z: was, W: Szene mit den Lichtern, nur: welche Stoffe */const waermen_=function*(Z,C,mehr=[],W=Z,nur){const L=[],da=new Set();const nimm=o=>{for(const m of o.material?[].concat(o.material):[]){const g=o.geometry.attributes,k=[m.id,o.isInstancedMesh?o.instanceColor?2:1:0,o.isSkinnedMesh?1:0,g.color?.itemSize||0,g.uv?1:0].join();if(nur&&!nur(m))continue;if(!da.has(k)){da.add(k);L.push(o)}}};Z.traverse(nimm);mehr.forEach(nimm);
   let n_=R3.info.programs.length;for(const o of L){yield;/* nie mehr als eine Handvoll auf einmal, sonst stockt auch das Bild im Menue */if(R3.info.programs.length>n_+5){for(let i=0;i<40&&R3.info.programs.some(p=>p.isReady&&!p.isReady());i++)yield new Promise(j=>setTimeout(j,12));n_=R3.info.programs.length}const rt=R3.getRenderTarget();if(GRAFIK.stufe>1){mass();R3.setRenderTarget(A)}else R3.setRenderTarget(null);R3.compile({traverse:f=>f(o),traverseVisible(){}},C,W);R3.setRenderTarget(rt)}};
- return{ok,waermen,waermen_,nebel:mEnd.uniforms,/* Kantenglaettung: ohne Angabe eine Stufe zurueck */glatt(n){if(n){kg=n;return true}if(kg<3||GRAFIK.stufe<2)return false;kg=2;return true},get kg(){return kg},neuSchatten(){sx=1e9},
+ return{ok,waermen,waermen_,nebel:mEnd.uniforms,/* Kantenglaettung: ohne Angabe eine Stufe zurueck */glatt(n){if(n){kg=n;return true}if(kg<3||GRAFIK.stufe<2)return false;kg=2;return true},get kg(){return kg},neuSchatten(){sx=1e9},/* ein neues Stueck Wald oder Fels ist da: liegt es im Feld, gleich mit aufnehmen */schattenBei(x,y){if(Math.hypot(x-sx,y-sy)<SO2.r*1.5+170)neu_=true},
   /* eine Stufe zuruecknehmen, liefert false, wenn es nicht weiter geht. Stufe 1 zeichnet ohne Zwischenbild und braucht dafuer eigene Shader:
      die werden zuerst nebenher gebaut, umgeschaltet wird erst, wenn sie fertig sind. Sonst steht das Bild mitten in der Fahrt */
-  runter(){if(GRAFIK.wahl!='auto'||GRAFIK.stufe<2)return false;if(GRAFIK.stufe==2){if(!this.vorb){this.vorb=performance.now();const w=SO2.visible;GRAFIK.stufe=1;SO2.visible=false;try{waermen(SZ,KA)}catch(e){console.warn(e)}finally{GRAFIK.stufe=2;SO2.visible=w;/* Lichtzahl wieder herstellen, sonst baut der naechste Schattendurchgang eigene Shader */R3.compile({traverse(){},traverseVisible(){}},KA,SZ)}return true}
+  runter(){if(GRAFIK.wahl!='auto'||GRAFIK.stufe<2)return false;if(GRAFIK.stufe==2){if(!this.vorb){this.vorb=performance.now();const w=SO2.visible;GRAFIK.stufe=1;try{waermen(SZ,KA)}catch(e){console.warn(e)}finally{GRAFIK.stufe=2;SO2.visible=w;/* Lichtzahl wieder herstellen, sonst baut der naechste Schattendurchgang eigene Shader */R3.compile({traverse(){},traverseVisible(){}},KA,SZ)}return true}
    if(performance.now()-this.vorb<12e3&&R3.info.programs.some(p=>p.isReady&&!p.isReady()))return true;this.vorb=0}GRAFIK.stufe--;return true},
   zeig(Z,C){PXW.value=2*Math.tan(C.fov*Math.PI/360)/R3.domElement.height;weit();HK.material.uniforms.zeit.value=performance.now()/1000%3000;if(GRAFIK.stufe<2){R3.render(Z,C);return}mass();const au=R3.autoClear,sa=R3.shadowMap.autoUpdate;R3.setRenderTarget(A);R3.render(Z,C);R3.shadowMap.autoUpdate=false;
    td.value=A.depthTexture;proj.value.copy(C.projectionMatrix);pinv.value.copy(C.projectionMatrixInverse);px.value.set(1/W,1/H);const e=mEnd.uniforms,ex=R3.toneMappingExposure;
@@ -120,6 +133,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  R3.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.material.id-b.material.id||art(a.object)-art(b.object)||a.z-b.z||a.id-b.id);
  /* Shaderprotokolle holt nur der Test ab */R3.debug.checkShaderErrors=new URLSearchParams(location.search).has('test')}
 /* Leistung am Handy merken und beim Start wieder nehmen */
+window.SCHATTEN_NEU=(x,y)=>BILD.schattenBei(x,y);
 window.GRAFIKMERK=()=>{if(GRAFIK.wahl=='auto')speich.setz('leist',{g:+guete.toFixed(3),kg:BILD.kg,h:LEIST.halb?1:0,f:LEIST.fest,st:GRAFIK.stufe,t:Date.now()})};
 {const M=GRAFIK.merk;if(M){BILD.glatt(M.kg==2?2:4);LEIST.halb=!!M.h;LEIST.fest=M.f?1:0;guete=Math.min(LEIST.oben,Math.max(LEIST.unten,M.g));mass()}}
 /* Anzeige der Leistung, ein- und ausschalten in der Pause unter Grafik */

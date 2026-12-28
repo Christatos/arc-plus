@@ -63,13 +63,16 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
   vec3 wn_=normalize(vN2_);sn_=normalize(mix(fn_,wn_,.72));
   #endif
   fs_=smoothstep(.60,.74,sn_.z+(b_.r-.5)*.45+(d_.r-.5)*.2*na_+nes*(nes>0.?.32:.26));
+  #ifdef WAND
+  fs_=max(fs_,smoothstep(.36,.53,sn_.z+(b_.r-.5)*.55+(a_.r-.5)*.5+nes*.2));
+  #endif
   diffuseColor.rgb=mix(fa,vec3(.90,.925,.955),fs_);
   fn_=normalize(fn_-(1.-fs_)*vec3((b_.g-.5)*.8+(d_.g-.5)*.8*na_,(b_.b-.5)*.8+(d_.b-.5)*.8*na_,(a_.g-.5)*.5));
   #ifdef WAND
   {/* Baenke: schmale dunkle Fugen entlang der Schichten, dazwischen glattere Platten. Kluefte senkrecht dazu */
    float zs=vP_.z*1.02+vP_.x*.22-vP_.y*.14+(a_.r-.5)*2.6,f1_=abs(fract(zs/1.9+(b_.r-.5)*.5)-.5),f2_=abs(fract(zs/.62+(d_.r-.5)*.6)-.5);
    float k_=smoothstep(.0,.055,abs(b_.r*.6+a_.g*.4-.5)),fu_=smoothstep(.02,.14,f1_)*mix(1.,smoothstep(.02,.2,f2_),.6*na_);
-   vec3 fr=fa*(.62+.38*fu_)*(.72+.28*k_)*(.86+.28*smoothstep(.2,.8,v_));fs_*=(.82+.18*fu_)*mix(1.,smoothstep(.70,.86,sn_.z+(b_.r-.5)*.3),vF_);
+   vec3 fr=fa*(.62+.38*fu_)*(.72+.28*k_)*(.86+.28*smoothstep(.2,.8,v_));fs_*=(.82+.18*fu_)*mix(1.,max(smoothstep(.70,.86,sn_.z+(b_.r-.5)*.3),.9*smoothstep(.36,.53,sn_.z+(b_.r-.5)*.55+(a_.r-.5)*.5)),vF_);
    diffuseColor.rgb=mix(fr,vec3(.86,.89,.93)*(.95+.10*(b_.r-.5)+.06*(d_.r-.5)*na_),fs_);
    vec3 g1_=vec3((a_.g-.5)*.9+(b_.g-.5)*1.0+(d_.g-.5)*.9*na_,(a_.b-.5)*.9+(b_.b-.5)*1.0+(d_.b-.5)*.9*na_,(b_.g-b_.b)*.5+(.5-fu_)*.35);
    fn_=normalize(mix(fn_,wn_,.66)-g1_*mix(1.,.28,fs_));}
