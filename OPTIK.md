@@ -112,3 +112,15 @@ Zuerst geprüft, dann nur geändert, was in den Aufnahmen sichtbar schwach war. 
 | Naht am Schneestück | `schnee.js` (`discard` am Rand von `feq`) | In der Entfernung bis 36 cm Überlappung, die gestrichelte Linie bei tiefer Sonne ist weg |
 
 Nachweis: acht Fahrten am PC und als Handy bitgleich, Höhenkarten aller drei Berge gleich.
+
+## Nachtrag: Blitzer und Zeitlupe, 28. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Leeres Bild beim Anpassen der Schärfe | `spiel.js` (`LEIST.setz`, `LEIST.vorBild`) | Die neue Größe leert die Bildfläche. Sie wird jetzt unmittelbar vor dem nächsten Bild gesetzt statt danach |
+| Heller Fleck durch ungültige Bildpunkte | `licht.js` (`HEIL_`), `wege.js`, `kopf.js`, `ausruestung.js`, `schnee.js` | In Shadern nie `pow` mit möglicher negativer Basis: Quadrate als `dot(x,x)`, sonst vorher `clamp`. Der Bildaufbau fängt ungültige Werte zusätzlich ab |
+| Zeitlupe unter 20 Bildern je Sekunde | `spiel.js` (`schleife`, `rest`) | Auf Ski wird die Zeit bis hinunter zu 10 Bildern je Sekunde aufgeholt. Die Schritte der Fahrphysik bleiben 1/120 s |
+| Hänger beim Zurücknehmen der Grafikstufe | `licht.js` (`runter`) | Die Shader der Stufe 1 entstehen nebenher, umgeschaltet wird erst danach |
+| Automatik reagiert schneller | `spiel.js` (`LEIST.bild`) | Misst höchstens 1,8 s statt immer 50 Bilder |
+
+Nachweis: acht Fahrten am PC und als Handy bitgleich, fünf Szenen ohne einen anderen Bildpunkt.

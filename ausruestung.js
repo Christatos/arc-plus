@@ -242,7 +242,7 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
   /* Kante der Hose: doppelte Naht und Scheuerschutz innen am Knoechel */if(bei>.5){naht(saum-.007);naht(saum-.022);hh_+=.0012*aa(.022-saum);}}
  /* Falten und Gewebe */
  #if MU!=5
- {vec3 q=mix(p*vec3(15.,15.,24.),vec3(va.y*16.,va.z*16.,va.x*34.),arm);q=mix(q,vec3(vb.y*14.,vb.z*14.,vb.x*26.),hose);float f=vn_(q+vn_(q*.5)*1.6),r=1.-(2.*f-1.)*(2.*f-1.);r*=r;float bg=arm>.5?exp(-pow((va.x-.262)*9.,2.)):hose>.5?exp(-pow((vb.x-.442)*7.,2.)):.35;hh_+=(.0009+.0040*bg)*r;hh_+=.00028*vn_(p*70.)+.00016*vn_(p*160.);
+ {vec3 q=mix(p*vec3(15.,15.,24.),vec3(va.y*16.,va.z*16.,va.x*34.),arm);q=mix(q,vec3(vb.y*14.,vb.z*14.,vb.x*26.),hose);float f=vn_(q+vn_(q*.5)*1.6),r=1.-(2.*f-1.)*(2.*f-1.);r*=r;float bg=arm>.5?exp(-dot((va.x-.262)*9.,(va.x-.262)*9.)):hose>.5?exp(-dot((vb.x-.442)*7.,(vb.x-.442)*7.)):.35;hh_+=(.0009+.0040*bg)*r;hh_+=.00028*vn_(p*70.)+.00016*vn_(p*160.);
   /* weiche Knicke, wie sie fester Stoff wirft: Grate einer verzerrten Flaeche, an Schultern und Brust sparsamer */vec3 z=arm>.5?vec3(va.y*8.,va.z*8.,va.x*13.):hose>.5?vec3(vb.y*7.,vb.z*7.,vb.x*11.)+4.:p*vec3(8.,8.,10.);float w1=vn_(z+1.3*vn_(z*.7+2.)),g1=1.-abs(2.*w1-1.);g1*=g1*g1;float st1=mix(.45,1.,clamp(bg*1.4+hose*.35+smoothstep(.02,-.25,zs)*(1.-arm)*.5,0.,1.));hh_+=.0042*st1*g1;c*=1.-.09*st1*smoothstep(.35,.95,g1)+.05*st1*smoothstep(.35,.0,g1);}
  #endif
  {float f=fwidth(p.x)+fwidth(p.z);c*=1.+.05*clamp(1.5-f*900.,0.,1.)*sin(p.x*2400.)*sin(p.z*2400.+p.y*2400.);}

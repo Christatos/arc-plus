@@ -53,7 +53,7 @@ let FT=null;const punkte=()=>FT||=(()=>{const n=32,z=8,s=n*z,D=new Uint8Array(s*
 /* ---- Zeichnen ---- */
 const ZONEN=`
 float anz_(vec3 p,float mann){float a=abs(p.x),y=p.y,H;if(y>.050)H=mix(.046,.066,smoothstep(.050,.096,y))+mann*.009*smoothstep(.016,.040,a)*smoothstep(.055,.078,y);else{float o=-.004+sqrt(max(0.,.00102-(y+.003)*(y+.003)));if(y>.012)H=mix(mix(o,-.017+.5*abs(y-.0235),smoothstep(.014,.0185,y)),.046,smoothstep(.029,.050,y));else if(y>-.036)H=mix(-.050,o,smoothstep(-.037,-.030,y));else H=mix(-.078,-.050,smoothstep(-.062,-.036,y));}return p.z-H+.0045*(vn_(p*vec3(210.,210.,60.))-.5)+.004*(vn_(p*vec3(620.,620.,120.))-.5);}
-float lo_(float a){return mix(-.0466,-.0536,pow(min(1.,a/.0268),2.2))-.0006*exp(-pow(a/.0022,2.));}
+float lo_(float a){return mix(-.0466,-.0536,pow(min(1.,a/.0268),2.2))-.0006*exp(-dot(a/.0022,a/.0022));}
 float lu_(float a){return mix(-.0605,-.0541,pow(min(1.,a/.0268),2.4));}
 float lip_(vec3 p){float a=abs(p.x);return smoothstep(-.0005,.0007,lo_(a)-p.z)*smoothstep(-.0005,.0007,p.z-lu_(a))*smoothstep(.0275,.0255,a)*step(.072,p.y);}
 vec3 bz_(vec3 p){float a=abs(p.x),y=p.y,z=p.z;if(y<.004||z>.004)return vec3(0.);float fr=1.-lip_(p);
@@ -70,14 +70,14 @@ function hautMat(u,o){const m=new THREE.MeshStandardMaterial({color:'#fff',rough
  {vec3 p=p0_,c=ht_;float a=abs(p.x),hell=clamp((c.r-.06)*2.2,0.,1.);
   /* Haut: fleckig, an Wangen, Nase und Ohren roeter, unter den Augen und am Kiefer kuehler */
   float n0=vn_(p*34.),n1=vn_(p*95.),n2=vn_(p*760.),n3=vn_(p*2100.);c*=.93+.09*n0+.05*n1;c*=.965+.07*n2;
-  float wa=exp(-(pow((a-.043)/.019,2.)+pow((p.z+.026)/.018,2.)))*step(.03,p.y)+.8*exp(-(pow(a/.013,2.)+pow((p.z+.026)/.012,2.)))*step(.092,p.y)+.55*step(.068,a)*smoothstep(.030,.010,p.y);
+  float wa=exp(-(dot((a-.043)/.019,(a-.043)/.019)+dot((p.z+.026)/.018,(p.z+.026)/.018)))*step(.03,p.y)+.8*exp(-(dot(a/.013,a/.013)+dot((p.z+.026)/.012,(p.z+.026)/.012)))*step(.092,p.y)+.55*step(.068,a)*smoothstep(.030,.010,p.y);
   c*=mix(vec3(1.),vec3(1.05,.76,.70),clamp(wa,0.,1.)*(ar_.z>.5?.75:.42)*(.4+.6*hell));
-  float au=exp(-(pow((a-.029)/.017,2.)+pow((p.z-.000)/.006,2.)))*step(.06,p.y);c*=mix(vec3(1.),vec3(.86,.80,.84),au*(.45+.4*as_.x));
+  float au=exp(-(dot((a-.029)/.017,(a-.029)/.017)+dot((p.z-.000)/.006,(p.z-.000)/.006)))*step(.06,p.y);c*=mix(vec3(1.),vec3(.86,.80,.84),au*(.45+.4*as_.x));
   /* Lippen */float li=lip_(p);vec3 lc=mix(c*vec3(.92,.60,.60),c*vec3(.80,.46,.42),hell*.5);c=mix(c,lc*(.92+.16*vn_(vec3(p.x*1500.,p.y*200.,p.z*260.))),li*.88);ro_=mix(.54+.10*n1,.36,li);
-  c*=mix(vec3(1.),vec3(.52,.36,.34),smoothstep(.0011,.0,abs(p.z+.0515+.0026*pow(a/.0268,2.)))*smoothstep(.0285,.026,a)*step(.078,p.y));
+  c*=mix(vec3(1.),vec3(.52,.36,.34),smoothstep(.0011,.0,abs(p.z+.0515+.0026*dot(a/.0268,a/.0268)))*smoothstep(.0285,.026,a)*step(.078,p.y));
   /* in Falten und Mulden kommt weniger Licht */c*=mix(vec3(.30,.17,.14),vec3(1.),smoothstep(-.05,.80,ao_));
   /* Poren und feine Linien */hh_+=.00006*n3+.00010*n2;hh_-=as_.x*.00055*smoothstep(.55,.95,1.-abs(2.*vn_(vec3(p.x*60.,p.y*60.,p.z*420.))-1.))*(smoothstep(.030,.050,p.z)+1.1*smoothstep(.034,.046,a)*smoothstep(.02,.0,abs(p.z-.008)))*step(.04,p.y);
-  /* Sommersprossen */if(as_.y>0.){float s=vn_(p*430.),s2=vn_(p*250.+9.);float f=smoothstep(.70,.80,s)*smoothstep(.35,.6,s2)*exp(-(pow((a-.022)/.030,2.)+pow((p.z+.014)/.022,2.)))*step(.05,p.y);c=mix(c,c*vec3(.62,.46,.36),f*as_.y);}
+  /* Sommersprossen */if(as_.y>0.){float s=vn_(p*430.),s2=vn_(p*250.+9.);float f=smoothstep(.70,.80,s)*smoothstep(.35,.6,s2)*exp(-(dot((a-.022)/.030,(a-.022)/.030)+dot((p.z+.014)/.022,(p.z+.014)/.022)))*step(.05,p.y);c=mix(c,c*vec3(.62,.46,.36),f*as_.y);}
   /* Augenbrauen aus einzelnen Haerchen: innen aufrecht, aussen liegend */
   {float s=clamp((a-.0105)/.0385,0.,1.),zb=mix(.0245,.0300,smoothstep(0.,.62,s))-.0062*smoothstep(.62,1.05,s),d=p.z-zb,br=mix(.0042,.0014,smoothstep(.15,1.,s))*mix(.72,1.12,ar_.w);float w=mix(1.25,.18,smoothstep(0.,.45,s));vec2 q=vec2(a*cos(w)+d*sin(w),-a*sin(w)+d*cos(w));float h1=vn_(vec3(q.x*260.,q.y*2600.,3.)),h2=vn_(vec3(q.x*420.+7.,q.y*4200.,9.));float k=smoothstep(1.25,.35,abs(d)/br)*smoothstep(.0085,.0135,a)*smoothstep(.0515,.045,a)*step(.05,p.y);c=mix(c,br_*(.6+.5*h2),clamp(k*(.35+1.0*smoothstep(.30,.72,.55*h1+.45*h2)),0.,1.)*.92);hh_+=k*.00025*h1;}
   /* Haaransatz und Haut unter dem Haar */

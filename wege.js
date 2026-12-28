@@ -9,10 +9,10 @@ const WEG_GL=`if(wgn.w*sart>.5){vec2 wd_=abs(vP_.xy-wgn.xy);float wn_=1.-smooths
   if(wn_>0.)we_=mix(we_,textureLod(wgt,vP_.xy/512.,0.)*12.-6.,wn_);
   float rau_=(fe_.r-.5)*nah_,wr_=1.-smoothstep(-.14-wf_,.14+wf_,we_.x+rau_*.9+(mi_.r-.5)*.5*mit_);
   /* festgefahrener Fahrweg, auf der Piste nicht zu sehen */
-  {float y_=-we_.y,q_=smoothstep(-.6,.5,y_)*(1.-pf_.x)*(1.-wr_)*wn_;diffuseColor.rgb*=1.-q_*(.05+.08*exp(-pow((y_-.75)/.28,2.))*(.6+.8*mi_.r));nW=normalize(mix(nW,N0,q_*.6));}
+  {float y_=-we_.y,q_=smoothstep(-.6,.5,y_)*(1.-pf_.x)*(1.-wr_)*wn_;diffuseColor.rgb*=1.-q_*(.05+.08*exp(-dot((y_-.75)/.28,(y_-.75)/.28))*(.6+.8*mi_.r));nW=normalize(mix(nW,N0,q_*.6));}
   /* Schneewall am Strassenrand: vom Pflug grau gesprenkelt */
   {float b_=smoothstep(2.1,.2,we_.x)*(1.-wr_)*(1.-pf_.x)*wn_;diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.79,.78),b_*smoothstep(.34,.62,fe_.r*.55+mi_.r*.45));}
-  if(wr_>.002){float i_=-we_.x,sp_=exp(-pow((i_-1.25)/.42,2.))+exp(-pow((i_-2.95)/.42,2.));
+  if(wr_>.002){float i_=-we_.x,sp_=exp(-dot((i_-1.25)/.42,(i_-1.25)/.42))+exp(-dot((i_-2.95)/.42,(i_-2.95)/.42));
    /* Unten im Tal ist der Asphalt blank und nur am Rand weiss, ab Lech und Stuben faehrt man auf festgefahrenem Schnee mit dunkleren Reifenspuren */
    float ho_=smoothstep(1330.,1430.,vP_.z+(gr_.r-.5)*60.),rs_=clamp(sp_,0.,1.)*wn_+(1.-wn_)*.45;
    vec3 as_=mix(vec3(.255,.262,.275),vec3(.150,.155,.165),rs_)*(.86+.28*fe_.r);float ra_=smoothstep(1.2,.1,i_);
