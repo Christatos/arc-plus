@@ -99,16 +99,16 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
   if(wi_>.5){vec2 q_=texture2D(wdt,wu_).rg;we_=mix(we_,q_.r,q_.g);}
   if(we_>.02){float fa_=smoothstep(560.,860.,dist_);vec3 V_=(vP_-cameraPosition)/dist_;vec2 v_=-vec2(V_.x*.891+V_.y*.454,V_.y*.891-V_.x*.454),p_=vec2(vP_.x*.891+vP_.y*.454,vP_.y*.891-vP_.x*.454)+(texture2D(rn,vP_.xy/210.).gb-.5)*22.+(texture2D(rn,vP_.yx/67.+.4).gb-.5)*7.;
    float vv_=max(dot(v_,v_),1e-4),k_=max(-dot(V_,N0)/max(N0.z,.2),.06),px_=dist_*pxw,fern_=smoothstep(3.2,8.,px_);
-   vec3 bo_=diffuseColor.rgb/max(vColor,vec3(.3))*mix(vec3(.93,.95,.98),vec3(.62,.70,.80),we_),far_=bo_;float dk_=0.;vec3 nt_=N0;
+   vec3 bo_=diffuseColor.rgb/max(vColor,vec3(.3))*mix(vec3(.93,.95,.98),vec3(.50,.58,.68),we_),far_=bo_;float dk_=0.;vec3 nt_=N0;
    const float S=7.4;
    if(fern_<.99){vec2 r_=p_/S,c_=floor(r_),st_=sign(v_)+step(abs(v_),vec2(1e-6)),de_=S/max(abs(v_),vec2(1e-5)),t_=((st_*.5+.5)-(r_-c_)*st_)*de_;float s_=0.;
     for(int i=0;i<5;i++){vec4 h_=texelFetch(rn,ivec2(c_)&255,0);float a_=h_.a,b_=fract(a_*15.93),e_=fract(a_*61.7);
      if(a_<we_*.86){vec2 m_=(c_+.5+(vec2(b_,e_)-.5)*.56)*S-p_;float s0=dot(m_,v_)/vv_,H=9.+9.*fract(a_*31.3),h=k_*s0;if(h>-1.&&h<H){float l_=(m_.x*v_.y-m_.y*v_.x)/sqrt(vv_),t=clamp(h/H,0.,1.),w_=(1.5+.13*H)*(1.-t)*(.86+.28*fract(h*.55+b_)),d_=1.-smoothstep(w_-px_*.6,w_+px_*.6,abs(l_));
-      if(d_>.01){float sc_=smoothstep(.30,.75,fract(h*.55+b_)*.7+h_.r*.55);vec3 f_=mix(vec3(.022,.040,.026),vec3(.055,.085,.050),e_)*(.65+.7*t);f_=mix(f_,vec3(.55,.60,.66),sc_*.42*(.4+.6*t));if(b_>.93)f_=vec3(.15,.10,.065);
+      if(d_>.01){float sc_=smoothstep(.30,.75,fract(h*.55+b_)*.7+h_.r*.55);vec3 f_=mix(vec3(.022,.040,.026),vec3(.055,.085,.050),e_)*(.65+.7*t);f_=mix(f_,vec3(.55,.60,.66),sc_*.42*(.4+.6*t));if(b_>.93)f_=mix(vec3(.098,.086,.072),f_,.35);
        vec2 n_=(-l_/max(w_,.5)*vec2(v_.y,-v_.x)+v_*.6)/sqrt(vv_);nt_=mix(nt_,normalize(vec3(n_.x*.891-n_.y*.454,n_.y*.891+n_.x*.454,.55)),d_);bo_=mix(bo_,f_,d_);dk_=max(dk_*(1.-d_),d_);}}}
      if(t_.x<t_.y){s_=t_.x;t_.x+=de_.x;c_.x+=st_.x;}else{s_=t_.y;t_.y+=de_.y;c_.y+=st_.y;}if(s_*k_>18.)break;}}
    /* noch weiter weg wird ein Baum kleiner als ein Bildpunkt: dann zaehlt nur mehr die mittlere Deckung, leicht gekoernt */
-   if(fern_>.01){float g1_=texture2D(rn,vP_.xy/71.).r*.6+texture2D(rn,vP_.yx/27.+.3).r*.4,d_=clamp(we_*(1.25-.5*k_)+(g1_-.5)*2.1,0.,.97)*smoothstep(.02,.25,we_);far_=mix(far_,mix(vec3(.045,.066,.050),vec3(.115,.145,.125),smoothstep(.4,.62,g1_)),d_);bo_=mix(bo_,far_,fern_);dk_=mix(dk_,d_,fern_);nt_=normalize(mix(nt_,N0,fern_*.6));}
+   if(fern_>.01){float g1_=texture2D(rn,vP_.xy/71.).r*.6+texture2D(rn,vP_.yx/27.+.3).r*.4,d_=clamp(we_*(1.25-.5*k_)+(g1_-.5)*1.45,0.,.97)*smoothstep(.02,.25,we_);far_=mix(far_,mix(vec3(.045,.066,.050),vec3(.115,.145,.125),smoothstep(.4,.62,g1_)),d_);bo_=mix(bo_,far_,fern_);dk_=mix(dk_,d_,fern_);nt_=normalize(mix(nt_,N0,fern_*.6));}
    diffuseColor.rgb=mix(diffuseColor.rgb,bo_,fa_);nW=normalize(mix(nW,nt_,fa_*.9));wd_=dk_*fa_;}}`}
  float fels_=0.;
  ${o.fels===0?'':`fels_=1.-smoothstep(.555,.645,N0.z-blas_*.075-${o.fern?'0.':'(sart>.5?(1.-pf_.y)*.25:(.8-pf_.y)*1.25)'}+(gr_.r-.5)*${o.fern?'.34-.12':'.16'}+(mi_.r-.5)*${o.fern?'.26':'.12*mit_'}+nes*(nes>0.?.13:.085));
