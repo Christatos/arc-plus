@@ -24,13 +24,15 @@ const WEG_GL=`if(wgn.w*sart>.5){vec2 wd_=abs(vP_.xy-wgn.xy);float wn_=1.-smooths
   {float s_=1.-smoothstep(-.8,.5,we_.w+(mi_.r-.5));if(s_>.002){float bl_=smoothstep(.53,.66,gr_.r*.6+mi_.r*.4)*s_;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.87,.93),vec3(.42,.58,.68),bl_)*(.92+.16*fe_.r),s_*(.25+.7*bl_));nW=normalize(mix(nW,N0,s_*.7));}}
   /* offenes Wasser. Oben am Berg deckt der Schnee die Baeche zu */
   float zu_=(1.-smoothstep(1720.,2050.,vP_.z+(gr_.r-.5)*620.))*(1.-smoothstep(.1,.45,pf_.x)),wa_=(1.-smoothstep(-.10-wf_,.10+wf_,we_.z+(mi_.r-.5)*.7*mit_+rau_*.45))*zu_;
-  if(wa_>.002){float t_=wgn.z;vec2 ab_=normalize(N0.xy+vec2(1e-4)),p1_=vP_.xy-ab_*t_*1.5;vec4 r1_=texture2D(rn,p1_/2.7),r2_=texture2D(rn,vP_.xy/1.13-ab_*t_*1.05+.3),r3_=texture2D(rn,(p1_-ab_*t_*.9)/6.1);
+  if(wa_>.002){float t_=wgn.z;/* Stroemung in zwei Phasen, die sich abloesen: jede laeuft nur 2,6 s, sonst zieht sich das Muster mit der Zeit zu Schlieren */vec2 ab_=normalize(N0.xy+vec2(1e-4));float ph_=fract(t_/2.6),pi_=fract(ph_+.5),pw_=abs(1.-2.*ph_);
+   #define STR(S,V,O) mix(texture2D(rn,(vP_.xy-ab_*(ph_-.5)*2.6*V)/S+O),texture2D(rn,(vP_.xy-ab_*(pi_-.5)*2.6*V)/S+O+.37),pw_)
+   vec4 r1_=STR(2.7,1.5,0.),r2_=STR(1.13,1.2,.3),r3_=STR(6.1,1.8,.11);
    vec3 nw_=normalize(vec3(((r1_.gb-.5)*.42+(r2_.gb-.5)*.30)*(.25+.75*nah_),1.)),bl_=normalize(cameraPosition-vP_);float fr_=.05+.95*pow(1.-clamp(dot(nw_,bl_),0.,1.),4.);
    float st_=clamp((1.-N0.z)*16.,0.,1.),sch_=smoothstep(.60-.13*st_,.72-.10*st_,r1_.r*.5+r3_.r*.5)*(.35+.65*st_);
-   vec3 wc_=mix(vec3(.016,.045,.052),vec3(.05,.095,.09),smoothstep(-1.4,-.1,we_.z)*(.5+fe_.r*.7));wc_=mix(wc_,dunst*.42,fr_);wc_=mix(wc_,vec3(.62,.68,.71),sch_*.8);
+   vec3 wc_=mix(vec3(.016,.045,.052),vec3(.05,.095,.09),smoothstep(-1.4,-.1,we_.z)*(.5+fe_.r*.7));/* Himmel im Wasser: flach der helle Horizont, steil das tiefe Blau, dazu das Gegenlicht der Ufer */vec3 hi_=reflect(-bl_,nw_);wc_=mix(wc_,mix(dunst*.56,dunst*vec3(.22,.34,.52),smoothstep(.05,.7,hi_.z))*(.86+.28*r3_.r),clamp(fr_*1.15+.10,0.,1.));wc_=mix(wc_,vec3(.62,.68,.71),sch_*.8);
    /* Eisrand und verschneite Steine */
    float ei_=smoothstep(-.62,-.12,we_.z+(fe_.r-.5)*.5)*.75*nah_,ha_=smoothstep(.655,.70,texture2D(rn,vP_.xy/4.3+.61).r*.75+mi_.r*.25)*wn_;wc_=mix(wc_,vec3(.55,.67,.74),ei_);wc_=mix(wc_,vec3(.90,.93,.97),ha_);
-   vec3 sp_=reflect(-bl_,nw_);wc_+=vec3(1.,.93,.8)*pow(max(dot(sp_,sonne),0.),160.)*1.3*(1.-ha_)*(1.-ei_);
+   wc_+=vec3(1.,.93,.8)*pow(max(dot(hi_,sonne),0.),160.)*1.3*(1.-ha_)*(1.-ei_);
    diffuseColor.rgb=mix(diffuseColor.rgb,wc_,wa_);nW=normalize(mix(nW,nw_,wa_*(1.-ha_*.6)));fels_=max(fels_,wa_);spA_=mix(spA_,1.,wa_);}
  }`;
 function baueWege({wx,wy,roh,pist,drin,mp}){
