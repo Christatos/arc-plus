@@ -9,9 +9,11 @@ const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=
 /* Jubel: der Ski-Flip braucht Ski */
 {const f=JUBEL.flip,g=JUBEL.gut;JUBEL.flip=function(z){if(istB()){if(z)SP.ende=.5;return}return f.call(this,z)};if(g)JUBEL.gut=function(){return istB()?false:g.call(this)}}
 /* Auf Ski umsteigen, solange etwas laeuft, das es am Snowboard noch nicht gibt */
-let grund='';const aufSki=g=>{if(!istB())return;grund=g;BRETT.sperre=true;SP.F=null;ladeSki(SP.T.rennen?wS:'fr');ruf(g=='schule'?'Skischule':'Auftrag','geht vorerst nur auf Ski')};
-const zurueck=()=>{if(!grund)return;const G=window.GESCHICHTE;if(grund=='schule'?SCHULE.an||SCHULE.laeuft||SP.z!='menu':G?.laeuft||G?.tep||SP.z!='menu')return;grund='';BRETT.sperre=false;SP.F=null;if(SP.T&&!LADER.an)ladeSki(wS)};
-document.addEventListener('click',e=>{if(e.target.closest?.('#aSs,#exA')&&istB())aufSki('auftrag')},true);
+let grund='',weg=false,seit=0;const aufSki=g=>{if(!istB())return;grund=g;weg=false;seit=performance.now();BRETT.sperre=true;SP.F=null;ladeSki(SP.T.rennen?wS:'fr');ruf(g=='schule'?'Skischule':'Auftrag','geht vorerst nur auf Ski')};
+const zurueck=()=>{if(!grund)return;/* erst wenn es wirklich losgegangen ist: das Laden davor passiert noch im Menue */if(SP.z!='menu'&&!LADER.an)weg=true;if(!weg&&performance.now()-seit<45000)return;const G=window.GESCHICHTE;if(grund=='schule'?SCHULE.an||SCHULE.laeuft||SP.z!='menu':G?.laeuft||G?.tep||G?.lauft?.()!=null||SP.z!='menu')return;grund='';BRETT.sperre=false;SP.F=null;if(SP.T&&!LADER.an)ladeSki(wS)};
+document.addEventListener('click',e=>{if(e.target.closest?.('#aSs,#exA,#gBuch [data-m]')&&istB())aufSki('auftrag')},true);
+/* wer mitten im Auftrag auf der Startseite Snowboard waehlt, bricht den Auftrag ab */
+BRETT.nurSki=()=>!!grund;{const sp=BRETT.sport;BRETT.sport=function(s){if(!grund||SP.z!='menu')return sp(s);const G=window.GESCHICHTE;try{if(G?.lauft?.()!=null)G.abbruch()}catch(e){}if(G?.laeuft||G?.tep)G.aus?.();grund='';BRETT.sperre=false;if(SP.z!='menu')zustand('menu');if(BRETT.w.sport!=s)return sp(s);SP.F=null;if(SP.T&&!LADER.an)ladeSki(s=='brett'?'fr':wS)}}
 if(window.SCHULE?.start){const s=SCHULE.start;SCHULE.start=function(...a){aufSki('schule');return s.apply(this,a)}}
 /* Fahrstil-Seite: die Vorschau dort ist fuer Ski */
 {const z=zeichne;zeichne=function(dt){if(istB()&&SP.z=='menu'&&HAUS.seite=='profil'){const s=HAUS.seite;HAUS.seite='profil ';try{return z(dt)}finally{HAUS.seite=s}}return z(dt)}}
