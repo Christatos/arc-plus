@@ -24,7 +24,7 @@ const G={
  /* Tiefschnee: aufrecht, tief in den Knien, Haende offen und ruhig */
  pulver:P([-.07,-.035,.82],[72,12,0,0],[58,19,0,0],[13,2,0,0],[-.33,.21,-.19],[.31,.20,-.22],[-.6,-.5,-.6],[.62,-.5,-.55]),
  /* Hocke im Schuss */
- hocke:P([-.12,.03,.66],[58,36,0,0],[40,56,0,0],[4,12,0,0],[-.16,.40,-.20],[.20,.10,-.36],[-.5,-.6,-.5],[.5,-.75,-.3],[-.1,-.8,-.5],[.2,-.7,-.6],[.10,-.06]),
+ hocke:P([-.10,.02,.53],[52,52,0,0],[30,80,0,0],[2,20,0,0],[.13,.40,-.20],[.03,-.47,-.03],[-.6,-.1,-.75],[.75,.1,.45],[.1,.97,-.1],[-.1,-.97,-.15],[.20,.30]),
  /* Stand */
  stand:P([-.03,0,.965],[80,6,0,0],[74,8,0,0],[40,2,0,0],[-.15,.14,-.42],[.15,.14,-.42],[-.5,-.75,-.3],[.5,-.75,-.3],[-.1,-.6,-.75],[.1,-.6,-.75],[.10,-.10]),
  /* zusammengezogen vor dem Absprung */
@@ -35,9 +35,7 @@ const G={
  land:P([-.13,0,.57],[76,22,0,0],[68,30,0,0],[18,2,0,0],[-.38,.20,-.06],[.38,.20,-.08],[-.6,-.5,-.6],[.6,-.5,-.6],[-.3,-.75,-.4],[.3,-.75,-.4],[.30,-.30]),
  /* Flug: Knie zieht er mit dem Board an (die Hoehe des Boards kommt extra) */
  flug:P([-.06,0,.90],[76,14,0,0],[68,17,0,0],[18,6,0,0],[-.37,.17,-.05],[.36,.15,-.07],[-.6,-.5,-.6],[.6,-.5,-.6],[-.35,-.75,-.3],[.35,-.75,-.3],[.30,-.30]),
- dreh:P([-.05,0,.90],[78,12,0,0],[74,14,0,0],[24,6,0,0],[-.14,.33,-.18],[.14,.33,-.18],[-.7,-.4,-.5],[.7,-.4,-.5],[-.3,-.8,-.3],[.3,-.8,-.3],[.26,-.26]),
- /* Schieben: der hintere Fuss ist aus der Bindung */
- schieb:P([.02,.05,.93],[42,13,0,0],[30,20,0,0],[4,4,0,0],[-.26,.24,-.24],[.27,.14,-.28],[-.6,-.55,-.55],[.6,-.6,-.5],[-.15,-.8,-.5],[.15,-.8,-.5],[.05,.10])};
+ dreh:P([-.05,0,.90],[78,12,0,0],[74,14,0,0],[24,6,0,0],[-.14,.33,-.18],[.14,.33,-.18],[-.7,-.4,-.5],[.7,-.4,-.5],[-.3,-.8,-.3],[.3,-.8,-.3],[.26,-.26])};
 /* Griffe. b: Board gegen den Koerper [kap, nose hoch, verdreht, x, y, z], h: Haltung, hand v vorne h hinten, y Stelle laengs (Anteil der Laenge ab Mitte), s 1 Zehenkante -1 Fersenkante 0 Ende */
 const GR={
  indy:{b:[-0.01,-0.02,0.02,0.02,-0.02,0.49],h:P([-0.16,0.02,0.9],[77,41,3,1],[85,61,7,-8],[34,-4,0,0],[-.40,.10,.10],[.05,.10,-.5]),z:[{k:'h',y:-.02,s:1}]},
@@ -62,7 +60,6 @@ function zuH(p){const h=new Array(47).fill(0);h[0]=p[0];h[1]=p[1];h[2]=p[2];for(
 function fussB(M,c,S,tz,vo){const X=colm(M,0),Y=colm(M,1),Z=colm(M,2),w=(vo?S.B.wv:S.B.wh)*D,f=nrm(add(mul(X,tz*Math.cos(w)),mul(Y,Math.sin(w)))),n=crs(f,Z);return{M:[0,1,2].map(i=>[n[i],f[i],Z[i]]),n,f,cen:sub(add(c,mul(Y,(vo?.5:-.5)*S.B.st)),mul(f,.018)),e:0}}
 function gelenkeB(h,o){const{M,c,S,tz}=o,Y=colm(M,1),V=tz>0?'L':'R',Rp=toM([h[3],h[4],h[5],h[6]]),F={},Lx=(KP.LTH+KP.LSH)*(o.voll||.988),mi_=o.eng||.40;let Q=[h[0],h[1],h[2]];
  for(const k of'LR'){const vo=k==V;let fr=o.F?.[k]||fussB(M,c,S,tz,vo);
-  if(o.los&&!vo&&!o.F){/* hinterer Fuss aus der Bindung */const w=o.los.w,L=o.los,f2=nrm(add(mul(fr.f,1-w),mul(L.f,w))),u2=nrm(add(mul(colm(M,2),1-w),mul(L.u,w))),n2=nrm(crs(f2,u2)),u3=crs(n2,f2);fr={M:[0,1,2].map(i=>[n2[i],f2[i],u3[i]]),n:n2,f:f2,cen:add(mul(fr.cen,1-w),mul(L.p,w)),e:0}}
   fr.ank=sub(add(fr.cen,mul(colm(fr.M,2),KP.SOLE)),mul(fr.f,.06));/* Knie ueber den Zehen, etwas nach aussen */fr.po=o.po?.[k]||add(fr.f,mul(Y,(k=='L'?h[24]:h[27])));F[k]=fr}
  const hu=k=>add(Q,mv(Rp,sub(KP.hip[k],KP.PC0)));
  for(let it=0;it<10;it++)for(const k of'LR'){const x=sub(F[k].ank,hu(k)),l=len(x),g=l>Lx?l-Lx:l<mi_?l-mi_:0;if(g)Q=add(Q,mul(x,g/l))}
@@ -76,7 +73,7 @@ Brett.prototype.pose=function(dt,Z){const S=this.S,tz=this.tz,v=this.tempo(),rc=
  /* Blick: ueber die Schulter, die vorausfaehrt. Quer auf der Fersenkante sieht er ins Tal, quer auf der Zehenkante ueber die vordere Schulter */
  const sZ=ze>=0?Math.cos(ze):ze>-2.0||ze>-2.5&&b.s>0?1:-1;b.s+=(sZ-b.s)*we(.13);const s=b.s,br=Math.abs(Math.sin(ze))*sm(1,4,v);b.br+=(br-b.br)*we(.09);
  let p=rc?G.mitteR:G.mitte;const tz_=sm(.02,.70,t)*.98,tf=sm(.02,.70,-t)*.98;p=mp(p,rc?G.zeheR:G.zehe,tz_);p=mp(p,rc?G.ferseR:G.ferse,tf);if(pf>.02&&!rc)p=mp(p,G.pulver,.55*pf*(1-.5*a));
- const st=(1-sm(.6,4,v))*(1-this.stossA);if(st>.01)p=mp(p,G.stand,st*.9);p=p.slice();
+ const st=(1-sm(.6,4,v))*(1-this.hopA);if(st>.01)p=mp(p,G.stand,st*.9);p=p.slice();
  /* Switch und quer: Becken und Brust drehen um die Zehenrichtung herum mit */
  const m=(1-s)/2,W=rc?.55:1;for(const[i,k]of[[3,W],[7,W]])p[i]=mix(p[i],180-p[i],m*k);p[11]=mix(p[11],mix(180-p[11],ze>0?ze/D:166,.5),m);
  if(m>.02)/* die Haende tauschen die Rollen */for(let i=0;i<3;i++){const x=p[15+i],y=p[18+i],z=i?1:-1;p[15+i]=mix(x,y*z,m);p[18+i]=mix(y,x*z,m)}
@@ -84,11 +81,17 @@ Brett.prototype.pose=function(dt,Z){const S=this.S,tz=this.tz,v=this.tempo(),rc=
  /* Oberkoerper fuehrt in den Schwung, der Blick ist schon beim naechsten */const om=cl(this.omY*tz,-2.4,2.4)*(1-b.br);b.om+=(om-b.om)*we(.11);p[7]+=b.om*(rc?7:10);p[11]+=b.om*(rc?16:21)+cl(this.lx*tz,-1,1)*14*sm(1,5,v)*(1-m);
  p[3]-=sst.by*(1-m*2);p[7]-=sst.by*.6*(1-m*2);p[2]+=sst.pz*(1-a);if(sst.ar==1){/* Freestyle: Arme locker und tiefer */p[17]-=.05*(1-a);p[20]-=.07*(1-a);p[18]+=.03}else if(sst.ar==.5){/* Freeride: die hintere Hand laeuft ruhig hinterher */p[19]-=.08;p[18]+=.03}
  /* Gewicht zwischen den Fuessen */p[1]+=(this.vo-.5)*.42;p[6]+=(this.vo-.5)*14;p[10]+=(this.vo-.5)*10;
- if(this.H>.01)p=mp(p,G.hocke,this.H*(1-a*.7)*(1-m*.6)*.95).slice();
+ if(this.H>.01)p=mp(p,G.hocke,this.H*(1-a*.55)*(1-m*.6)).slice();
  /* Presse: Koerper ueber das Ende schieben, das andere Bein streckt sich */{const x=this.pr;if(Math.abs(x)>.01){const q=Math.abs(x);p[1]+=.24*x;p[2]-=.06*q;p[6]+=-8*x;p[10]+=-6*x;p[4]+=5*q;p[15]-=.06*q;p[18]+=.06*q;p[17]+=.12*q;p[20]+=.12*q;p[33]+=.06*q;p[34]-=.06*q;p[7]+=cl(this.omY*tz,-4,4)*7*q}}
  /* Laden und Ausholen */b.la+=((this.laden?.35+.65*this.lad:0)-b.la)*we(this.laden?.075:.03);if(b.la>.01)p=mp(p,G.laden,b.la*(1-.35*a)).slice();b.wi+=((this.laden?this.wind*tz:0)-b.wi)*we(this.laden?.10:.05);if(Math.abs(b.wi)>.01){p[3]-=9*b.wi;p[7]-=40*b.wi;p[11]-=9*b.wi;/* die Arme holen mit aus */p[15]-=.05*b.wi;p[18]-=.05*b.wi;p[16]-=.08*b.wi;p[19]+=.08*b.wi}
  /* zuerst streckt sich das Bein, auf dem er abspringt: Ollie ueber das Tail, Nollie ueber die Nose */{const x=this.pop>0&&!(this.air&&!this.schiene)?sm(0,.08,this.pop):0;b.po+=(x-b.po)*we(.02);if(b.po>.01){p[1]-=.14*b.po*this.d*(this.stX===undefined?1:1);p[2]+=.10*b.po;p[4]-=12*b.po;p[8]-=16*b.po}}
  return p};
+/* Hoppeln: aufs Tail zuruecklehnen, die Nose kommt hoch, vom gebogenen Tail nach vorne abspringen, auf der Nose landen und durchfedern. s ist das Ende, das vorausfaehrt */
+Brett.prototype.hopBild=function(P,L2){const A=sm(0,.7,this.hopA),u=this.hopP,s=this.d,lad=sm(.02,.26,u)*(1-sm(.33,.45,u)),fl=u>.36&&u<.80?Math.sin(Math.PI*(u-.36)/.44):0,q=cl((u-.36)/.44,0,1),land=sm(.74,.84,u)*(1-sm(.88,1.0,u)),zug=sm(.32,.42,u)*(1-sm(.46,.66,u)),
+ vorn=(.33*lad+fl*mix(.26,-.20,q)-.11*land)*A,hoch=.21*fl*A,auf=Math.sin(Math.abs(vorn))*L2*(1-Math.min(1,fl*3))*.86;
+ P[1]+=s*(-.19*lad+.05*zug+.09*fl+.10*land)*A;P[2]+=(-.15*lad+.09*zug+.10*fl-.13*land)*A+auf*.45;P[0]-=.03*lad*A;P[4]+=(12*lad-9*zug+7*land)*A;P[8]+=(17*lad-13*zug+10*land)*A;P[6]+=s*(-10*lad+7*zug+4*land)*A;P[10]+=s*(-7*lad+6*zug)*A;
+ /* die Arme holen Schwung: hinunter und zurueck, dann nach vorne oben */const sw=(-.9*lad+1.0*zug+.75*fl)*A;for(const i of[15,18]){P[i+2]+=.20*sw;P[i+1]+=.05*sw}P[15]-=.07*fl*A;P[18]+=.07*fl*A;P[7]+=s*(13*lad-12*zug-6*fl)*A;P[3]+=s*(5*lad-5*zug)*A;P[33]+=.05*lad*A;P[34]-=.05*lad*A;
+ return[s*vorn,hoch+auf,(.10*lad+.06*land)*A,hoch]};
 Brett.prototype.bild=function(dt=0){if(this.sturz>0&&this.pu)return this.bildS(dt);
  const air_=this.air&&!this.schiene,S=this.S,T=this.T,tz=this.tz,v=this.tempo(),we=x=>1-Math.exp(-dt/x),b=this.bh&&this.hf?this.bh:(this.bh={s:Math.cos(this.gw)>=0?1:-1,br:0,om:0,la:0,wi:0,po:0,lu:air_?1:0,cz:0,kn:0,gf:0,ha:0,pi:0,ho:0,bg:0,fl:0,sch:0,kf:0,ldx:0}),D3=(q,m)=>[dot(q,m[0]),dot(q,m[1]),dot(q,m[2])];
  /* Rahmen: der Koerper folgt dem Hang ueber gut zwei Meter */
@@ -121,13 +124,11 @@ Brett.prototype.bild=function(dt=0){if(this.sturz>0&&this.pu)return this.bildS(d
   let fl=0;const nose=cg>=0?1:-1;if(this.pf>.03&&Math.abs(cg)>.3){const yn=nose>0?S.F.v*.96:-S.F.h*.96,zn=S.F.an(yn)[1],P0=b.pi*nose,tief=this.e-zn-Math.sin(P0)*0*yn,raus=mix(.10,.05,sm(.2,.8,Math.abs(this.nei)))-.10*(this.tauch||0);fl=cl((tief+raus)/Math.abs(yn),0,.30)*this.pf*sm(.6,3.5,v)*(1-sm(.5,1.1,this.beta))}b.fl+=(fl*nose-b.fl)*we(.075);
   const pr=this.pr;pi=b.pi+b.fl-pr*.235;/* Presse: das belastete Ende liegt auf, die Mitte hebt sich */cen[2]+=b.ho+Math.abs(pr)*.235*L2*.62;bg=b.bg+Math.abs(pr)*.10+Math.abs(b.fl)*.2;P[2]+=b.ho*.9+Math.abs(pr)*.05;P[6]+=-(b.pi+b.fl*.35)/BH.D*.25;this.hub_=b.ho;/* Verwindung */}
  else{b.ho*=1-we(.08);b.pi*=1-we(.10);b.fl*=1-we(.12);b.bg*=1-we(.05);pi+=b.pi+b.fl;cen[2]+=b.ho;/* im Absprung zieht zuerst die Nose hoch */if(this.oll&&this.ta<.4)pi+=.30*this.oll*(cg>=0?1:-1)*Math.sin(Math.PI*cl(this.ta/.34,0,1))*(1-gf);P[2]+=b.ho}
- if(this.schiene)this.schienenPose?.(P,b,dt);
+ if(this.schiene)this.schienenPose?.(P,b,dt);else if(!air_&&this.hopA>.01){const q=this.hopBild(P,L2);pi+=q[0];cen[2]+=q[1];bg+=q[2];this.hub_=(this.hub_||0)+q[3]}
  M=BH.rahmen(kap,pi,gi);let h=BH.zuH(P);if(tz<0)h=spiegel(h);/* spiegel vertauscht auch die Knie nach aussen */if(tz<0){const x=BH.zuH(P);h[24]=x[27];h[27]=x[24]}
  if(h.some(x=>x!==x))h=this.hf||BH.zuH(G.mitte);if(this.hf){const k=we(this.ueber>0?.14:air_?.05:.042),z2=h[2],a2=this.hf[2];h=misch(this.hf,h,k);if(this.ld&&!air_)h[2]=mix(h[2],mix(a2,z2,we(.014)),1-sm(.1,.4,this.ld.t))}if(this.ueber>0)this.ueber=Math.max(0,this.ueber-dt/.7);this.hf=h;
  if(this.gefuehl&&!air_&&typeof this.wellen=='function'&&dt){/* kleine Unruhe aus dem Schnee, wie bei jedem Fahrer */const z=sm(4,18,v)*(1-lu)*.006,t_=this.t;h=h.slice();h[2]+=z*Math.sin(t_*19)*(1+this.flat*2);h[0]+=z*.5*Math.sin(t_*13+1)}
- /* Schieben mit dem hinteren Fuss */
- let los=null;if(this.stossA>.02&&!air_){const w=sm(0,.6,this.stossA),q=(this.anP||0)%1,kon=q<.5,yy=kon?mix(.12,-.52,q/.5):mix(-.52,.12,sm(0,1,(q-.5)/.5)),hh=kon?0:.13*Math.sin(Math.PI*(q-.5)/.5),xx=wb+.15,pw=W0(p,r,f,u,[tz*xx,yy,0]),zg=(H_(pw[0],pw[1],T)-pw[2])*u[2]-Math.min(this.e,.25)*.6,wi=.95;los={w,p:[tz*xx,yy,zg+hh],f:nrm([tz*Math.sin(wi*.55),Math.cos(wi*.55),kon?-.25*sm(.25,.5,q):-.35*(1-sm(.5,.95,q))]),u:nrm([0,kon?.25*sm(.25,.5,q):.3,1])};let Q=G.schieb.slice();Q[1]+=mix(.10,-.10,kon?q/.5:1-(q-.5)/.5);Q[2]-=.05*Math.sin(Math.PI*Math.min(1,q/.5))*(kon?1:0);Q[7]+=8*Math.sin(2*Math.PI*q);let hs=BH.zuH(Q);if(tz<0)hs=spiegel(hs);hs[2]+=b.ho*.9;h=misch(h,hs,w)}
- const opt={M,c:cen,S,tz,los,eng:mix(.40,.31,gf),hs:this.hs_,hm:dt?12*dt:9,ho:GR&&gf>.5?Object.fromEntries(['L','R'].map(k=>[k,GR.z.some(z=>(z.k=='v')==(tz>0)==(k=='L'))?0:1])):null};let o=BH.gelenkeB(h,opt);
+ const opt={M,c:cen,S,tz,eng:mix(.40,.31,gf),hs:this.hs_,hm:dt?12*dt:9,ho:GR&&gf>.5?Object.fromEntries(['L','R'].map(k=>[k,GR.z.some(z=>(z.k=='v')==(tz>0)==(k=='L'))?0:1])):null};let o=BH.gelenkeB(h,opt);
  /* die Hand genau an die Kante fuehren */
  if(GR&&gf>.05&&GR.z.length){h=h.slice();const vor=tz>0?'L':'R',hin=tz>0?'R':'L';for(let it=0;it<2;it++){for(const z of GR.z){const k=z.k=='v'?vor:hin,y=z.y*S.F.L,[hw,zz]=S.F.an(y),q=z.s?[z.s*tz*(hw+.012),y,zz+.012]:[0,(y>0?S.F.v:-S.F.h)-.012*Math.sign(y),S.F.an(y>0?S.F.v-.02:-S.F.h+.02)[1]+.01],zi=add(cen,mv(M,q)),a=o.arm[k],d=sub(zi,a.sh),l=len(d),w=mul(d,Math.max(.12,Math.min(l-.070,.520))/l),j=k=='L'?29:32,g=sm(.25,.95,gf);for(let i=0;i<3;i++)h[j+i]=mix(h[j+i],w[i],it?1:g);const di=mv(M,z.s?[0,-(z.k=='v'?1:-1)*1,.15]:[z.k=='v'?-tz:tz,0,.1]);for(let i=0;i<3;i++)h[(k=='L'?41:44)+i]=mix(h[(k=='L'?41:44)+i],di[i],g);const e=nrm([mix(0,0,1),0,0]);this.griffAb=l-.07}if(gf<.9)break;o=BH.gelenkeB(h,opt)}o=BH.gelenkeB(h,opt)}
  this.hs_={L:o.arm.L.H,R:o.arm.R.H};this.gr={L:o.arm.L.grip,R:o.arm.R.grip};this.sh={L:o.arm.L.sh,R:o.arm.R.sh};this.kx_=kap;
