@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Snowboard: Einbau ins Spiel ----------
    Alle Stellen, an denen das Spiel vom Ski ausgeht, bekommen hier eine Weiche. Faehrt er Ski, laeuft ueberall unveraendert die alte Funktion.
-   Die Streif bleibt auf Ski. Geschichten, Aufgaben und Schule am Snowboard: brettaufgaben.js */
+   Geschichten, Aufgaben und Schule am Snowboard: brettaufgaben.js */
 BRETT.w=BRETT.pruef(speich.lies('brett',null));
 /* faehrt er auf diesem Berg gerade Snowboard? */
 BRETT.an=(T=SP.T)=>BRETT.w.sport=='brett'&&!!T&&!T.rennen&&!BRETT.sperre;

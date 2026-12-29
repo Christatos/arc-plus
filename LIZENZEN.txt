@@ -1,4 +1,4 @@
-Lizenztexte der mitgelieferten Fremdbestandteile von ARC+
+Lizenztexte der mitgelieferten Fremdbestandteile von AlpX Freeride
 
 === peerjs.js: PeerJS ===
 

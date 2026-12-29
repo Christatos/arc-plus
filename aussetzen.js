@@ -53,7 +53,7 @@ body.plan #aus#aus #tourF{gap:4px;padding-top:7px}#aus#aus #tourF .ts{gap:8px;al
 $('hud').insertAdjacentHTML('beforeend','<button id="bA" aria-label="An anderer Stelle aussetzen"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg></button>');
 /* schmaler Bildschirm mit Fingerbedienung */const HANDY=matchMedia('(pointer:coarse) and (max-width:699px),(pointer:coarse) and (max-height:520px)');
 const AUS={drei:speich.lies('aus3d',true)!==false,offen:false,T:null,m:5,cx:0,cy:0,pin:null,ka:new Map(),bau:null,neu:true,alt:{},sch:new Map(),v:[0,0],zl:0,regt:false,
- /* d = 1: Norden oben. Am freien Berg und auf der Streif geht es nach Norden hinunter, dort steht der Gipfel oben */
+ /* d = 1: Norden oben. Am freien Berg geht es nach Norden hinunter, dort steht der Gipfel oben */
  sx(x){return this.W/2+this.d*(x-this.cx)/this.m},sy(y){return this.H/2-this.d*(y-this.cy)/this.m},
  ort(X,Y){return[this.cx+this.d*(X-this.W/2)*this.m,this.cy-this.d*(Y-this.H/2)*this.m]},
  /* Grenzen des befahrbaren Gelaendes */
@@ -90,7 +90,7 @@ const AUS={drei:speich.lies('aus3d',true)!==false,offen:false,T:null,m:5,cx:0,cy
    const frei=(X,Y)=>{if(!this.drin(X,Y))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(T.hindernis(X+a,Y+b)||T.nass?.(X+a,Y+b))return false;return true};
    if(!frei(x,y))weg:for(let r=1.5;r<90;r+=1.5)for(let w=0;w<16;w++){const X=x+Math.cos(w*Math.PI/8)*r,Y=y+Math.sin(w*Math.PI/8)*r;if(frei(X,Y)){x=X;y=Y;break weg}}
    let g=this.fall(x,y,3);if(Math.hypot(...g)<.06)g=this.fall(x,y,18);psi=Math.atan2(g[0],g[1]);/* am Rand des Gebiets nicht gegen die Grenze schauen */for(const w of[0,.8,-.8,1.6,-1.6,2.4,-2.4])if([15,40].every(d=>this.drin(x+Math.sin(psi+w)*d,y+Math.cos(psi+w)*d))){psi+=w;break}}
-  const p=[x,y,T.hoehe(x,y)];T.ort(p);const st=Math.atan(Math.hypot(...this.fall(x,y,2)))/RAD;this.pin={p,psi,s};$('aO').textContent=T.ort_name()||'Streif';$('aI').textContent=`${Math.round(p[2])} m Seehöhe, ${Math.round(st)}° steil`+LAGE.sagt(x,y);this.ruhe();this.neu=true},
+  const p=[x,y,T.hoehe(x,y)];T.ort(p);const st=Math.atan(Math.hypot(...this.fall(x,y,2)))/RAD;this.pin={p,psi,s};$('aO').textContent=T.ort_name()||LADER.NAME[SP.berg];$('aI').textContent=`${Math.round(p[2])} m Seehöhe, ${Math.round(st)}° steil`+LAGE.sagt(x,y);this.ruhe();this.neu=true},
  fall(x,y,d){const h=this.T.hoehe;return[(h(x-d,y)-h(x+d,y))/2/d,(h(x,y-d)-h(x,y+d))/2/d]},
  los(tat){if(!this.offen||!this.pin)return;const w=tat&&this.wahl;/* immer mit angeschnallten Ski */DRUCK.ski=DRUCK.trag=0;const T=this.T,q=this.pin;T.start={p:q.p.slice(),psi:q.psi,frei:true,s:q.s,tor:T.tore.filter(t=>t.s<=q.s).length};this.zu(true);TON.start();SP.ende=0;neustart();wahl();zustand('faehrt');if(w?.art=='lift'){SP.tipp=0;LIFT.ein(w.l);fleck(SP.F.p,true)}else if(w?.art=='huette'){SP.tipp=0;EINK.auf(w.h)}else if(w?.art=='laden'){SP.tipp=0;LADEN.auf(w.s)}if(VOLL.will&&!VOLL.an())VOLL.rein(false)},
  /* ---- Relief in Kacheln aus den echten Hoehen, grob zuerst, ein paar Zeilen je Bild ---- */
@@ -158,7 +158,6 @@ const LAGE={z:speich.lies('aus-z',true),n:speich.lies('aus-n',false),g:speich.li
   const px=new Uint8Array(NX*NY*4),st=new Float32Array(NX*NY);for(let o=0;o<NX*NY;o++){st[o]=Math.atan(Math.hypot(gx[o],gy[o]))/RAD;px[o*4]=st[o]/90*255;px[o*4+1]=T.kurs?0:T.aper?255*(1-sm(.49,.555,Math.cos(st[o]*RAD)-T.aper(x0+o%NX*d,y0+Math.floor(o/NX)*d))):255*sm(46,51,st[o]);px[o*4+3]=255}yield;
   if(!T.kurs){/* der Falllinie nach unten folgen: kommt bald eine Felswand mit mehr als 7 m? */const n=Math.ceil(48/d);for(let r=1;r<NY-1;r++){for(let c=1;c<NX-1;c++){const o=r*NX+c;if(st[o]>49||st[o]<7)continue;let x=c,y=r,h=0,e=null;for(let i=0;i<n;i++){const k=Math.round(y)*NX+Math.round(x),l=Math.hypot(gx[k],gy[k])||1;x-=gx[k]/l;y-=gy[k]/l;if(x<0||y<0||x>NX-1||y>NY-1)break;const q=Math.round(y)*NX+Math.round(x);if(T.aper?px[q*4+1]>180:st[q]>49.5){if(e==null)e=z[k];h=e-z[q]}else if(e!=null){h=Math.max(h,e-z[q]);break}}if(h>7)px[o*4+2]=255}if(r%16==15)yield}
    const fleck_=(x,y,w,l,k)=>{for(let r=Math.round((y-l-y0)/d);r<=(y+l-y0)/d;r++)for(let c=Math.round((x-w-x0)/d);c<=(x+w-x0)/d;c++)if(r>=0&&c>=0&&r<NY&&c<NX)px[(r*NX+c)*4+k]=255};for(const f of T.felsen||[])fleck_(f.x,f.y,f.r+1,f.r+1,1);for(const q of T.SZ||[])if(q[5]==2)fleck_(q[0],q[1]-3,q[2]*.8,6,2)}
-  else for(const[k]of SPR)for(let s=Math.max(0,k-14);s<=k+1;s+=2){const r=T.kurs.rand(s);for(let q=r[0];q<=r[1];q+=2.5){const p=T.kurs.pkt(s,q),o=Math.round((p[1]-y0)/d)*NX+Math.round((p[0]-x0)/d);px[o*4+2]=255}}
   return{NX,NY,d,x0,y0,px,st}},
  /* Zusatz zur gesetzten Stelle */
  sagt(x,y){const D=this.D;if(!this.g||!D||this.T!=AUS.T)return'';const c=Math.round((x-D.x0)/D.d),r=Math.round((y-D.y0)/D.d),o=(r*D.NX+c)*4;return D.px[o+1]>120?', Fels':D.px[o+2]>120?(AUS.T.kurs?', Sprungkante':', Absturz darunter'):''},

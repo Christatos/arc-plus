@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Snowboard: alles rundherum ----------
-   Steuerungshilfe, Bestzeiten, Film, Freunde. Nur die Streif bleibt auf Ski */
+   Steuerungshilfe, Bestzeiten, Film, Freunde. */
 {const istB=()=>!!SP.F?.brett;
 /* Eingaben: auf der Schiene gelten die Griffe wie am Schnee */
 const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=false;try{return li(dt)}finally{F.air=true}};
@@ -16,7 +16,7 @@ const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=
 /* Fahrstil-Seite: die Vorschau dort ist fuer Ski */
 {const z=zeichne;zeichne=function(dt){if(istB()&&SP.z=='menu'&&HAUS.seite=='profil'){const s=HAUS.seite;HAUS.seite='profil ';try{return z(dt)}finally{HAUS.seite=s}}return z(dt)}}
 /* ---- Steuerungshilfe ---- */
-const W={'Nose Butter':'Nosepress, dabei drehen','Nose Butter mit Sprung':'Aus dem Press abspringen','Powerslide':'Tailpress, dabei drehen','Spread Eagle':'Method','Daffy':'Japan','Umdrehen':'Umdrehen auf Switch','Ski ab- und anschnallen':'Board ab- und anschnallen','Luft: Drehung':'Luft: Drehung (beim Laden ausholen)','Stärker aufkanten':'Mehr aufkanten, carven'},Z={'Ski ab, Ski an':'Board ab, Board an'},WEG=['Ski umtragen: Schulter, Rucksack','Streif: Sprung drücken','Antauchen','Lenkhilfe auf der Streif'];
+const W={'Nose Butter':'Nosepress, dabei drehen','Nose Butter mit Sprung':'Aus dem Press abspringen','Powerslide':'Tailpress, dabei drehen','Spread Eagle':'Method','Daffy':'Japan','Umdrehen':'Umdrehen auf Switch','Ski ab- und anschnallen':'Board ab- und anschnallen','Luft: Drehung':'Luft: Drehung (beim Laden ausholen)','Stärker aufkanten':'Mehr aufkanten, carven'},Z={'Ski ab, Ski an':'Board ab, Board an'},WEG=['Ski umtragen: Schulter, Rucksack','Antauchen'];
 $('tab').insertAdjacentHTML('beforeend','<tr data-br hidden><th scope="row">Bunnyhops im Flachen</th><td>von selbst, Stick zurück hält an</td><td>von selbst, S hält an</td><td>von selbst, Stick zurück hält an</td></tr><tr data-br hidden><th scope="row">Rails und Boxen</th><td>Ollie hinauf, linker Stick stellt quer, rechter Stick drückt auf Nose oder Tail</td><td>Leertaste hinauf, A / D quer, G Nose, M Tail</td><td>Sprung hinauf, Stick seitlich stellt quer</td></tr>');
 let zu=null;const tab=()=>{const b=BRETT.w.sport=='brett';if(zu===b)return;zu=b;for(const r of $('tab').rows){if(r.dataset.br!=null){r.hidden=!b;continue}const h=r.cells[0],n=h.dataset.o??=h.textContent;h.textContent=b?W[n]||n:n;r.hidden=b&&WEG.includes(n);for(const c of[...r.cells].slice(1)){const o=c.dataset.o??=c.textContent;c.textContent=b?Z[o]||o:o}}};
 {const z=HAUS.zeig;HAUS.zeig=function(){z.call(this);tab()};tab();const l=HILFE.liste;HILFE.liste=function(){const L=l.call(this);return istB()?L.filter(x=>x[0]!='quadrat'||!/^Ski/.test(x[1])).map(([k,t])=>[k,t.replace('Ski ab','Board ab').replace('Ski an','Board an').replace('umtreten','drehen')]):SPLIT.an?L.map(([k,t])=>[k,t.replace(/^Ski/,'Boardhälften')]):L}}

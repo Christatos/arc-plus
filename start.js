@@ -1,15 +1,15 @@
-/* ---------- Startseite: ein Bild, drei Berge, vier Einstellungen, ein Knopf ----------
+/* ---------- Startseite: ein Bild, zwei Berge, vier Einstellungen, ein Knopf ----------
    Die Seiten (Start, Ski, Wetter, Steuerung) liegen in derselben Tafel. #menu[data-s] sagt, was zu sehen ist:
    haus, start, ski, wetter, hilfe, umk (Umkleide), pause, ziel */
-{const TEXT={arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark',streif:'Kitzbühel, 3,1 km mit Toren und Netzen'},
- TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter und Grafik',helf:'Ghost und Hilfe',hilfe:'Steuerung',musik:'Musik'};
+{const TEXT={arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark'},
+ TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter und Grafik',hilfe:'Steuerung',musik:'Musik'};
 window.HAUS={seite:'',px:0,py:0,d:0,t:0,
  auf(s){this.seite=s;$('hilfe').open=s=='hilfe';this.zeig();$('tafel').scrollTop=0;if(!s)$('los').focus({preventScroll:true})},
- zeig(){const z=SP.z;if(z!='menu'||UMK.an)this.seite='';const s=UMK.an?'umk':z!='menu'?z:this.seite||'haus';if($('menu').dataset.s!=s&&s!='hilfe')$('hilfe').open=false;$('menu').dataset.s=s;if(z=='menu'&&!UMK.an)$('kopf').textContent=TITEL[s]||'ARC+';
-  $('cS').textContent=aufKarte()?'Auf der Karte':ORTE[wB][wT]?.[0]||'';$('cK').textContent=SKI[wS].n;this.wetter();HELF.da();
-  let b=null;if(SP.T&&SP.F&&SP.berg==wB&&!SP.T.start?.frei)b=speich.lies('best-'+(wB=='frei'?'berg5-'+SP.T.nr:wB=='streif'?'streif2':wB)+'-'+wS,null);
+ zeig(){const z=SP.z;if(z!='menu'||UMK.an)this.seite='';const s=UMK.an?'umk':z!='menu'?z:this.seite||'haus';if($('menu').dataset.s!=s&&s!='hilfe')$('hilfe').open=false;$('menu').dataset.s=s;if(z=='menu'&&!UMK.an)$('kopf').textContent=TITEL[s]||'AlpX';
+  $('cS').textContent=aufKarte()?'Auf der Karte':ORTE[wB][wT]?.[0]||'';$('cK').textContent=SKI[wS].n;this.wetter();
+  let b=null;if(SP.T&&SP.F&&SP.berg==wB&&!SP.T.start?.frei)b=speich.lies('best-'+(wB=='frei'?'berg5-'+SP.T.nr:wB)+'-'+wS,null);
   $('unterT').textContent=TEXT[wB]+'. Geldbörse: '+BOERSE.text()+(b?'. Deine Bestzeit: '+zt(b):'')},
- wetter(){const c=+$('neu_').value,r=wB=='streif';$('neuH').hidden=$('neusch').hidden=r;$('cW').textContent=uhrN(UHR)+', '+(r?'Rennpiste':c<5?'kein Neuschnee':c+' cm')},
+ wetter(){const c=+$('neu_').value;$('cW').textContent=uhrN(UHR)+', '+(c<5?'kein Neuschnee':c+' cm')},
  /* Der Fahrer steht von vorne im freien Teil des Bildes, auf der Sonnenseite. Ziehen dreht ihn */
  kamera(dt){const F=SP.F,p=F.p,L=SP.licht,W=innerWidth,H=innerHeight,e=$('tafel'),breit=e.offsetWidth<W*.95,haus=!this.seite,
    oben=haus&&!breit?$('unter').getBoundingClientRect().bottom+8:0,unten=breit?0:H-e.getBoundingClientRect().top,frei=Math.max(.2,(H-oben-unten)/H),

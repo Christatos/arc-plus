@@ -9,7 +9,7 @@ Nur Bild. Fahrphysik, Steuerung, Gelenke, Bewegungen und Kollisionen sind unver�
 | Fahrer | `stoff.js`, `koerper.js`, `ausruestung.js`, `figur.js` | schmalere Proportionen, Hände mit Fingern, Helme und Brille neu geformt, Kragen, Kapuze und Gurte bewegen sich mit dem Körper, Knochengewichte auf Summe 1 (keine Zacken an den Umrissen) |
 | Licht | `licht.js`, `spiel.js`, `rennen.js` | Schnee wirft Licht zurück, Schattenseiten nicht mehr dunkelblau |
 | Lifte | `seilbahn.js` (neu), `arlberg.js`, `liftfahrt.js`, `stationen.js` | Sessel, Kabinen, Klemmen, Stützen mit Rollen, Podest und Leiter, Stationshauben, Diensthäuser |
-| Gebäude | `stationen.js`, `huetten.js`, `streifbau.js`, `japan.js`, `berg.js` | Fenster mit Laibung, Dachwerk, Schneelast, Rinnen, Balkone, Türen, Bruchstein, senkrechte und waagrechte Schalung |
+| Gebäude | `stationen.js`, `huetten.js`, `japan.js`, `berg.js` | Fenster mit Laibung, Dachwerk, Schneelast, Rinnen, Balkone, Türen, Bruchstein, senkrechte und waagrechte Schalung |
 | Geräte | `maschinen.js` (neu) | Pistenraupe, Schneemobil, Schneekanone, Lanze, Bank |
 | Personen | `volk.js`, `leben.js`, `laden.js` | ruhigerer Stoff, Schuhe, Schirmbar, Ski und Jacken im Geschäft |
 

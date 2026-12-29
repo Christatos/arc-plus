@@ -3,7 +3,7 @@
    - in der Ferne als schmale Baender, die den Schnee nur abdunkeln und aufhellen. Vom Lift aus sieht man so die eigene Abfahrt
    - kommt man wieder hin, werden sie ins Spurenfeld gedrueckt und liegen dort als echte Rinnen
    Die Spuren anderer entstehen im Lauf des Tages: in der Frueh ist der Hang fast leer, am Nachmittag verspurt. Faellt Neuschnee, sind die eigenen weg.
-   Auf die Fahrt hat das keinen Einfluss, es wird nur gezeichnet. Die Streif bleibt ohne */
+   Auf die Fahrt hat das keinen Einfluss, es wird nur gezeichnet. */
 const BLEIB=(()=>{const N=256,EIG=grob?22:44,Z=8,STR=20,UN={rn:RAUSCH,sha:SHA,shb:SHB,spm:SPM,pxw:PXW,so:SONNE,uhr:{value:14},ohne:{value:1e9},neb:{value:new THREE.Vector2(500,8200)},tk:{value:1}};
  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,toneMapped:false,uniforms:UN,
   vertexShader:`attribute vec4 a,b,c,d,e;uniform sampler2D sha;uniform vec4 shb,spm;uniform vec3 so;uniform float pxw,uhr,ohne,tk;uniform vec2 neb;varying vec2 P_;varying vec4 K_;varying vec3 L_;varying float S_;
@@ -68,6 +68,6 @@ const BLEIB=(()=>{const N=256,EIG=grob?22:44,Z=8,STR=20,UN={rn:RAUSCH,sha:SHA,sh
     for(const v of[-1,1])K.druck([D[o]+D[o+8]*D[o+3]*v,D[o+1]+D[o+9]*D[o+3]*v],ta,[D[o+4]+D[o+12]*D[o+7]*v,D[o+5]+D[o+13]*D[o+7]*v],tb,r,k_,ra,D[o+8]*se*.6,D[o+9]*se*.6,0,0,0,k_)}}}};let zid=0;
 
  return{merk,filmMerk,filmNeu,druecken,G,mat,get an(){return!!berg},/* neue Fahrt: die alte bleibt liegen */neu(){lauf++;alt=null},vergiss,get lauf(){return lauf},stand:()=>({eigen:E.reduce((a,S)=>a+S.n,0),fremd:F.reduce((a,S)=>a+S.n,0),stuecke:E.length+F.length,baut:!!bau}),fertig:()=>!bau,
-  /* vor jedem Bild. ms: so lange darf an fremden Spuren gebaut werden */takt(ms){const b=SP.berg!='streif'&&SP.T&&!SP.T.rennen?SP.berg:null;if(b!==berg||b&&this.T!==SP.T){for(const S of F)weg(S);F=[];berg=b;this.T=SP.T;vergiss();cm=NEUS.cm;bau=b?verspuren(SP.T,b):null}const film=SP.z=='film';G.visible=!!b;GRAB.m.visible=SPUR.m.visible=!b;if(!b)return;{const A=AUFN.jetzt;if(A&&!WER.has(A))WER.set(A,lauf)}if(!film&&this.f_)filmNeu();this.f_=film;
+  /* vor jedem Bild. ms: so lange darf an fremden Spuren gebaut werden */takt(ms){const b=SP.T?SP.berg:null;if(b!==berg||b&&this.T!==SP.T){for(const S of F)weg(S);F=[];berg=b;this.T=SP.T;vergiss();cm=NEUS.cm;bau=b?verspuren(SP.T,b):null}const film=SP.z=='film';G.visible=!!b;GRAB.m.visible=SPUR.m.visible=!b;if(!b)return;{const A=AUFN.jetzt;if(A&&!WER.has(A))WER.set(A,lauf)}if(!film&&this.f_)filmNeu();this.f_=film;
    if(NEUS.cm!==cm){if(NEUS.cm>cm+4)vergiss();cm=NEUS.cm}UN.tk.value=cl(.45+NEUS.cm/60,.45,1.9);UN.uhr.value=UHR;/* im Film liegt nur, was er bis dahin gefahren ist. Fruehere Fahrten bleiben, spaetere gab es noch nicht */UN.ohne.value=grenze();UN.neb.value.set(SZ.fog.near,SZ.fog.far);
    if(bau&&!LADER.an){const t=performance.now();while(performance.now()-t<ms){if(bau.next().done){bau=null;break}}}}}})();

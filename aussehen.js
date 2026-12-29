@@ -1,6 +1,6 @@
 /* ---------- Aussehen des Fahrers: Gesicht, Haut, Augen, Haare, Bart und Koerperbau ----------
    Koepfe und Frisuren kommen aus koepfe.js. Frisur und Augen haengen als Kinder am Kopf, damit die Reihenfolge der Koerperteile
-   fuer Film, Ghost und Freunde gleich bleibt. Unter dem Helm liegt das Haar am Kopf an und kommt erst unterhalb wieder heraus */
+   fuer Film und Freunde gleich bleibt. Unter dem Helm liegt das Haar am Kopf an und kommt erst unterhalb wieder heraus */
 const AUSSEHEN=(()=>{
 const KOPF=KOEPFE.neu.k.map((k,i)=>({n:k.n,mann:!['Lena','Marie','Yuki','Amara','Resi'].includes(k.n)})),
 HAUT=[['Hell','#f7d3bd'],['Rosig','#eec0a6'],['Mittel','#dba985'],['Gebräunt','#cc9468'],['Braun','#9c6540'],['Dunkel','#6b412a'],['Sehr dunkel','#472a1d']],
