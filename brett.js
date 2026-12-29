@@ -58,7 +58,7 @@ class Brett extends Fahrt{
  melden(v){const y_=this.yaw+(this.d<0?Math.PI:0),tv=v>.3?y_+wick(Math.atan2(this.v[0],this.v[1])-y_)*sm(.4,1.9,v):y_;this.psi=tv;this.gw=wick(this.yaw-tv);this.sw=Math.abs(this.gw)>Math.PI/2?1:0;const s=Math.sin(this.gw);this.beta=Math.asin(Math.min(1,Math.abs(s)));this.seite=(this.sw?-1:1)*Math.sign(s)||1;this.phi=this.nei*this.d;this.dphi=this.dn*this.d;this.om=this.omY}
  boden(dt,E,v){const T=this.T,S=this.S,n=this.n,tz=this.tz,s=Math.sin(this.yaw),c=Math.cos(this.yaw),b=nrm(sub([s,c,0],mul(n,s*n[0]+c*n[1]))),q=crs(b,n),gT=[G_*n[2]*n[0],G_*n[2]*n[1],-G_+G_*n[2]*n[2]],gn=Math.max(1.5,G_*n[2]+(this.N-1)*G_*.5),M=S.M,K=E.kante,pf=this.pf;
   let vl=dot(this.v,b),vq=dot(this.v,q);const tv=v>.6?Math.atan2(this.v[0],this.v[1]):this.yaw+(this.d<0?Math.PI:0);
-  {const g=Math.cos(this.yaw-tv);if(v>1&&(this.d>0?g<-.22:g>.22))this.d=-this.d}const d=this.d,g=wick(this.yaw-tv-(d<0?Math.PI:0)),SN=this.schneeArt(),hilfe=BRETT.w?.hilfe!==0;
+  {const g=Math.cos(this.yaw-tv);if(v>1&&(this.d>0?g<-.22:g>.22)){this.d=-this.d;/* quer ueber 90 Grad hinaus zaehlt vom anderen Ende */this.ds=-(this.ds||0)}}const d=this.d,g=wick(this.yaw-tv-(d<0?Math.PI:0)),SN=this.schneeArt(),hilfe=BRETT.w?.hilfe!==0;
   this.lx+=(E.x*(E.sprung&&Math.abs(E.y)>.3?.4:1)-this.lx)*Math.min(1,dt*(S.hart?15:11));const lenk=Math.sign(this.lx)*Math.abs(this.lx)**1.3;
   /* Druck auf Nose oder Tail (rechter Stick): das andere Ende hebt ab, das Board laesst sich darauf drehen */
   {const z=T.rennen||this.laden?0:(cl(E.nase||0,0,1)-cl(E.slide||0,0,1))*d*(v>1.5?1:0);this.prV+=((z-this.pr)*110-17*this.prV)*dt;this.pr=cl(this.pr+this.prV*dt,-1.05,1.05);if(!z&&Math.abs(this.pr)<.01&&Math.abs(this.prV)<.05)this.pr=this.prV=0}const pr=Math.abs(this.pr);
@@ -88,7 +88,7 @@ class Brett extends Fahrt{
   this.rutsch=ru;
   /* Drehmoment aus Knien, Huefte und Oberkoerper */
   let Md;const Iz=S.Iz;if(this.um_)Md=cl(Iz*(44*wick(this.um_.z-this.yaw)-10*this.omY),-S.mom*3,S.mom*3);else if(pr>.25)Md=cl(Iz*9*(this.lx*5.0*Math.min(1,pr*1.2)*(1-.35*pf)-this.omY),-S.mom*2.4,S.mom*2.4);
-  else{const l=S.mom*(1+1.5*wd+.8*sm(6,2,v)+.9*sm(.45,1.6,this.rutsch));Md=cl(Iz*((br>.04?mix(34,62,br):24+20*wd)*wick(gz-g)+11*(wz*(1-.6*wd)-this.omY)),-l,l)}
+  else{const l=S.mom*(1+1.5*wd+.8*sm(6,2,v)+.9*sm(.45,1.6,this.rutsch));Md=cl(Iz*((br>.04?mix(34,62,br):24+20*wd)*wick(gz-g)+(br>.04?14:11)*(wz*(1-.6*wd)-this.omY)),-l,l)}
   /* Beides auf einmal loesen (implizit), dann schwingt nichts auf, egal wie hart die Kante greift */
   const vf=vq+gc*dt,a11=M/dt+A,a22=Iz/dt+C+Iz*1.2,b1=M/dt*vf+D,b2=Iz/dt*this.omY+H1+Md,det=a11*a22-B1*B1,v1=(b1*a22-B1*b2)/det;this.omY=(a11*b2-B1*b1)/det;this.F_=M*(v1-vf)/dt;this.yaw+=this.omY*dt;
   let v2=add(add(this.v,mul(gT,dt)),mul(q,this.F_/M*dt));const vv=len(v2)||1e-6;

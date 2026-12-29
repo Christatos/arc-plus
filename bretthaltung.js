@@ -58,15 +58,17 @@ function zuH(p){const h=new Array(47).fill(0);h[0]=p[0];h[1]=p[1];h[2]=p[2];for(
  const M=toM(qm(qa([0,1,0],p[9]*.6*D),qm(qa([1,0,0],-p[10]*.6*D),qa([0,0,1],-p[7]*D)))),t=(i,j)=>{const v=mv(M,[p[i],p[i+1],p[i+2]]);h[j]=v[0];h[j+1]=v[1];h[j+2]=v[2]};
  t(15,29);t(18,32);t(21,35);t(24,38);t(27,41);t(30,44);h[24]=p[33];h[27]=p[34];return h}
 /* Gelenke: Fuesse fest am Board (o.M, o.c), Becken rueckt nach, bis beide Beine reichen. Arme, Haende und Ruecken rechnet die gemeinsame Figur */
-function gelenkeB(h,o){const{M,c,S,tz}=o,X=colm(M,0),Y=colm(M,1),Z=colm(M,2),V=tz>0?'L':'R',Rp=toM([h[3],h[4],h[5],h[6]]),F={},Lx=(KP.LTH+KP.LSH)*(o.voll||.988),mi_=o.eng||.40;let Q=[h[0],h[1],h[2]];
- for(const k of'LR'){const vo=k==V,w=(vo?S.B.wv:S.B.wh)*D,f=nrm(add(mul(X,tz*Math.cos(w)),mul(Y,Math.sin(w)))),n=crs(f,Z),b=add(c,mul(Y,(vo?.5:-.5)*S.B.st));let fr={M:[0,1,2].map(i=>[n[i],f[i],Z[i]]),n,f,cen:sub(b,mul(f,.018)),e:0};
-  if(o.los&&!vo){/* hinterer Fuss aus der Bindung */const w=o.los.w,L=o.los,f2=nrm(add(mul(f,1-w),mul(L.f,w))),u2=nrm(add(mul(Z,1-w),mul(L.u,w))),n2=nrm(crs(f2,u2)),u3=crs(n2,f2);fr={M:[0,1,2].map(i=>[n2[i],f2[i],u3[i]]),n:n2,f:f2,cen:add(mul(fr.cen,1-w),mul(L.p,w)),e:0}}
-  fr.ank=sub(add(fr.cen,mul(colm(fr.M,2),KP.SOLE)),mul(fr.f,.06));/* Knie ueber den Zehen, etwas nach aussen */fr.po=add(fr.f,mul(Y,(k=='L'?h[24]:h[27])));F[k]=fr}
+/* Fuss in der Bindung: vo vorderer */
+function fussB(M,c,S,tz,vo){const X=colm(M,0),Y=colm(M,1),Z=colm(M,2),w=(vo?S.B.wv:S.B.wh)*D,f=nrm(add(mul(X,tz*Math.cos(w)),mul(Y,Math.sin(w)))),n=crs(f,Z);return{M:[0,1,2].map(i=>[n[i],f[i],Z[i]]),n,f,cen:sub(add(c,mul(Y,(vo?.5:-.5)*S.B.st)),mul(f,.018)),e:0}}
+function gelenkeB(h,o){const{M,c,S,tz}=o,Y=colm(M,1),V=tz>0?'L':'R',Rp=toM([h[3],h[4],h[5],h[6]]),F={},Lx=(KP.LTH+KP.LSH)*(o.voll||.988),mi_=o.eng||.40;let Q=[h[0],h[1],h[2]];
+ for(const k of'LR'){const vo=k==V;let fr=o.F?.[k]||fussB(M,c,S,tz,vo);
+  if(o.los&&!vo&&!o.F){/* hinterer Fuss aus der Bindung */const w=o.los.w,L=o.los,f2=nrm(add(mul(fr.f,1-w),mul(L.f,w))),u2=nrm(add(mul(colm(M,2),1-w),mul(L.u,w))),n2=nrm(crs(f2,u2)),u3=crs(n2,f2);fr={M:[0,1,2].map(i=>[n2[i],f2[i],u3[i]]),n:n2,f:f2,cen:add(mul(fr.cen,1-w),mul(L.p,w)),e:0}}
+  fr.ank=sub(add(fr.cen,mul(colm(fr.M,2),KP.SOLE)),mul(fr.f,.06));/* Knie ueber den Zehen, etwas nach aussen */fr.po=o.po?.[k]||add(fr.f,mul(Y,(k=='L'?h[24]:h[27])));F[k]=fr}
  const hu=k=>add(Q,mv(Rp,sub(KP.hip[k],KP.PC0)));
  for(let it=0;it<10;it++)for(const k of'LR'){const x=sub(F[k].ank,hu(k)),l=len(x),g=l>Lx?l-Lx:l<mi_?l-mi_:0;if(g)Q=add(Q,mul(x,g/l))}
  const hip={L:hu('L'),R:hu('R')},h2=h.slice(),fuss={};h2[0]=Q[0];h2[1]=Q[1];h2[2]=Q[2];for(const k of'LR'){const i=k=='L'?15:18;h2[i]=hip[k][0];h2[i+1]=hip[k][1]+.06;h2[i+2]=0;fuss[k]=hip[k][2]-.80-KP.SOLE}for(let i=23;i<29;i++)h2[i]=i%3==0?1:0;h2[23]=h2[26]=0;h2[24]=h2[27]=1;h2[25]=h2[28]=0;
  const g=gelenke(h2,{feder:0,H:0,fuss,hs:o.hs,hm:o.hm,ho:o.ho||{L:1,R:1}});g.hip=hip;g.leg={};for(const k of'LR'){const f=F[k];g.leg[k]={...f,kn:ik(hip[k],f.ank,KP.LTH,KP.LSH,f.po,.988)[0]}}return g}
-return{G,GR,P,mm,mp,rahmen,zuH,gelenkeB,D}})();
+return{G,GR,P,mm,mp,rahmen,zuH,gelenkeB,fussB,D}})();
 {const D=Math.PI/180,G=BH.G,mp=BH.mp,ST={am:{pz:0,by:0,ar:0},fr:{pz:-.01,by:-3,ar:.5},fs:{pz:.012,by:6,ar:1},rc:{pz:0,by:0,ar:0}};
 const H_=(x,y,T)=>{try{return netzH(x,y)}catch(e){return T.hoehe(x,y)}};
 /* Die Haltung am Schnee aus der Fahrt: t Lage zur Zehenseite, ka Kante zur Zehenseite, ze Richtung der Fahrt gegen das Board, alles im Rahmen fuer Regular */
