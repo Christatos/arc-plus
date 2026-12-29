@@ -7,7 +7,7 @@ let tab='aus',offen=null,sicher=null,vor=null,sag='',renn=speich.lies('rennski',
 const E=(t,p={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(p)){if(n=='on')e.onclick=v;else if(n=='stil')e.style.cssText=v;else if(n.startsWith('aria')||n=='role')e.setAttribute(n.replace('aria','aria-').toLowerCase(),v);else e[n]=v}e.append(...k.filter(x=>x!=null));return e};
 /* ---- Outfits ---- */
 const farbSaub=(f,C)=>{const o={};if(f&&typeof f=='object')for(const k in f){if(!/^[a-z_]{1,14}\d{1,3}$/i.test(k)||!f[k]||typeof f[k]!='object')continue;const q={};for(const z in f[k])if(/^\w{1,6}$/.test(z)&&z!='__proto__'&&AUSR.FARB.test(f[k][z]))q[z]=f[k][z];if(Object.keys(q).length)o[k]=q}return o};
-const teile=r=>Object.keys(UMK_(r).NAMEN).filter(k=>k!='bau'),UMK_=r=>r?{C:RENN,W:RENN.w,NAMEN:RENN.NAMEN}:{C:AUSR,W:KLEID,NAMEN:{outfit:1,helm:1,brille:1,rucksack:1,ski:1}};
+const teile=r=>Object.keys(UMK_(r).NAMEN).filter(k=>k!='bau'),UMK_=r=>r?{C:RENN,W:RENN.w,NAMEN:RENN.NAMEN}:{C:AUSR,W:KLEID,NAMEN:{outfit:1,helm:1,brille:1,handschuh:1,rucksack:1,ski:1}};
 const nurKleid=(r,w)=>{const o=JSON.parse(JSON.stringify(r?RENN.pruef(w):AUSR.pruef(w)));if(r){delete o.k;delete o.bau;delete o.br;delete o.st}return o};
 const pruefO=x=>{if(!x||typeof x!='object')return null;const r=!!x.r;return{id:/^[a-z0-9]{4,16}$/.test(x.id)?x.id:neuId(),n:saubO(x.n)||'Outfit',r,w:nurKleid(r,x.w),f:farbSaub(x.f),t:Number.isFinite(x.t)?cl(x.t,0,Date.now()+864e5):0,b:typeof x.b=='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.b)&&x.b.length<4e4?x.b:''}};
 const neuId=()=>Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);

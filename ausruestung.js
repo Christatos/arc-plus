@@ -25,12 +25,71 @@ const outfit=[
  {n:'Nordkar Champagner',t:'Daunenjacke, boxy, seidig glänzend',p:940,wo:'L',m:5,A:'#dcc9a3',B:'#c4ab7c',P:'#f0ebe0',C:'#8a6a35',T:'#3b2f20',H:['#f0ebe0','#c4ab7c'],F:['#8a6a35','#f0ebe0']},
  {n:'Nordkar Tannengrün',t:'Shell, tailliert, Schulter abgesetzt',j:1,p:820,wo:'L',m:1,A:'#1f4a3a',B:'#16352a',P:'#e9e2d2',C:'#c99a2e',T:'#0f221b',H:['#6b4a2a','#1f4a3a'],F:['#c99a2e','#1f4a3a']},
  {n:'Nordkar Lawine',t:'Shell, oversized, Signalfarbe',p:690,wo:'Z',m:3,A:'#ff5a1c',B:'#2a2e34',P:'#3a4048',C:'#d6ff3e',T:'#15181c',H:['#15181c','#ff5a1c'],F:['#d6ff3e','#2a2e34']},
- {n:'Nordkar Graphit',t:'Shell, boxy, mit Kartendruck',j:4,p:730,wo:'Z',m:4,A:'#3b4149',B:'#7d8792',P:'#1f2328',C:'#35d0c0',T:'#101215',H:['#1f2328','#35d0c0'],F:['#35d0c0','#1f2328']}];
+ {n:'Nordkar Graphit',t:'Shell, boxy, mit Kartendruck',j:4,p:730,wo:'Z',m:4,A:'#3b4149',B:'#7d8792',P:'#1f2328',C:'#35d0c0',T:'#101215',H:['#1f2328','#35d0c0'],F:['#35d0c0','#1f2328']},
+ {n:'Nordkar Holzfäller',t:'Wollhemdjacke, kariert',j:4,p:430,wo:'A',m:8,A:'#b3282d',B:'#1d1b1c',P:'#3a3026',C:'#e9d9b8',T:'#17120f',H:['#8a5a30','#3a3026'],F:['#1d1b1c','#e9d9b8']},
+ {n:'Nordkar Renntag 1974',t:'Shell, tailliert, Bruststreifen',j:1,p:580,wo:'A',m:7,A:'#f4f1ea',B:'#1f3f8a',D:'#c8202b',P:'#1f3f8a',C:'#c8202b',T:'#141826',H:['#1f3f8a','#f4f1ea'],F:['#c8202b','#f4f1ea']},
+ {n:'Nordkar Sonnenrost',t:'Shell, boxy, Bruststreifen',j:4,p:560,wo:'A',m:7,A:'#8a4a26',B:'#e8a33a',D:'#f0dcb4',P:'#2c2622',C:'#f0dcb4',T:'#1d1713',H:['#5a3420','#e8a33a'],F:['#e8a33a','#5a3420']},
+ {n:'Nordkar Almwiese',t:'Latzhose über Fleecehoody',p:490,wo:'A',m:6,A:'#e4ddc8',B:'#e4ddc8',P:'#4e6a35',C:'#f0c93a',T:'#22301a',H:['#6b4a2a','#4e6a35'],F:['#4e6a35','#f0c93a']},
+ {n:'Nordkar Karo Marine',t:'Wollhemdjacke, kariert',j:2,p:450,wo:'A',m:8,A:'#2b4a78',B:'#142036',P:'#c9b48c',C:'#f0dcb4',T:'#0f1626',H:['#142036','#c9b48c'],F:['#142036','#8fc0dc']},
+ {n:'Nordkar Perlmutt',t:'Steppjacke mit Rauten, tailliert',j:1,p:980,wo:'L',m:9,A:'#efe6dc',B:'#c9a98a',P:'#efe6dc',C:'#c9a03a',T:'#5a4128',H:['#efe6dc','#c9a98a'],F:['#c9a03a','#efe6dc']},
+ {n:'Nordkar Mitternacht',t:'Steppjacke mit Rauten, tailliert',j:1,p:960,wo:'L',m:9,A:'#1b2440',B:'#1b2440',P:'#f1f0ec',C:'#c9a03a',T:'#0d1222',H:['#1b2440','#c9a03a'],F:['#f1f0ec','#1b2440']},
+ {n:'Nordkar Altrosa',t:'Shell, Verlauf in Rosé',j:1,p:870,wo:'L',m:10,A:'#e8bfb8',B:'#8a3f56',P:'#3a2530',C:'#f3e2d0',T:'#2a1820',H:['#3a2530','#e8bfb8'],F:['#8a3f56','#f3e2d0']},
+ {n:'Nordkar Salbei',t:'Daunenjacke, boxy, gesteppt',p:830,wo:'L',m:5,A:'#a9b79a',B:'#83936f',P:'#ece3cf',C:'#5a4128',T:'#2f3426',H:['#ece3cf','#83936f'],F:['#5a4128','#ece3cf']},
+ {n:'Nordkar Bordeaux',t:'Shell, oversized, zweifarbig',p:790,wo:'L',m:3,A:'#6a1f30',B:'#f1e7d6',P:'#1d1a1c',C:'#c9a03a',T:'#1d0c12',H:['#1d1a1c','#6a1f30'],F:['#f1e7d6','#6a1f30']},
+ {n:'Nordkar Polarlicht',t:'Shell, oversized, Verlauf',j:3,p:740,wo:'Z',m:10,A:'#35d0a0',B:'#3a2a86',P:'#14162a',C:'#d6ff3e',T:'#0c0e1c',H:['#14162a','#35d0a0'],F:['#3a2a86','#35d0a0']},
+ {n:'Nordkar Lavastrom',t:'Shell, oversized, Verlauf',j:3,p:750,wo:'Z',m:10,A:'#ff7a1c',B:'#2a0f14',P:'#17191d',C:'#ffd34d',T:'#0e0a0b',H:['#17191d','#ff7a1c'],F:['#2a0f14','#ff7a1c']},
+ {n:'Nordkar Schnittkante',t:'Shell, boxy, Bruststreifen',j:4,p:670,wo:'Z',m:7,A:'#e9ebec',B:'#17191d',D:'#ff5a1c',P:'#17191d',C:'#ff5a1c',T:'#101215',H:['#17191d','#ff5a1c'],F:['#17191d','#e9ebec']},
+ {n:'Nordkar Eisbruch',t:'Shell mit Kartendruck, oversized',j:3,p:760,wo:'Z',m:4,A:'#dfeef5',B:'#2f9fc4',P:'#1d3a4a',C:'#ff5a1c',T:'#14242e',H:['#1d3a4a','#2f9fc4'],F:['#ff5a1c','#dfeef5']},
+ {n:'Nordkar Moosfels',t:'Anorak, Farbblöcke',p:630,wo:'Z',m:2,A:'#4a5238',B:'#a7adb3',D:'#d6ff3e',P:'#23272d',C:'#d6ff3e',T:'#15181c',H:['#23272d','#d6ff3e'],F:['#4a5238','#d6ff3e']}];
+/* Handschuhe: b Bund (k Strick, s lange Stulpe), m 1 Faeustling, 2 Dreifinger, k Schutz auf den Knoecheln. Formen in ware.js. Der erste nimmt die Farben des Outfits */
+const handschuh=[{n:'Wie Outfit',t:'schlicht, in den Farben des Outfits',r:.8},
+ {n:'Pratze Loden',t:'Fäustling, Wolle und Leder',p:79,wo:'A',b:'k',m:1,Ha:'#2f4a3a',Hb:'#ece6da',Hc:'#24382c',Hd:'#c9a35a',r:.95},
+ {n:'Pratze Fuhrmann',t:'Leder, Strickbund',p:69,wo:'A',b:'k',Ha:'#b9722e',Hb:'#c98a44',Hc:'#3a2a1c',Hd:'#3a2a1c',r:.6},
+ {n:'Pratze Torlauf',t:'Finger, Schutz auf den Knöcheln',p:99,wo:'A',k:1,Ha:'#c8202b',Hb:'#17191d',Hc:'#17191d',Hd:'#f4f1ea',r:.55},
+ {n:'Pratze Schaffell',t:'Fäustling, helles Leder',p:89,wo:'A',b:'k',m:1,Ha:'#d9c3a0',Hb:'#b98a55',Hc:'#f1e9da',Hd:'#6b4a2a',r:.85},
+ {n:'Pratze Föhnsturm',t:'lange Stulpe mit Riemen',p:109,wo:'A',b:'s',Ha:'#d9a441',Hb:'#c98a2e',Hc:'#6d747c',Hd:'#23262b',r:.75},
+ {n:'Pratze Enzian',t:'lange Stulpe mit Riemen',p:109,wo:'A',b:'s',Ha:'#1f3f8a',Hb:'#f4f1ea',Hc:'#1f3f8a',Hd:'#c8202b',r:.7},
+ {n:'Pratze Cognac',t:'feines Leder, Strickbund',p:189,wo:'L',b:'k',Ha:'#a85a24',Hb:'#a85a24',Hc:'#5a2f14',Hd:'#5a2f14',r:.42},
+ {n:'Pratze Elfenbein',t:'Leder mit gelben Rippen',p:199,wo:'L',b:'k',Ha:'#ece5d4',Hb:'#ece5d4',Hc:'#e0b03a',Hd:'#e0b03a',r:.45},
+ {n:'Pratze Nachtblau',t:'lange Stulpe, weiße Finger innen',p:219,wo:'L',b:'s',Ha:'#1b2848',Hb:'#f1efe8',Hc:'#1b2848',Hd:'#c9a03a',r:.6},
+ {n:'Pratze Schwarzer Faden',t:'Fäustling, glattes Leder',p:229,wo:'L',b:'s',m:1,Ha:'#1a1a1c',Hb:'#2a2523',Hc:'#1a1a1c',Hd:'#c9a03a',r:.38},
+ {n:'Pratze Rosenholz',t:'Fäustling, Strickbund',p:179,wo:'L',b:'k',m:1,Ha:'#d3a39c',Hb:'#f1e6e0',Hc:'#f1e6e0',Hd:'#8a3f56',r:.6},
+ {n:'Pratze Kitz',t:'lange Stulpe, sandfarben',p:209,wo:'L',b:'s',Ha:'#d8c6ae',Hb:'#c4ab8c',Hc:'#d8c6ae',Hd:'#7a5a3a',r:.65},
+ {n:'Pratze Dreizack',t:'Dreifinger, lange Stulpe',p:139,wo:'Z',b:'s',m:2,Ha:'#23272d',Hb:'#ff6a1a',Hc:'#23272d',Hd:'#ff6a1a',r:.75},
+ {n:'Pratze Spurgerät',t:'Fäustling für tiefe Kälte',p:149,wo:'Z',b:'s',m:1,Ha:'#ff5a1c',Hb:'#17191d',Hc:'#3b4149',Hd:'#d6ff3e',r:.75},
+ {n:'Pratze Kante',t:'Finger, Schutz auf den Knöcheln',p:119,wo:'Z',k:1,Ha:'#17191d',Hb:'#3b4149',Hc:'#17191d',Hd:'#35d0c0',r:.7},
+ {n:'Pratze Aufstieg',t:'dünn, für die Tour',p:59,wo:'Z',b:'k',Ha:'#5d6a74',Hb:'#17191d',Hc:'#17191d',Hd:'#17191d',r:.9},
+ {n:'Pratze Lawinenhund',t:'Dreifinger, Strickbund',p:129,wo:'Z',b:'k',m:2,Ha:'#6f7a45',Hb:'#c9b878',Hc:'#23272d',Hd:'#23272d',r:.8},
+ {n:'Pratze Neonrinne',t:'lange Stulpe mit Riemen',p:129,wo:'Z',b:'s',k:1,Ha:'#d6ff3e',Hb:'#17191d',Hc:'#17191d',Hd:'#ff5a1c',r:.65}];
 const helm=[
  {n:'Gupf Grat, Kalk',t:'mit Schirm',f:'F',a:'#e9e4d8',o:'#1b1e23',r:.62},{n:'Gupf Grat, Moos',t:'mit Schirm, zweifarbig',f:'F',a:'#59643f',b:'#2e3424',o:'#1b1e23',r:.75},{n:'Gupf Grat, Rost',t:'mit Schirm und Kamera',f:'F',a:'#b5552b',b:'#e6d6bd',o:'#241a16',r:.6,cam:1},
  {n:'Gupf Schale, Schwarz',t:'glatt, matt',f:'R',a:'#1a1c20',o:'#2c2f35',r:.7},{n:'Gupf Schale, Eisblau',t:'glatt, glänzend',f:'R',a:'#8fb9d6',o:'#1f2a35',r:.22},{n:'Gupf Schale, Signal',t:'glatt, mit Kamera',f:'R',a:'#f26a1b',o:'#1b1e23',r:.4,cam:1},
  {n:'Gupf Grat, Enzian',t:'mit Schirm, zweifarbig',p:189,wo:'A',f:'F',a:'#2b46b8',b:'#e9ecf4',o:'#141a30',r:.5},{n:'Gupf Schale, Gold',t:'glatt, glänzend',p:219,wo:'L',f:'R',a:'#c99a2e',o:'#241d10',r:.18},{n:'Gupf Schale, Himbeer',t:'glatt, matt',p:149,wo:'A',f:'R',a:'#c22a5c',o:'#2a0f18',r:.7},{n:'Gupf Grat, Firn',t:'mit Schirm und Kamera',p:229,wo:'Z',f:'F',a:'#f3f4f5',b:'#cfd6dd',o:'#23272d',r:.35,cam:1},
- {n:'Gupf Schale, Rennrot',t:'glatt, glänzend',p:169,wo:'A',f:'R',a:'#c8202b',o:'#f4f1ea',r:.25},{n:'Gupf Schale, Elfenbein',t:'glatt, seidig',p:249,wo:'L',f:'R',a:'#ece3cf',o:'#5a4128',r:.3},{n:'Gupf Grat, Schiefer',t:'mit Schirm, zweifarbig',p:199,wo:'Z',f:'F',a:'#444b54',b:'#23272d',o:'#101215',r:.8}];
+ {n:'Gupf Schale, Rennrot',t:'glatt, glänzend',p:169,wo:'A',f:'R',a:'#c8202b',o:'#f4f1ea',r:.25},{n:'Gupf Schale, Elfenbein',t:'glatt, seidig',p:249,wo:'L',f:'R',a:'#ece3cf',o:'#5a4128',r:.3},{n:'Gupf Grat, Schiefer',t:'mit Schirm, zweifarbig',p:199,wo:'Z',f:'F',a:'#444b54',b:'#23272d',o:'#101215',r:.8},
+ /* weitere Formen aus ware.js; v, v2 Farben des Visiers, dann ohne Brille */
+ {n:'Gupf Karo, Alpenblau',t:'viele kleine Fenster, matt',p:159,wo:'A',f:'K',a:'#4f7d9c',o:'#16181c',r:.62},
+ {n:'Gupf Karo, Pechschwarz',t:'viele kleine Fenster, glänzend',p:169,wo:'A',f:'K',a:'#17181b',o:'#8f1f22',r:.2},
+ {n:'Gupf Schwinge, Koralle',t:'schräge Schlitze wie Federn',p:179,wo:'A',f:'W',a:'#e2513f',o:'#1b1e23',r:.55},
+ {n:'Gupf Schwinge, Schneeweiß',t:'schräge Schlitze wie Federn',p:179,wo:'A',f:'W',a:'#f1f2f2',o:'#5a626c',r:.4},
+ {n:'Gupf Sturzhaube 1956',t:'Leder, genähte Wülste',p:210,wo:'A',f:'O',a:'#7a4526',o:'#2c1a10',r:.62},
+ {n:'Gupf Sturzhaube, Schwarz',t:'Leder, genähte Wülste',p:210,wo:'A',f:'O',a:'#26221f',o:'#0f0d0c',r:.55},
+ {n:'Gupf Visier, Bergsee',t:'mit Visier in Bernstein',p:249,wo:'A',f:'V',a:'#2f7fc4',o:'#16181c',r:.3,v:'#c07a18',v2:'#f0b84a'},
+ {n:'Gupf Kuppel, Salbei',t:'fein gelochte Kappe',p:269,wo:'L',f:'L',a:'#a7b096',b:'#a7b096',o:'#3a3f34',r:.7},
+ {n:'Gupf Kuppel, Marille',t:'fein gelochte Kappe, zweifarbig',p:269,wo:'L',f:'L',a:'#f0dcc0',b:'#e8c39c',o:'#5a4128',r:.6},
+ {n:'Gupf Rippe, Perlgrau',t:'helle Platte mit Querschlitzen',p:239,wo:'L',f:'B',a:'#a9adb2',b:'#eceae4',o:'#33373d',r:.55},
+ {n:'Gupf Rippe, Mitternacht',t:'Goldplatte mit Querschlitzen',p:289,wo:'L',f:'B',a:'#1b2440',b:'#c9a03a',o:'#0f1424',r:.3},
+ {n:'Gupf Visier, Champagner',t:'mit Visier in Gold',p:349,wo:'L',f:'V',a:'#dccba8',o:'#5a4128',r:.28,v:'#a8741c',v2:'#f4d58a'},
+ {n:'Gupf Visier, Rosé',t:'gelochte Kappe, Visier in Rosa',p:359,wo:'L',f:'L',a:'#f1e6e0',b:'#e3b9b4',o:'#6a4a48',r:.45,v:'#b84a78',v2:'#f4b0b8'},
+ {n:'Gupf Visier, Schwarz',t:'mit dunklem Visier',p:329,wo:'L',f:'V',a:'#17181b',o:'#0c0d0f',r:.22,v:'#2a2e36',v2:'#7d8792'},
+ {n:'Gupf Tropfen, Anthrazit',t:'Öffnungen wie Tropfen',p:189,wo:'Z',f:'T',a:'#3b3f45',o:'#101215',r:.8},
+ {n:'Gupf Tropfen, Signal',t:'Öffnungen wie Tropfen',p:189,wo:'Z',f:'T',a:'#ff5a1c',o:'#15181c',r:.6},
+ {n:'Gupf Spalte, Schiefer',t:'leicht, lange Schlitze, für Touren',p:199,wo:'Z',f:'S',a:'#5d6a74',o:'#15181c',r:.65},
+ {n:'Gupf Spalte, Sand',t:'leicht, lange Schlitze, für Touren',p:199,wo:'Z',f:'S',a:'#c9b878',o:'#23262b',r:.65},
+ {n:'Gupf Rinne, Karbon',t:'Vollhelm mit Kinnbügel',p:379,wo:'Z',f:'E',a:'#202328',o:'#0c0d0f',r:.35},
+ {n:'Gupf Rinne, Eisgrün',t:'Vollhelm mit Kinnbügel',p:379,wo:'Z',f:'E',a:'#7fc7b4',o:'#15181c',r:.5},
+ {n:'Gupf Park, Beton',t:'rund und tief, runde Löcher',p:129,wo:'Z',f:'P',a:'#9aa0a6',o:'#1b1e23',r:.85},
+ {n:'Gupf Park, Neon',t:'rund und tief, runde Löcher',p:129,wo:'Z',f:'P',a:'#d6ff3e',o:'#17191d',r:.6},
+ {n:'Gupf Visier, Nordlicht',t:'viele Fenster, Visier in Grün',p:319,wo:'Z',f:'K',a:'#4a5145',o:'#15181c',r:.7,v:'#128a4a',v2:'#6ef0c0'}];
 const brille=[
  {n:'Föhnblick Feuer',t:'Rot verspiegelt',g:'#ff5a1f',g2:'#ffc23a',r:'#15181d',b:'#15181d',s:'#f4f1ea'},{n:'Föhnblick Eis',t:'Blau verspiegelt',g:'#1f7dff',g2:'#58e6e0',r:'#eef0f2',b:'#eef0f2',s:'#1d3f77'},
  {n:'Föhnblick Gold',t:'Gold, viel Sonne',g:'#e0a526',g2:'#fff0a0',r:'#15181d',b:'#4a3a18',s:'#ffd873'},{n:'Föhnblick Nordlicht',t:'Grün und Violett',g:'#1fd08a',g2:'#a05cff',r:'#22252b',b:'#5b2f8c',s:'#8ff0c4'},
@@ -75,13 +134,13 @@ const laenge=[{n:'S, 42 cm',k:.92},{n:'M, 46 cm',k:1},{n:'L, 50 cm',k:1.08}];
 /* Zweite Reihe je Bereich und die Teile, die man einzeln einfaerben kann */
 const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],/* Schnitt der Hose, die Form dazu steht in aussehen.js (hose) */hose=[{n:'Schmal'},{n:'Normal'},{n:'Baggy'}],/* Schnitt der Jacke, Formen in aussehen.js (JACKE). 0 nimmt den Schnitt, den das Modell mitbringt */jacke=[{n:'Wie Modell'},{n:'Tailliert'},{n:'Normal'},{n:'Oversized'},{n:'Boxy'},{n:'Anorak'}],ZUSATZ={outfit:{k:'jacke',n:'Jacke',l:jacke,mit:{k:'hose',n:'Hose',l:hose}},brille:{k:'tuch',n:'Halstuch',l:tuch},ski:{k:'dekor',n:'Deckblatt',l:dekor},rucksack:{k:'laenge',n:'Rückenlänge',l:laenge}};
 for(const o of outfit){[o.Ha,o.Hb]=o.H;[o.Fa,o.Fb]=o.F;o.D??=o.B}
-const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4].includes(x.m)?[['B',x.m==4?'Linien':x.m==2?'Bauch':'Schulter']]:[]),...(x.m==2?[['D','Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...(x.f=='F'?[['b','Oberteil']]:[]),['o','Polster']],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
-const TEILE={outfit,helm,brille,rucksack,ski},STD={outfit:0,helm:0,brille:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1,jacke:0},LISTE={...TEILE,dekor,laenge,tuch,hose,jacke};
-/* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0)+(outfit[w.outfit].m==6?1000:0);
+const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4,7,8,10].includes(x.m)?[['B',{2:'Bauch',4:'Linien',7:'Streifen',8:'Karo',10:'Verlauf'}[x.m]||'Schulter']]:[]),...(x.m==2||x.m==7?[['D',x.m==7?'Streifen 2':'Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...('FLB'.includes(x.f)?[['b','Oberteil']]:[]),['o','Polster'],...(x.v?[['v','Visier']]:[])],handschuh:x=>x.Ha?[['Ha','Handrücken'],['Hb','Handfläche'],...(x.b?[['Hc','Bund']]:[]),...(x.b=='s'||x.k?[['Hd',x.k?'Schutz':'Riemen']]:[])]:[],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
+const TEILE={outfit,helm,brille,handschuh,rucksack,ski},STD={outfit:0,helm:0,brille:0,handschuh:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1,jacke:0},LISTE={...TEILE,dekor,laenge,tuch,hose,jacke};
+/* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4,9:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0)+(outfit[w.outfit].m==6?1000:0);
 const pruef=w=>{const o={...STD};for(const k in STD){const x=w?.[k];if(Number.isInteger(x)&&x>=0&&x<LISTE[k].length)o[k]=x}for(let i=0;i<ski.length;i++){const q=w?.m?.[i];if(!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of SKIREG)if(Number.isFinite(q[k]))z[k]=Math.max(a,Math.min(b,Math.round(q[k])));(o.m||={})[i]=z}return o};
 /* Schluessel der eigenen Farben: je Modell, bei Ski je Deckblatt. farbig() liefert das Teil mit den eigenen Farben */
 const FK=(k,w)=>k+(k=='ski'?w.dekor:w[k]),FARB=/^#[0-9a-f]{6}$/i;
-const farbig=(k,w,F)=>{const x={...TEILE[k][w[k]],...(k=='ski'?{...dekor[w.dekor],n:ski[w.ski].n}:{})},e=F?.[FK(k,w)];for(const[z]of ZONEN[k](x)){if(k=='helm'&&z=='b')x.b??=x.a;if(e&&FARB.test(e[z]))x[z]=e[z]}if(e?.g&&k=='brille'){const c=new THREE.Color(x.g),h={};c.getHSL(h);x.g2='#'+c.setHSL((h.h+.09)%1,Math.min(1,h.s*1.05),Math.min(.85,h.l+.22)).getHexString()}return x};
+const farbig=(k,w,F)=>{const x={...TEILE[k][w[k]],...(k=='ski'?{...dekor[w.dekor],n:ski[w.ski].n}:{})},e=F?.[FK(k,w)];for(const[z]of ZONEN[k](x)){if(k=='helm'&&z=='b')x.b??=x.a;if(e&&FARB.test(e[z]))x[z]=e[z]}if(e?.g&&k=='brille'||e?.v&&x.v){const g=x.v?'v':'g',c=new THREE.Color(x[g]),h={};c.getHSL(h);x[g+'2']='#'+c.setHSL((h.h+.09)%1,Math.min(1,h.s*1.05),Math.min(.85,h.l+.22)).getHexString()}return x};
 /* ---------- Form der Ski: halbe Breite und Hoehe der Sohle an der Stelle y; dieselbe Form schneidet die Spur ---------- */
 let SKIF=ski[1];
 /* Schaufel: von der breitesten Stelle laeuft sie sanft zusammen und ist erst auf den letzten Zentimetern stumpf gerundet, sonst wirkt sie spitz */
@@ -229,6 +288,14 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  {float q=vn_(p*vec3(6.,6.,6.))*.62+vn_(p*13.+4.)*.28+vn_(p*29.)*.1;float k=q*17.,f=fwidth(k);c=mix(c,kB,(1.-smoothstep(.06,.06+f*1.3,abs(fract(k)-.5)))*.75*clamp(1.6-f*2.,0.,1.));c=mix(c,kB,(1.-smoothstep(.13,.13+f,abs(fract(k*.2)-.5)*5.))*.8);}
  #elif MU==5
  {float st=.058,k=(kz+.01*vn_(p*9.))/st,q=fract(k)-.5,w=abs(q)*2.;hh_+=.017*sqrt(max(0.,1.-w*w*.985))+.0035*vn_(p*vec3(46.,46.,16.))*smoothstep(1.,.5,w)*1.4;c=mix(c,kB,jo*.9);c*=mix(1.,.62,smoothstep(.86,1.,w));ro_=.5;}
+ #elif MU==7
+ /* Streifen quer ueber Brust und Aermel */{c=mix(c,kB,aa(.030-abs(kz+.012)));c=mix(c,kD,aa(.010-abs(kz+.062)));naht(kz-.018);naht(kz+.042);}
+ #elif MU==8
+ /* Karo aus Wolle */{float wi=atan(va.z,va.y)*.6366;vec2 u=arm>.5?vec2(va.x/.09,wi):vec2(p.z,p.x+.0225)/.09;vec2 f=max(fwidth(u),1e-4);if(f.y>.5)f.y=1e-4;vec2 s=clamp((.25-abs(fract(u)-.5))/f+.5,0.,1.);c=mix(c,kB,.5*(s.x+s.y));c=mix(c,kC,.55*max(ln(fract(u.x+.25)-.5,.012),ln(fract(u.y+.25)-.5,.012)*(1.-arm)));hh_+=.0009*vn_(p*330.);c*=.90+.18*vn_(p*420.);ro_=.95;}
+ #elif MU==9
+ /* Rauten gesteppt */{vec2 w=arm>.5?vec2(va.x,va.z):vec2(p.z,p.x),u=vec2(w.x+w.y,w.x-w.y)/.062,q=abs(fract(u)-.5)*2.;float e=max(q.x,q.y);hh_+=.0105*sqrt(max(0.,(1.-q.x*q.x)*(1.-q.y*q.y)))+.0016*vn_(p*60.);c*=mix(1.,.72,smoothstep(.90,1.,e));c=mix(c,kB,jo*.0);ro_=.42;}
+ #elif MU==10
+ /* Verlauf von der Schulter zum Saum */{float t=smoothstep(.12,-.24,arm>.5?.10-va.x*.62:zs);c=mix(kA,kB,t*t*(3.-2.*t));}
  #elif MU==6
  {ro_=.96;float s=arm>.5?va.x:zs;hh_+=.0003*sin(s*1500.)*clamp(1.4-fwidth(s)*900.,0.,1.);hh_+=.002*vn_(p*70.);c*=.94+.08*vn_(p*160.);
   float ob=.02+.0*x,la=vo>.5?aa(min(ob-zs+.01,.118-x+max(0.,(-.03-zs))*1.2)):aa(-.05-zs-x*.35);la=max(la,aa(-.115-zs))*(1.-arm);
@@ -371,9 +438,9 @@ const airGeo=()=>merke('air',()=>{const K=new THREE.CatmullRomCurve3([[-.27,-.05
  /* Mittelkissen hinter dem Helm */const m=new THREE.SphereGeometry(1,28,18);m.scale(.23,.085,.2);G.g(m,'#fff',lage(0,-.225,.31,.12));return G.fertig().translate(0,.1,-.12)});
 /* ---------- Kopf ---------- */
 const HO=[0,-.012,.022];/* Mitte des Helms */
-const bandGeo=f=>merke('band'+f,()=>{const g=koerperGeo('helm'+f),e1=nrm([0,-1,.02]),e2=[1,0,0];return band(g,HO,e1,e2,-2.02,2.02,.04,.0022,64,0,3)});
-const helmTeile=H=>eines('helmt',[H.f,H.cam,H.o].join(),()=>{const G=new Netz(),g=koerperGeo('helm'+H.f),an=(form,f,ri,h=.004)=>{const t=strahl(g,HO,nrm(ri));if(!t)return;const n=nrm(ri),Z=nrm(sub([0,0,1],mul(n,n[2]))),X=crs(Z,n),p=add(t.p,mul(n,h)),M=new THREE.Matrix4();M.set(X[0],n[0],Z[0],p[0],X[1],n[1],Z[1],p[1],X[2],n[2],Z[2],p[2],0,0,0,1);G.g(form,f,M)};
- /* Haltespange fuer das Band der Brille */an(kissen(.024,.007,.052,.003,3),H.o,[0,-1,.03],.0045);
+const bandGeo=f=>merke('band'+f,()=>{const g=WARE.helm(f),e1=nrm([0,-1,.02]),e2=[1,0,0];return band(g,HO,e1,e2,-2.02,2.02,.04,.0022,64,0,3)});
+const helmTeile=H=>eines('helmt',[H.f,H.cam,H.o,!!H.v].join(),()=>{const G=new Netz(),g=WARE.helm(H.f,H.v),an=(form,f,ri,h=.004)=>{const t=strahl(g,HO,nrm(ri));if(!t)return;const n=nrm(ri),Z=nrm(sub([0,0,1],mul(n,n[2]))),X=crs(Z,n),p=add(t.p,mul(n,h)),M=new THREE.Matrix4();M.set(X[0],n[0],Z[0],p[0],X[1],n[1],Z[1],p[1],X[2],n[2],Z[2],p[2],0,0,0,1);G.g(form,f,M)};
+ /* Haltespange fuer das Band der Brille */if(!H.v)an(kissen(.024,.007,.052,.003,3),H.o,[0,-1,.03],.0045);
  if(H.cam){an(kissen(.03,.012,.03,.004,3),'#16181c',[0,.42,.9],.006);const t=strahl(g,HO,nrm([0,.42,.9])),q=add(t.p,mul(nrm([0,.42,.9]),.034));G.g(kissen(.062,.032,.044,.006,3),'#24272c',lage(q[0],q[1],q[2]));G.g(zyl(.0145,.01,20).rotateX(PI/2),'#0b0c0e',lage(q[0]+.014,q[1]+.019,q[2]+.006));G.g(zyl(.009,.002,16).rotateX(PI/2),'#3d5a86',lage(q[0]+.014,q[1]+.0246,q[2]+.006));G.g(kissen(.006,.003,.004,.001,2),'#ff3a2a',lage(q[0]-.02,q[1]+.0165,q[2]+.012))}
  return G.fertig()});
 const HELM_F=`uniform vec3 kO,kA,kZ;uniform float bl;varying vec4 vz;
@@ -381,9 +448,16 @@ float aa(float d){return clamp(d/max(fwidth(d),1e-5)+.5,0.,1.);}
 `;
 /* Zonen des Helms: y Oberteil und Schirm, z Ohrenteil, Innenfutter und Tiefe der Luftschlitze. Schlitze und Fugen sind modelliert (form/formen.py) */
 const HELM_M=`{vec3 p=vp_;float o=aa(vz.z);vec3 c=mix(mix(kA,kZ,aa(vz.y)),kO,o);ro_=mix(bl,.95,o);hh_+=o*.0012*vn_(p*260.);
+ #ifdef LOCH
+ /* feine Lochung auf der Kappe: Raster in Laenge und Breite, nach hinten auslaufend */{vec3 q=normalize(p-vec3(0.,-.02,.03));vec2 u=vec2(atan(q.x,q.z),asin(clamp(q.y,-1.,1.)))*15.5;u.x+=.5*mod(floor(u.y),2.);float d=length(fract(u)-.5)-.24*smoothstep(-.55,.45,q.y),f=max(fwidth(u.y),1e-4),l=clamp(.5-d/f,0.,1.)*(1.-smoothstep(.45,.9,f))*aa(vz.y-.6)*step(q.y,.80);c=mix(c,kO*.5,l*.9);hh_-=l*.0012;}
+ #endif
+ #ifdef LEDER
+ {float g=vn_(p*420.)*.6+vn_(p*900.)*.4;hh_+=.0003*g*(1.-o);c*=.80+.34*vn_(p*34.)*(1.-o)+.10*g;}
+ #endif
+
  diffuseColor.rgb=c;}
 `;
-function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=x=>({value:new THREE.Color(x)});m.defines.BAUF=H.f=='F'?1:0;return belegt(m,u,{art:'helm'+H.f,vk:'attribute vec4 zone;varying vec4 vz;\n',vm:'vz=zone;',fk:HELM_F,fm:HELM_M,u:{kO:F(H.o),kA:F(H.a),kZ:F(H.b||H.a),bl:{value:H.r}}})}
+function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=x=>({value:new THREE.Color(x)});m.defines.BAUF=H.f=='F'?1:0;if(H.f=='L')m.defines.LOCH=1;if(H.f=='O')m.defines.LEDER=1;return belegt(m,u,{art:'helm'+('FR'.includes(H.f)?H.f:'W'),vk:'attribute vec4 zone;varying vec4 vz;\n',vm:'vz=zone;',fk:HELM_F,fm:HELM_M,u:{kO:F(H.o),kA:F(H.a),kZ:F(H.b||H.a),bl:{value:H.r}}})}
 /* Verspiegeltes Glas: es spiegelt Himmel, eine Bergkette und den Schnee; die Farbe kippt mit dem Blickwinkel */
 function glasMat(b,u){const m=new THREE.MeshStandardMaterial({color:'#000',roughness:.12,metalness:.2}),F=x=>({value:new THREE.Color(x)});return belegt(m,u,{art:'glas',dick:.35,u:{g1:F(b.g),g2:F(b.g2)},fk:'uniform vec3 g1,g2;\n',vm:'',fm:''},m).onBeforeCompile&&(()=>{const v=m.onBeforeCompile;m.onBeforeCompile=(s,re)=>{v.call(m,s,re);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {vec3 V=normalize(vViewPosition);float f=1.-clamp(dot(normal,V),0.,1.);vec3 r=normalize((vec4(reflect(-V,normal),0.)*viewMatrix).xyz);float w=atan(r.x,r.y)*2.4,gr=.05+.09*vn_(vec3(w*1.7,3.,1.))+.05*vn_(vec3(w*5.,8.,2.));
@@ -422,5 +496,5 @@ const schnallen=(teil,s)=>merke('schn'+teil+s,()=>{const G=new Netz(),g=koerperG
 /* Stockteller fuer Tiefschnee: Ring mit Speichen; Handschlaufe */
 const teller=()=>merke('teller',()=>{const G=new Netz(),g=new THREE.TorusGeometry(.05,.0055,8,28);g.rotateX(PI/2);G.g(g,'#16181c');for(let i=0;i<6;i++){const a=i*PI/3;G.g(rohr([[0,.008,0],[Math.cos(a)*.028,.004,Math.sin(a)*.028],[Math.cos(a)*.05,0,Math.sin(a)*.05]],.0042,6,5),'#16181c')}const n=new THREE.CylinderGeometry(.011,.013,.03,12);G.g(n,'#16181c',lage(0,.006,0));return G.fertig()});
 /* alles, was der Fahrer zum ersten Mal braucht, einzeln vorweg rechnen. W: Ausruestung */
-const vor_=function*(W,farben){yield*gewandNetze_();const R=farbig('rucksack',W,farben),k=LISTE.laenge[W.laenge].k;kapuze(R.l?1:0);yield;kragen(farbig('outfit',W,farben));yield;if(R.l){RUECK();yield;packGeo(R,k);yield;gurtGeo(R,k);yield;huefteGeo(R);yield}bandGeo(farbig('helm',W,farben).f);yield;skiNetz(skiVon(W));yield};
+const vor_=function*(W,farben){yield*gewandNetze_();const R=farbig('rucksack',W,farben),k=LISTE.laenge[W.laenge].k;kapuze(R.l?1:0);yield;kragen(farbig('outfit',W,farben));yield;if(R.l){RUECK();yield;packGeo(R,k);yield;gurtGeo(R,k);yield;huefteGeo(R);yield}{const H=TEILE.helm[W.helm],h=TEILE.handschuh[W.handschuh];if(H.v){WARE.helm(H.f,H.v);WARE.visier()}else bandGeo(H.f);yield;if(h.b||h.m||h.k){WARE.hand(h.b||'',h.m||0,h.k||0);yield}}skiNetz(skiVon(W));yield};
 return{vor_,TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,schnitt,jackeVon,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,tuchF,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();
