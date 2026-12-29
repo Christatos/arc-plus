@@ -32,14 +32,17 @@ ${a}
   if(k_<1.)s_=mix(getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias*SB_,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]),s_,smoothstep(.86,1.,k_));
   directLight.color*=s_;}
  #endif
+ #if defined(USE_FOG)&&!defined(SCHNEE_)
+ directLight.color*=vWol_;
+ #endif
  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
 #endif
 `+c.slice(j)}
 const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=true;SO2.castShadow=true;{const r=grob?230:330,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=1500;SO2.shadow.mapSize.set(grob?2048:3072,grob?2048:3072);SO2.shadow.bias=-.00055;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
 /* ---------- Himmel: Verlauf nach Sonnenstand, Sonnenscheibe, Schleierwolken ---------- */
-{const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};HK.material.dispose();
+{const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};/* fuer die Stimmungen: Haufenwolken (Schwelle, Zug, Weichheit, Staerke), Mond (Richtung, Groesse), Nebel vor dem Himmel (Farbe, Staerke), Hochnebel unter dem Horizont */alt.kum={value:new THREE.Vector4(.5,0,.1,0)};alt.kuf={value:new THREE.Color(1,1,1)};alt.mon={value:new THREE.Vector4(0,0,1,0)};alt.vorn={value:new THREE.Vector4(1,1,1,0)};alt.meer={value:0};alt.stW={value:WETT.w};alt.stN={value:WETT.n};HK.material.dispose();
 HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe;uniform sampler2D rn;
+fragmentShader:WETT_GL+`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe,meer;uniform vec4 kum,mon,vorn;uniform vec3 kuf;uniform sampler2D rn;
 float w_(vec2 p){return texture2D(rn,p).r*.5+texture2D(rn,p*2.13+.31).r*.27+texture2D(rn,p*4.7+.7).r*.15+texture2D(rn,p*10.3).r*.08;}
 void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0.),a=dot(normalize(e.xy+1e-5),normalize(so.xy+1e-5))*.5+.5;
  vec3 c=mix(unten,oben,1.-exp(-h*3.4));c=mix(c,unten*1.12,exp(-h*17.)*.65);c=mix(c,warm*.9,tief*exp(-h*6.)*(.2+.8*a*a));
@@ -47,6 +50,11 @@ void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0
  /* Schleierwolken, vom Wind gezogen */vec2 q=e.xy/(h+.16);vec2 z=vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6);vec2 v=vec2(w_(z*.05+zeit*.0004),w_(z*.05+.5))-.5;float n=w_(vec2(z.x*.045,z.y*.13)+v*.30+zeit*.0009),m=w_(z*.021+.17+zeit*.0003);
  float k=smoothstep(.50,.82,n*.62+m*.52)*smoothstep(.02,.22,h)*wo;vec3 wf=mix(unten*1.5,warm*1.15,.45+.4*s)+warm*pow(s,14.)*1.4;c=mix(c,wf,k*.72);
  c+=warm*scheibe*(smoothstep(.99985,.99994,s)*60.+pow(s,3000.)*5.)*(1.-k*.75);
+ if(mon.w>0.){/* Vollmond mit dunklen Meeren und Hof */vec3 mx=normalize(cross(mon.xyz,vec3(0.,0.,1.))),my=cross(mx,mon.xyz);vec2 mq=vec2(dot(e,mx),dot(e,my))/(.0125*mon.w);float mr=length(mq),ms=max(dot(e,mon.xyz),0.),mf=w_(mq*.055+.62)*.6+w_(mq*.16+.2)*.4;c+=vec3(1.,.96,.88)*(smoothstep(1.,.93,mr)*step(0.,dot(e,mon.xyz))*(1.15-.80*smoothstep(.47,.60,mf))*(1.-.22*mr*mr)*(1.-k*.6)*1.05+vec3(.80,.90,1.10)*(pow(ms,2600.)*.10+pow(ms,180.)*.030+pow(ms,18.)*.014));}
+ if(kum.w>0.){/* Haufenwolken: zur Sonne hin hell, unten blaugrau, duenne Raender leuchten im Gegenlicht */vec2 kq=e.xy/(h+.24)*.150+vec2(kum.y,kum.y*.4);
+#define KW_(p) (texture2D(rn,p).r*.52+texture2D(rn,(p)*2.3+.31).r*.26+texture2D(rn,(p)*5.1+.7).r*.14+texture2D(rn,(p)*11.7).r*.08)
+ float kn=KW_(kq),kd=smoothstep(kum.x,kum.x+kum.z,kn)*smoothstep(.015,.11,h)*kum.w;if(kd>.004){vec2 kv=so.xy*.026+vec2(0.,0.);float k2=KW_(kq+kv),kl=clamp(.70+(kn-k2)*6.-smoothstep(kum.x+kum.z*.7,kum.x+kum.z*2.4,kn)*.50,0.,1.);vec3 kc=mix(mix(unten,oben,.30)*.72+.05,kuf,kl)+warm*pow(s,12.)*1.1*(1.-kd*.7);c=mix(c,kc,kd*(1.-.35*exp(-h*9.)));}}
+ if(meer>0.&&e.z<.03){/* die Nebeldecke bis zum Horizont, dieselben Wogen wie ueber dem Gelaende */float mt=max(cameraPosition.z-stN.x,1.)/max(-e.z,.0008);vec2 mq=cameraPosition.xy+e.xy*mt;vec3 mc=vorn.rgb*mix(vec3(.66,.75,.90),vec3(1.10,1.09,1.06),smoothstep(.24,.62,meerw_(mq,mt)));mc=mix(mc,mix(unten*1.02,vorn.rgb,.45),1.-exp(-mt/26000.));c=mix(c,mc,meer*smoothstep(.006,-.004,e.z));}c=mix(c,vorn.rgb,vorn.w);
  if(e.z<0.)c=mix(c,boden,smoothstep(0.,-.05,e.z)*step(.0001,boden.r));gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -119,7 +127,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
    td.value=A.depthTexture;proj.value.copy(C.projectionMatrix);pinv.value.copy(C.projectionMatrixInverse);px.value.set(1/W,1/H);const e=mEnd.uniforms,ex=R3.toneMappingExposure;
    if(ste>2){lauf(mAO,AO[0]);const w=mWe.uniforms;w.t.value=AO[0].texture;w.ri.value.set(2/W,0);lauf(mWe,AO[1]);w.t.value=AO[1].texture;w.ri.value.set(0,2/H);lauf(mWe,AO[0]);e.ao.value=AO[0].texture}else e.ao.value=weiss1;
    {const a=mAb.uniforms,o=mAuf.uniforms;let q=A.texture,x=W,y=H;B.forEach((b,i)=>{a.t.value=q;a.px.value.set(1/x,1/y);a.erst.value=i?0:1;a.ex.value=ex;lauf(mAb,b);q=b.texture;x=b.width;y=b.height});R3.autoClear=false;mAuf.blending=THREE.AdditiveBlending;mAuf.transparent=true;for(let i=B.length-1;i>0;i--){o.t.value=B[i].texture;o.px.value.set(1/B[i].width,1/B[i].height);o.k.value=.9;lauf(mAuf,B[i-1])}R3.autoClear=au;e.gl.value=B[0].texture;e.glk.value=.030}
-   L.copy(SP.licht||SONNE.value).transformDirection(C.matrixWorldInverse);e.sv.value.copy(L);e.sf.value.copy(SO.color);const vor=L.z<-.02,s=mSt.uniforms.so.value;if(vor){const p=L.clone().applyMatrix4(C.projectionMatrix);s.set(p.x*.5+.5,p.y*.5+.5)}const rand=vor?cl(1-Math.max(Math.abs(s.x-.5),Math.abs(s.y-.5))/.95+.35,0,1):0;if(rand>0&&!window.EINK?.offen&&!window.LADEN?.offen){mSt.uniforms.t.value=A.texture;lauf(mSt,ST);e.st.value=ST.texture;e.stk.value=.20*rand}else{e.st.value=schwarz;e.stk.value=0}e.fl.value.set(s.x,s.y,vor&&!AUS.offen?cl(rand*1.4,0,1):0);
+   L.copy(SP.licht||SONNE.value).transformDirection(C.matrixWorldInverse);e.sv.value.copy(L);e.sf.value.copy(SO.color);const vor=L.z<-.02,s=mSt.uniforms.so.value;if(vor){const p=L.clone().applyMatrix4(C.projectionMatrix);s.set(p.x*.5+.5,p.y*.5+.5)}const rand=vor?cl(1-Math.max(Math.abs(s.x-.5),Math.abs(s.y-.5))/.95+.35,0,1):0;if(rand>0&&!window.EINK?.offen&&!window.LADEN?.offen){mSt.uniforms.t.value=A.texture;lauf(mSt,ST);e.st.value=ST.texture;e.stk.value=.20*rand*(typeof STIMM!='undefined'&&STIMM.nun?.nacht?.15:1)}else{e.st.value=schwarz;e.stk.value=0}e.fl.value.set(s.x,s.y,vor&&!AUS.offen?cl(rand*1.4,0,1):0);
    e.t.value=A.texture;e.ex.value=ex;e.korn.value=(e.korn.value+1)%64;window.NEBEL?.vorBild(C);lauf(mEnd,null);R3.shadowMap.autoUpdate=sa}}})();
 /* ---------- Rechenzeit sparen, am Bild aendert sich nichts ----------
    three.js rechnet in jedem Bild auch alles Unsichtbare mit: am Arlberg 5800 von 7100 Objekten (Huetten, Leute, Lifte weit weg).

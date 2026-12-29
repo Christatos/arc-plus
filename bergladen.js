@@ -13,7 +13,7 @@ const laufG=g=>{for(;;){const r=g.next();if(r.done)return r.value}};
 function*jeG(L,f){const R=[];for(let i=0;i<L.length;i++){R.push(f(L[i],i));yield}return R}
 
 const LADER=(()=>{const E=i=>document.getElementById(i),NAME={arl:'Arlberg',frei:'Freier Berg'},ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
- /* Skripte auf der Seite, fuer den Balken beim ersten Laden */SKRIPTE=85,
+ /* Skripte auf der Seite, fuer den Balken beim ersten Laden */SKRIPTE=87,
  /* Gemessen: welcher Anteil der Zeit ist nach so vielen Schritten um? Paare aus Schritt und Anteil, dazwischen gerade. Kommen viele Schritte dazu, stimmt nur die Anzeige nicht mehr ganz */
  KURVE={arl:[[0,0],[1868,.067],[10355,.134],[11114,.201],[23623,.269],[30061,.336],[33918,.403],[37757,.47],[39666,.537],[45664,.604],[48033,.671],[52411,.739],[53958,.806],[54497,.94],[54572,1]],frei:[[0,0],[170,.067],[351,.134],[544,.201],[741,.269],[1635,.336],[3730,.403],[5298,.47],[5891,.537],[6067,.604],[6357,.671],[6420,.739],[6480,.806],[6508,.94],[6583,1]]};
 let g=null,nr=0,/* gezeigter Berg und der, fuer den g baut */b='',gb='',an=false,wart=null,mit,schritt=0,t0=0,sk=0,klar=false,start=false,erst=true,/* Prozent: Ziel und gezeigt */ziel=0,p=0,basis=0,
