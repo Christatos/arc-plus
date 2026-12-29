@@ -14,7 +14,7 @@ const SCHLEIER=(()=>{const g=new THREE.PlaneGeometry(2,2),U={w:{value:0},z:{valu
   #include <colorspace_fragment>
  }`}));m.frustumCulled=false;m.visible=false;m.renderOrder=90;SZ.add(m);
  return{m,w:0,ziel:0,/* so viel davon sieht man je Perspektive */ANT:{ego:1,nah:.42,weit:.24,regie:0},
-  takt(dt,F){const an=SP.z=='faehrt'&&!LIFT.l&&!FUSS.an&&!window.FILM?.offen,z=an?this.ziel*(this.ANT[SICHT.v]??0):0;/* schlaegt schnell zu und verzieht sich langsamer */this.w+=(z-this.w)*Math.min(1,dt*(z>this.w?11:3.4));if(!an)this.w=0;this.ziel=0;m.visible=this.w>.02;if(m.visible){U.w.value=this.w;U.z.value=(U.z.value+dt*(.6+F.tempo()*.085))%100;U.as.value=KA.aspect;U.ort.value.set(F.p[0],F.p[1])}}}})();
+  takt(dt,F){const an=SP.z=='faehrt'&&!LIFT.l&&!FUSS.an&&!window.FILM?.offen,z=an?Math.max(this.ziel*(this.ANT[SICHT.v]??0),/* Regie, Vorbeifahrt: er staubt die Kamera ein */(this.linse||0)*.56):0;this.linse=0;/* schlaegt schnell zu und verzieht sich langsamer */this.w+=(z-this.w)*Math.min(1,dt*(z>this.w?11:3.4));if(!an)this.w=0;this.ziel=0;m.visible=this.w>.02;if(m.visible){U.w.value=this.w;U.z.value=(U.z.value+dt*(.6+F.tempo()*.085))%100;U.as.value=KA.aspect;U.ort.value.set(F.p[0],F.p[1])}}}})();
 const BUG={n:0,b:0,h:0,/* wie hoch er gerade steigt, in Metern ueber der Schneedecke */hoehe(F,t){const cm=NEUS.cm,v=F.tempo(),e=Math.max(0,F.e),dreh=sm(.10,.62,Math.abs(F.phi))+.6*Math.sin(F.beta||0),schub=cl(.12+.50*dreh+.55*sm(-.05,.75,F.ve)+.45*feld(t*1.6,17)+.25*feld(t*4.3,5),0,1.15);
   return e*.5+.12+(.34*sm(12,45,cm)+.98*sm(45,95,cm))*F.pf*sm(4,11,v)*schub},
  takt(dt,F,b,WT,m){const v=F.tempo(),pf=F.pf,z=Math.random,e=Math.max(0,F.e);if(F.air||F.sturz||pf<.12||v<2.5){this.h*=1-Math.min(1,dt*6);return}
