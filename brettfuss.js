@@ -21,7 +21,7 @@ const DAB=3.3,DAN=3.7;
 /* Board unter dem rechten Arm: aufgestellt, Belag zum Koerper, die Nose vorne */
 const arm_=o=>{const s=o.arm.R.sh,R=o.Rc,x=colm(R,0),y=nrm([colm(R,1)[0],colm(R,1)[1],0]),X=nrm([x[0],x[1],0]),B=SP.F.S.B,M=bm(add(y,[0,0,.16]),add(X,[0,0,-.10])),c=add([s[0],s[1],s[2]],add(mul(X,.105),add(mul(y,.02),[0,0,-.13-B.b/2000])));return{M,c}};
 /* wo das Board am Boden liegt: quer vor ihm, die Nose bei Regular links */
-Z.boden_=function(){const S=SP.F.S,tz=SP.F.tz,n=this.nor(...this.welt([0,.36,0]).slice(0,2)),c=Math.cos(this.psi),s=Math.sin(this.psi),N=nrm([c*n[0]-s*n[1],s*n[0]+c*n[1],n[2]]),Y=sub([-tz,0,0],mul(N,-tz*N[0]));return{M:bm(Y,N),c:[0,.36,this.g(0,.36)-(this.eB||0)]}};
+Z.boden_=function(){const S=SP.F.S,tz=SP.F.tz,n=this.nor(...this.welt([0,.36,0]).slice(0,2)),c=Math.cos(this.psi),s=Math.sin(this.psi),N=nrm([c*n[0]-s*n[1],s*n[0]+c*n[1],n[2]]),Y=sub([-tz,0,0],mul(N,-tz*N[0]));return{M:bm(Y,N),c:[0,.36,this.g(0,.36)+.004-(this.eB||0)*(this.an=='an'?1-sm(.66,.73,this.bt):1)]}};
 /* f 0 steht er auf dem Board, 1 traegt er es */
 Z.schnall=function(f,dt){const F=SP.F,S=F.S,tz=F.tz,V=tz>0?'L':'R',H=tz>0?'R':'L';this.fuB=Math.min(.28,.55*(F.pulver?F.pulver():0))+(F.mehr||0)*.95;const B0=this.boden_(),e=(a,b)=>sm(a,b,f),St=k=>{const x=SG[k]*.12,y=-.02;return{...aus([SG[k]*.12,1,0],[0,0,1]),cen:[x,y,this.g(x,y)-this.fuB]}},mi=(a,b,q,hub=0)=>{const f_=nrm(mix3(a.f,b.f,q)),u=nrm(mix3(colm(a.M,2),colm(b.M,2),q)),z=aus(f_,u);z.cen=add(mix3(a.cen,b.cen,q),[0,0,hub*Math.sin(Math.PI*q)]);return z};
  const auf=k=>BH.fussB(B0.M,B0.c,S,tz,k==V),F_={[H]:mi(auf(H),St(H),e(.24,.40),.16),[V]:mi(auf(V),St(V),e(.46,.60),.16)};
