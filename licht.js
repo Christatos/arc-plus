@@ -2,7 +2,7 @@
    Das Bild entsteht mit hohem Helligkeitsumfang in einem eigenen Puffer. Daraus kommen Umgebungsschatten in Ecken und unter dem Fahrer,
    ueberstrahlender Schnee, Sonnenstrahlen, Dunst zur Sonne hin und am Ende eine Tonwertkurve wie bei einer Kamera.
    Stufen: 3 hoch, 2 mittel (ohne Umgebungsschatten), 1 einfach (direkt auf die Leinwand). Auto waehlt nach Geraet und nimmt bei Ruckeln zurueck */
-const GRAFIK=(()=>{let w=speich.lies('grafik','auto');if(!['auto',1,2,3].includes(w))w='auto';/* am Handy dort weitermachen, wo es zuletzt fluessig lief */const M=grob&&w=='auto'?speich.lies('leist',null):null,ok=M&&Date.now()-M.t<2592e5&&M.g>=.8&&M.g<=2;return{wahl:w,merk:ok?M:null,stufe:w=='auto'?(grob?(ok&&M.st==1?1:2):3):w}})();
+const GRAFIK=(()=>{let w=speich.lies('grafik','auto');if(!['auto',1,2,3].includes(w))w='auto';/* am Handy dort weitermachen, wo es zuletzt fluessig lief */const M=grob&&w=='auto'?speich.lies('leist',null):null,ok=M&&Date.now()-M.t<2592e5&&M.g>=.8&&M.g<=2;return{wahl:w,merk:ok?M:null,/* die einfache Stufe gilt drei Tage ab dem Tag, an dem sie noetig war, dann versucht er es wieder mit der schoeneren */einf:ok&&M.st==1&&Date.now()-(M.s||0)<2592e5?M.s:0,stufe:w=='auto'?(grob?(ok&&M.st==1&&Date.now()-(M.s||0)<2592e5?1:2):3):w}})();
 /* Tonwertkurve: Farben laufen in hellen Stellen weich nach Weiss, Schatten behalten Farbe. Gilt auch fuer die einfache Stufe */
 THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\([^}]*\}/,`vec3 CustomToneMapping(vec3 color){color*=toneMappingExposure;
  const mat3 ein=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
@@ -134,7 +134,7 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  /* Shaderprotokolle holt nur der Test ab */R3.debug.checkShaderErrors=new URLSearchParams(location.search).has('test')}
 /* Leistung am Handy merken und beim Start wieder nehmen */
 window.SCHATTEN_NEU=(x,y)=>BILD.schattenBei(x,y);
-window.GRAFIKMERK=()=>{if(GRAFIK.wahl=='auto')speich.setz('leist',{g:+guete.toFixed(3),kg:BILD.kg,h:LEIST.halb?1:0,f:LEIST.fest,st:GRAFIK.stufe,t:Date.now()})};
+window.GRAFIKMERK=()=>{if(GRAFIK.wahl=='auto')speich.setz('leist',{g:+guete.toFixed(3),kg:BILD.kg,h:LEIST.halb?1:0,f:LEIST.fest,st:GRAFIK.stufe,s:GRAFIK.stufe==1?GRAFIK.einf||=Date.now():0,t:Date.now()})};
 {const M=GRAFIK.merk;if(M){BILD.glatt(M.kg==2?2:4);LEIST.halb=!!M.h;LEIST.fest=M.f?1:0;guete=Math.min(LEIST.oben,Math.max(LEIST.unten,M.g));mass()}}
 /* Anzeige der Leistung, ein- und ausschalten in der Pause unter Grafik */
 {const b=document.createElement('button'),z=document.createElement('div');b.id='messKnopf';b.textContent='Leistung anzeigen';z.id='messer';z.hidden=true;z.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 16px);'+(grob?'top:calc(env(safe-area-inset-top,0px) + 262px)':'bottom:16px')+';z-index:60;padding:4px 9px;border-radius:9px;background:rgba(8,14,22,.72);color:#fff;font:600 11px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none';document.body.append(z);{const r=document.createElement('div');r.className='reihe';r.style.marginTop='8px';r.append(b);$('graf').after(r)}

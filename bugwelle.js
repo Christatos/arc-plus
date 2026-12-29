@@ -20,7 +20,7 @@ const BUG={n:0,b:0,h:0,/* wie hoch er gerade steigt, in Metern ueber der Schneed
  takt(dt,F,b,WT,m){const v=F.tempo(),pf=F.pf,z=Math.random,e=Math.max(0,F.e);if(F.air||F.sturz||pf<.12||v<2.5){this.h*=1-Math.min(1,dt*6);return}
   const H=this.h+=(this.hoehe(F,SP.tz)-this.h)*Math.min(1,dt*9),st=pf*sm(2.5,8,v)*sm(.02,.16,e),tief=sm(45,95,NEUS.cm),a=-Math.sign(F.phi||1)*sm(.04,.4,Math.abs(F.phi));
   /* das meiste laeuft als Wulst knapp vor den Schienbeinen mit, nur ein Teil steigt hoch */
-  this.n+=st*dt*(grob?60:150)*(.95+.9*H);while(this.n>1){this.n--;const hoch=z(),h=hoch<.45?.16+.35*Math.min(H,.55)*z():H*(.45+.62*z()),up=Math.sqrt(19.62*h)*(1.06+.16*h),x=(z()+z()-1)*(.42+.16*H),c=WT([m[0]+x,m[1]+.42+.30*z(),e*.9+.03]),ru=-(.5+1.5*z()+.5*H),d=F.v,l=v||1,q=[d[0]*(1+ru/l),d[1]*(1+ru/l),d[2]*(1+ru/l)],s=x*1.5+a*.9+(z()-.5)*.7,r=b.fahrt?b.fahrt[0]:b.basis[0],u=b.basis[2],V=[q[0]+r[0]*s+u[0]*up,q[1]+r[1]*s+u[1]*up,q[2]+r[2]*s+u[2]*up],w=z();
+  this.n+=st*dt*(grob?60:150)*(typeof SPRAY=='number'?SPRAY:1)*(.95+.9*H);while(this.n>1){this.n--;const hoch=z(),h=hoch<.45?.16+.35*Math.min(H,.55)*z():H*(.45+.62*z()),up=Math.sqrt(19.62*h)*(1.06+.16*h),x=(z()+z()-1)*(.42+.16*H),c=WT([m[0]+x,m[1]+.42+.30*z(),e*.9+.03]),ru=-(.5+1.5*z()+.5*H),d=F.v,l=v||1,q=[d[0]*(1+ru/l),d[1]*(1+ru/l),d[2]*(1+ru/l)],s=x*1.5+a*.9+(z()-.5)*.7,r=b.fahrt?b.fahrt[0]:b.basis[0],u=b.basis[2],V=[q[0]+r[0]*s+u[0]*up,q[1]+r[1]*s+u[1]*up,q[2]+r[2]*s+u[2]*up],w=z();
    if(w<.5)GI.neu(c,V,.30+.35*z()+.18*H,.07+.10*z()+.05*H,6.5,.34+.06*tief,1.2,0,2.4);
    else if(w<.86)GI.neu(c,V,.35+.35*z()+.25*H,.16+.17*z()+.12*H,6,.18+.20*tief,1.3+.4*tief,0,.8);
    else GI.brocken(c,V.map((x,i)=>x*(.96+.06*z())),.012+.03*z()**2+.03*tief*z()**4)}
