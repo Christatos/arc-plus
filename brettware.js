@@ -36,6 +36,12 @@ const L_=[
  {n:'Touring Split 158 leicht',k:'sp',L:158,b:254,R:8.3,fl:6,pr:'nose',kg:2.5,sb:15,ta:6,p:1190,d:'linie',f:['#f7f5ef','#c51f33','#2b3038'],t:'am leichtesten im Aufstieg'}];
 const ART={am:'All-Mountain',fr:'Freeride',fs:'Freestyle',rc:'Racing',sp:'Splitboard'},PROFIL={camber:'Camber',nose:'Camber, Nose Rocker',hybrid:'Hybrid Camber',rocker:'Rocker'};
 const KANTE={camber:.775,nose:.745,hybrid:.755,rocker:.71};/* Anteil der Laenge, der bei aufgestellter Kante greift */
+/* Tourenmaterial fuer das Splitboard. kg ist das Gewicht am ganzen Set, halt Steighilfe des Fells, gleit wie leicht es gleitet, zaeh wie lange es haelt, feucht wie sehr es bei warmem Schnee anstollt */
+const TOUR=[
+ ['fell','Felle',[{n:'Nylon',t:'greift am besten, gleitet zäh, hält ewig',kg:.62,halt:1,gleit:.70,zaeh:1,feucht:.9},{n:'Mix 70/30',p:129,t:'Mohair und Nylon, der gute Kompromiss',kg:.54,halt:.93,gleit:.86,zaeh:.8,feucht:.7},{n:'Mohair',p:179,t:'gleitet am leichtesten, rutscht früher zurück',kg:.46,halt:.85,gleit:1,zaeh:.6,feucht:.5}]],
+ ['harsch','Harscheisen',[{n:'Keine',t:'reicht im Pulver',kg:0,halt:0},{n:'Harscheisen',p:119,t:'Zacken für harten Schnee und steile Querungen',kg:.42,halt:1}]],
+ ['bind','Bindung',[{n:'Standard',t:'Softboot, zwei Steighilfen',kg:1.55,steif:1},{n:'Carbon leicht',p:540,t:'ein halbes Kilo weniger an den Füßen',kg:1.05,steif:1.02},{n:'Freeride steif',p:420,t:'direkter in der Abfahrt, etwas schwerer',kg:1.75,steif:1.12}]],
+ ['stock','Stöcke',[{n:'Zweiteilig',t:'einfach und robust',kg:.52,schub:1},{n:'Dreiteilig Carbon',p:139,t:'leicht, verschwindet ganz am Rucksack',kg:.38,schub:1.08}]]];
 /* Regler am eigenen Board: Laenge, Mitte, Winkel vorne und hinten, Standbreite, Position */
 const REGLER=[['l','Länge',-6,6,' cm'],['b','Breite',-10,14,' mm'],['wv','Winkel vorne',-6,63,'°'],['wh','Winkel hinten',-21,60,'°'],['st','Standbreite',44,62,' cm'],['po','Position',-30,60,' mm']];
 const grundW=B=>B.k=='rc'?{wv:54,wh:48,st:47}:B.k=='fs'?{wv:15,wh:-12,st:56}:B.k=='fr'?{wv:18,wh:3,st:54}:B.k=='sp'?{wv:18,wh:0,st:54}:{wv:15,wh:-6,st:55};
@@ -112,4 +118,4 @@ const FEST={},merk=(k,f)=>FEST[k]||=f(),
 /* Material mit Schnee darauf, wie bei den Ski */
 const matBunt=(u,r=.62,me=.05)=>AUSR.belegt(new THREE.MeshStandardMaterial({vertexColors:true,roughness:r,metalness:me}),u,{art:'bunt'}),
  matDeck=(B,u,f)=>biegbar(AUSR.belegt(new THREE.MeshStandardMaterial({map:bild(B,f),roughness:.32}),u,{art:'bild',dick:.8}));
-return{L:L_,ART,PROFIL,KANTE,REGLER,MARKE,grundW,mitM,form,netz,bild,fuss,schaft,weich,platte,matBunt,matDeck,Bau_}})();
+return{L:L_,TOUR,ART,PROFIL,KANTE,REGLER,MARKE,grundW,mitM,form,netz,bild,fuss,schaft,weich,platte,matBunt,matDeck,Bau_}})();

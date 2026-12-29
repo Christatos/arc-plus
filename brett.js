@@ -15,9 +15,9 @@ const STILE={
  fs:{n:'Freestyle',t:'verspielt, dreht und springt leicht',kant:49,halt:.93,rate:1.05,knick:.22,drift:1.4,dreh:1.2,pop:1.22,folgt:.9,tuck:1.05}};
 const HALT_P={camber:1,nose:.97,hybrid:.94,rocker:.87},POP_P={camber:1.06,nose:1,hybrid:.96,rocker:.86},SCHW_P={camber:1,nose:.87,hybrid:.95,rocker:.82};
 /* hilfe: faengt leichtes Verkanten ab und trimmt im Tiefschnee von selbst */
-const STD={sport:'brett',b:0,m:{},stil:'am',goofy:0,hilfe:1,fell:1,harsch:0,bind:0,stock:1,kauf:['b0'],f:{}};
+const STD={sport:'brett',b:0,m:{},stil:'am',goofy:0,hilfe:1,fell:0,harsch:0,bind:0,stock:0,kauf:['b0'],f:{}};
 const pruef=w=>{const o=JSON.parse(JSON.stringify(STD));if(!w||typeof w!='object')return o;if(w.sport=='ski')o.sport='ski';const N=BRETTER.L.length;if(Number.isInteger(w.b)&&w.b>=0&&w.b<N)o.b=w.b;if(STILE[w.stil])o.stil=w.stil;
- for(const k of['goofy','hilfe','harsch'])if(w[k]===0||w[k]===1)o[k]=w[k];for(const[k,n]of[['fell',3],['bind',2],['stock',2]])if(Number.isInteger(w[k])&&w[k]>=0&&w[k]<n)o[k]=w[k];
+ for(const k of['goofy','hilfe','harsch'])if(w[k]===0||w[k]===1)o[k]=w[k];for(const[k,n]of[['fell',3],['bind',3],['stock',2]])if(Number.isInteger(w[k])&&w[k]>=0&&w[k]<n)o[k]=w[k];
  if(Array.isArray(w.kauf))o.kauf=[...new Set(['b0',...w.kauf.filter(x=>typeof x=='string'&&/^[a-z]+\d{1,3}$/.test(x))])].slice(0,200);
  if(w.m&&typeof w.m=='object')for(const i in w.m){const q=w.m[i],B=BRETTER.L[i];if(!B||!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of BRETTER.REGLER)if(Number.isFinite(q[k]))z[k]=cl(Math.round(q[k]),a,b);o.m[i]=z}
  if(w.f&&typeof w.f=='object')for(const i in w.f){const q=w.f[i];if(BRETTER.L[i]&&Array.isArray(q)&&q.length==3&&q.every(x=>/^#[0-9a-f]{6}$/i.test(x)))o.f[i]=q}return o};
