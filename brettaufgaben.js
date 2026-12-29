@@ -18,6 +18,8 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
   else{zi=cl(Math.atan(q.om*v/G_),-.95,.95);kz=Math.sign(zi)*Math.min(S.kT,Math.abs(zi)*1.12+.05*sm(.03,.12,Math.abs(zi)))}
   F.nei+=(zi-F.nei)*we(q.lieg?.16:.14);F.kap+=(kz-F.kap)*we(.10);F.knick=F.kap-F.nei;F.dn=dt?cl((F.nei-n0)/dt,-6,6):0;F.omY=ru?0:cl(q.om,-1.6,1.6);F.lx=ru?0:cl(q.om*.7,-1,1);F.landT=9;F.vo=.5;F.pr=0;F.N=1;F.melden(ru?0:v);
   for(let r=Math.min(dt,.1);r>0;r-=1/120)F.federn(Math.min(r,1/120),0,0);const B=F.bild(dt);f.zeige(B.o,B.basis);f.g.visible=true},
+ /* wie schnell sich die Fahrtrichtung dreht. Beim Querstellen dreht sich nur das Board, das verschuettet nichts */
+ bogen(l,F,dt){const w=Math.atan2(F.v[0],F.v[1]),d=l.bw==null||!dt||F.tempo()<1.5?0:wick(w-l.bw)/dt;l.bw=w;return l.bo=mix(l.bo||0,cl(d,-3,3),Math.min(1,(dt||0)*12))},
  /* Countdown im Rennen: quer stehen, kurz vor dem Start in die Falllinie drehen */
  start(F,psi,cd){F.yaw=psi-F.tz*1.35*sm(.6,1.25,cd);F.d=1;F.nei*=.9;F.kap*=.9;F.knick=F.kap-F.nei;F.omY=0;F.steht=false;F.wartet=false;F.ds=0;F.um_=null;F.melden(0);F.psi=psi;F.gw=wick(F.yaw-psi)},
  /* am Lift: im Sessel haengt das Board am vorderen Fuss, am Buegel steht er seitlich. Gleiche Haltung wie beim Spieler (brettfuss.js) */
@@ -44,5 +46,8 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
   /* oben geht es gleich mit der Nose voraus weiter */const ob=S.oben;S.oben=function(){ob.call(this);const F=SP.F;if(F?.brett&&this.nr){F.yaw=Math.atan2(F.v[0],F.v[1]);F.d=1;F.melden(F.tempo())}};
   const n=()=>an()?'Snowboardschule':'Skischule',f=S.fertig;S.fertig=function(){f.call(this);const e=$('sET');if(e.textContent.endsWith('schule beendet'))e.textContent=n()+' beendet'};
   const z=HAUS.zeig;HAUS.zeig=function(){z.call(this);$('cSch').querySelector('b').textContent=n()+', 5 Minuten';$('hSch').textContent=n()+', 5 Minuten';$('schu').setAttribute('aria-label',n())}}
+ /* Fast stehen geblieben und quer oder bergauf im Hang: wer dann nach vorne oder zur Falllinie drueckt, springt wie beim Losfahren hinein.
+    Vorher kroch das Board dort mit Schrittempo quer weiter und drehte nicht. Ueber 5 km/h bleibt alles, wie es ist */
+ {const P=Brett.prototype,s=P.schritt;P.schritt=function(dt,E){const v=this.tempo();if(v<1.4&&!this.air&&!(this.sturz>0)&&!this.steht&&!this.schiene&&!this.wartet&&!this.um_&&!this.fertig&&!this.laden&&E.y>-.04){const n=this.n,hs=Math.hypot(n[0],n[1]),fa=Math.atan2(n[0],n[1]),ab=wick(fa-this.yaw-(this.d<0?Math.PI:0));this.zaeh=hs>.10&&Math.abs(ab)>.9&&(E.y>.2||Math.abs(E.x)>.4&&Math.sign(E.x)==Math.sign(ab))?(this.zaeh||0)+dt:0;if(this.zaeh>.4){this.zaeh=0;this.um_={t:0,z:fa+cl(E.x,-1,1)*.5+(this.d<0?Math.PI:0)};this.hopT=.5}}else this.zaeh=0;return s.call(this,dt,E)}}
  /* Schanzen aus Schnee werfen auch das Board */GESCHICHTE.schanz(Brett.prototype);
  return o})();
