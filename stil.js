@@ -4,9 +4,10 @@
 const STIL=(()=>{
 const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Handabstand','eng','weit'],['av','Hände nach vorne','nah','weit vorne'],['ae','Ellbogen','angelegt','ausgestellt'],['po','Stöcke','flach','steil'],['lo','Armbewegung','ruhig','locker']]],
  ['Körper',[['kn','Knie','aufrecht','tief'],['ob','Oberkörper','aufrecht','vorgebeugt'],['hu','Hüftknick','wenig','stark']]],
+ ['Carven auf der Piste',[['ca','Schräglage','gemäßigt','extrem'],['ch','Innere Hand','am Körper','am Schnee']]],
  ['Schulterachse und Hüftachse',[['sk','Schulter neigen','in den Schwung','parallel zum Hang'],['ta','Schulter drehen','mit den Ski','talwärts'],['hk','Hüfte neigen','in den Schwung','parallel zum Hang'],['hd','Hüfte drehen','mit den Ski','talwärts']]]];
 const K=REGLER.flatMap(g=>g[1].map(r=>r[0]));
-const VORLAGEN=[['Ausgewogen',{},50],['Locker',{ah:28,aw:62,av:42,ae:46,po:40,lo:92,kn:40,ob:36,hu:42,sk:42,ta:45},54],['Sportlich',{ah:62,aw:54,av:72,ae:58,po:48,lo:22,kn:70,ob:68,hu:78,sk:66,ta:74,hk:56,hd:62},60],['Freestyle',{ah:46,aw:86,av:44,ae:74,po:62,lo:78,kn:64,ob:26,hu:38,sk:36,ta:34},84],['Alte Schule',{ah:70,aw:30,av:60,ae:30,po:72,lo:16,kn:30,ob:32,hu:64,sk:70,ta:84,hd:30},8]];
+const VORLAGEN=[['Ausgewogen',{},50],['Locker',{ah:28,aw:62,av:42,ae:46,po:40,lo:92,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},54],['Sportlich',{ah:62,aw:54,av:72,ae:58,po:48,lo:22,kn:70,ob:68,hu:78,ca:82,ch:70,sk:66,ta:74,hk:56,hd:62},60],['Freestyle',{ah:46,aw:86,av:44,ae:74,po:62,lo:78,kn:64,ob:26,hu:38,sk:36,ta:34},84],['Alte Schule',{ah:70,aw:30,av:60,ae:30,po:72,lo:16,kn:30,ob:32,hu:64,ca:0,ch:0,sk:70,ta:84,hd:30},8]];
 const sauber=s=>{const o={};if(s&&typeof s=='object')for(const k of K){const x=s[k];if(Number.isFinite(x)&&Math.round(x)!=50)o[k]=Math.round(cl(x,0,100))}return Object.keys(o).length?o:null};
 const w=k=>((RENN.w?.st?.[k]??50)-50)/50;
 /* g: wie stark, je nachdem was er gerade tut. phi Neigung im Schwung */
@@ -21,7 +22,7 @@ function haltung(h,g,phi,arme){if(g<.01&&arme<.01||!RENN.w?.st)return h;h=h.slic
  return h}
 /* ---- Vorschau: eine eigene Fahrt auf einem gedachten, glatten Hang. Gezeichnet wird sie dort, wo der Fahrer im Menue steht ---- */
 const V={art:'lang',lang:false,F:null,t:0,q:0};
-const BEWEG=[['gerade','Gerade'],['lang','Lang'],['kurz','Kurz'],['sprung','Sprung'],['steh','Stehen']];
+const BEWEG=[['gerade','Gerade'],['lang','Lang'],['kurz','Kurz'],['carv','Carven'],['sprung','Sprung'],['steh','Stehen']];
 function start(){const m=.34,T=Object.create(SP.T),n=nrm([0,m,1]),D={start:{p:[0,0,0],psi:0},hoehe:(x,y)=>-m*y,normal:()=>n,hindernis:()=>null,wand:()=>null,schnee:()=>0,tief:1,rennen:false,spass:null,antauchen:false,fels:null,belag:()=>[0,0],weiter:null,netz:null};for(const k in D)Object.defineProperty(T,k,{value:D[k],writable:true,configurable:true});
  const F=V.F=new Fahrt(T,'fr');F.S=fahrwerte('fr');F.wartet=false;F.v=[0,11,-m*11];F.n=F.nB=n;V.m=m;V.n=n;V.rest=V.t=0;V.bg=0}
 /* Platz: ein paar Meter vor dem Start, damit kein Starttor im Bild steht */
@@ -37,13 +38,15 @@ let G=null;function skelett(o,W){if(!G){G={g:new THREE.Group(),n:[]};const st=ne
 const aus=()=>{V.F=null;if(G)G.g.visible=false};
 function vorschau(dt){const fig=SP.fig;if(!SP.F||!fig)return;const S=ort();if(!V.F||V.F.S0!==KLEID&&V.F.S0)start();V.F.S0=KLEID;const F=V.F,d=dt*(V.lang?.3:1);V.rest=Math.min(.1,V.rest+d);
  while(V.rest>=1/120){V.rest-=1/120;V.t+=1/120;const t=V.t,A=V.art,z=t%3.4,E={x:0,y:0,kante:0,sprung:false};
-  if(A=='lang')E.x=.78*Math.sin(t*1.75);else if(A=='kurz')E.x=.82*Math.sin(t*3.3);else if(A=='sprung')E.sprung=z>.7&&z<1.35;else if(A=='steh'){E.y=-1}
-  if(A!='steh'){E.x=cl(E.x-F.psi*.35,-1,1);const v=F.tempo(),f=1+cl((11/Math.max(v,.5)-1),-.5,2)*.02;F.v=mul(F.v,f);if(v<1.5&&!F.air)F.v=mul(nrm([Math.sin(F.psi),Math.cos(F.psi),-V.m*Math.cos(F.psi)]),3)}
+  if(A=='lang')E.x=.78*Math.sin(t*1.75);else if(A=='kurz')E.x=.82*Math.sin(t*3.3);else if(A=='carv'){E.x=cl(1.9*Math.sin(t*1.9),-1,1);E.kante=.35}else if(A=='sprung')E.sprung=z>.7&&z<1.35;else if(A=='steh'){E.y=-1}
+  if(A!='steh'){E.x=cl(E.x-F.psi*.35,-1,1);const v=F.tempo(),f=1+cl(((A=='carv'?17.5:11)/Math.max(v,.5)-1),-.5,2)*.02;F.v=mul(F.v,f);if(v<1.5&&!F.air)F.v=mul(nrm([Math.sin(F.psi),Math.cos(F.psi),-V.m*Math.cos(F.psi)]),3)}
   F.schritt(1/120,E);if(F.sturz||!F.p.every(isFinite)){const a=V.art;start();V.art=a;return}F.ereignis=null;F.stiche.length=0;if(F.p[1]>4e3)F.p=[0,0,F.p[2]+V.m*F.p[1]]}
  const b=F.bild(d);F.stiche.length=0;/* vom gedachten Hang auf den Schnee unter dem Fahrer */
  const n=V.n,ey=nrm([0,1,-V.m]),N=S.n||[0,0,1],s=Math.sin(S.psi),c=Math.cos(S.psi),f=nrm(sub([s,c,0],mul(N,s*N[0]+c*N[1]))),r=crs(f,N),M=a=>add(add(mul(r,a[0]),mul(f,dot(a,ey))),mul(N,dot(a,n)));
  const h=(F.p[2]-F.T.hoehe(F.p[0],F.p[1]))*n[2],o=sub(b.basis[3],F.p),B=[M(b.basis[0]),M(b.basis[1]),M(b.basis[2]),add(add(S.p,M(o)),mul(N,h))];
  const kt=F.air?0:Math.abs(F.om||0)/Math.max(F.tempo(),4);for(const k of'LR'){const l=b.o.leg[k];V.bg+=(cl(kt/Math.max(.4,Math.abs(Math.sin(l.e||0))),0,.13)-V.bg)*Math.min(1,d*7);l.bg=V.bg}
  const W=q=>add(add(B[3],mul(B[0],q[0])),add(mul(B[1],q[1]),mul(B[2],q[2])));fig.lebt(d);fig.zeige(b.o,B);stockSchatten(b.o,W);if(V.gel){skelett(b.o,W);V.wt=(V.wt||0)+dt;const e=document.getElementById('pAchs');if(e&&V.wt>.12){V.wt=0;e.children[0].lastChild.textContent=` ${V.w[0][0]}° geneigt, ${V.w[0][1]}° gedreht`;e.children[1].lastChild.textContent=` ${V.w[1][0]}° geneigt, ${V.w[1][1]}° gedreht`}}else if(G)G.g.visible=false}
-return{V,BEWEG,start,ort,aus,vorschau,REGLER,K,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
+/* Carven: Schraeglage -1 gemaessigt, 0 normal, 1 liegt er ganz drin. Hand 0 am Koerper bis 1 am Schnee. Mit Rennski zaehlt die normale Haltung */
+const carv=k=>{if(k!='fr')return[0,.3];const h=(RENN.w?.st?.ch??50)/100;return[w('ca'),h<.5?h*.6:.3+(h-.5)*1.4]};
+return{V,BEWEG,carv,start,ort,aus,vorschau,REGLER,K,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
  passt:([,v,b])=>RENN.w.br==b&&JSON.stringify(sauber(v))==JSON.stringify(sauber(RENN.w.st))}})();
