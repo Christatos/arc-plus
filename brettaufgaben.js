@@ -36,8 +36,8 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
  zurueck(){if(o.merk==null)return;BRETT.w.b=o.merk;o.merk=null;o.frisch()},
  frisch(){BRETT.neu();if(SP.F?.brett&&!LADER.an){ankleiden('fr');SP.F.hf=null}},
  /* ---- Zielwerte: das Board ist geradeaus und zwischen den Toren etwas langsamer. Die Medaillen sind dadurch gleich schwer ---- */
- TEMPO:.80,ziel(m){if(!an())return m;return m.amB||=(()=>{const q={...m},z=x=>Math.round(x*1.12/5)*5;if(m.uhrz&&m.tat!='bahn')q.uhrz=z(m.uhrz);if(m.gz_)q.gz_=z(m.gz_);if(m.gold)q.gold=m.gold.map(x=>Math.round(x*11.2)/10);if(m.text)q.text=o.text(m.text,m,q);if(m.nein)q.nein=o.text(m.nein,m,q);return q})()},
- text(t,m,q){t=t.replace('Echte Skitour','Echte Splitboard-Tour').replace('eine Skitour','eine Splitboard-Tour').replace('auf den Ski bleiben','auf dem Board bleiben');if(m&&q&&m.uhrz&&m.uhrz!=q.uhrz)t=t.replace(m.uhrz+' Sekunden',q.uhrz+' Sekunden');return t}};
+ TEMPO:.80,ziel(m){if(!an())return m;return m.amB||=(()=>{const q={...m},z=x=>Math.round(x*1.12/5)*5;if(m.uhrz&&m.tat!='bahn')q.uhrz=z(m.uhrz);if(m.gz_)q.gz_=z(m.gz_);if(m.tat=='tore'){q.gr=[13,15,17];q.ab=13}if(m.gold)q.gold=m.gold.map(x=>Math.round(x*11.2)/10);if(m.text)q.text=o.text(m.text,m,q);if(m.nein)q.nein=o.text(m.nein,m,q);return q})()},
+ text(t,m,q){t=t.replace('Echte Skitour','Echte Splitboard-Tour').replace('eine Skitour','eine Splitboard-Tour').replace('auf den Ski bleiben','auf dem Board bleiben');if(m&&q&&m.uhrz&&m.uhrz!=q.uhrz)t=t.replace(m.uhrz+' Sekunden',q.uhrz+' Sekunden');if(q?.gr)t=t.replace(/15 Tore/,'13 Tore');return t}};
  /* gespeichert wird immer das eigene Board, nie das geliehene */
  BRETT.merk=()=>speich.setz('brett',o.merk==null?BRETT.w:{...BRETT.w,b:o.merk});
  {const t=takt;takt=function(dt){t(dt);if(o.merk==null)return;const G=GESCHICHTE;if(G.lauft()!=null||G.tep||G.L){o.zeit=performance.now();if(o.sag&&SP.z=='faehrt'&&!(SP.rufT>0)){o.sag=false;ruf('Leih-Splitboard','für den Aufstieg, danach bekommst du dein Board zurück')}return}if(LADER.an||SPLIT.an||LIFT.l||FUSS.an||performance.now()-o.zeit<4000)return;o.zurueck()}}
@@ -46,8 +46,9 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
   /* oben geht es gleich mit der Nose voraus weiter */const ob=S.oben;S.oben=function(){ob.call(this);const F=SP.F;if(F?.brett&&this.nr){F.yaw=Math.atan2(F.v[0],F.v[1]);F.d=1;F.melden(F.tempo())}};
   const n=()=>an()?'Snowboardschule':'Skischule',f=S.fertig;S.fertig=function(){f.call(this);const e=$('sET');if(e.textContent.endsWith('schule beendet'))e.textContent=n()+' beendet'};
   const z=HAUS.zeig;HAUS.zeig=function(){z.call(this);$('cSch').querySelector('b').textContent=n()+', 5 Minuten';$('hSch').textContent=n()+', 5 Minuten';$('schu').setAttribute('aria-label',n())}}
- /* Fast stehen geblieben und quer oder bergauf im Hang: wer dann nach vorne oder zur Falllinie drueckt, springt wie beim Losfahren hinein.
-    Vorher kroch das Board dort mit Schrittempo quer weiter und drehte nicht. Ueber 5 km/h bleibt alles, wie es ist */
- {const P=Brett.prototype,s=P.schritt;P.schritt=function(dt,E){const v=this.tempo();if(v<1.4&&!this.air&&!(this.sturz>0)&&!this.steht&&!this.schiene&&!this.wartet&&!this.um_&&!this.fertig&&!this.laden&&E.y>-.04){const n=this.n,hs=Math.hypot(n[0],n[1]),fa=Math.atan2(n[0],n[1]),ab=wick(fa-this.yaw-(this.d<0?Math.PI:0));this.zaeh=hs>.10&&Math.abs(ab)>.9&&(E.y>.2||Math.abs(E.x)>.4&&Math.sign(E.x)==Math.sign(ab))?(this.zaeh||0)+dt:0;if(this.zaeh>.4){this.zaeh=0;this.um_={t:0,z:fa+cl(E.x,-1,1)*.5+(this.d<0?Math.PI:0)};this.hopT=.5}}else this.zaeh=0;return s.call(this,dt,E)}}
+ /* Fast stehen geblieben, quer oder bergauf im Hang: wer dann zur Falllinie oder nach vorne drueckt, springt wie beim Losfahren hinein,
+    wer nur zur Seite drueckt, dreht mit kleinen Huepfern wie im Stand. Vorher kroch das Board dort weiter und reagierte nicht. Ueber 5 km/h bleibt alles, wie es ist */
+ {const P=Brett.prototype,s=P.schritt;P.schritt=function(dt,E){const v=this.tempo();if(v<1.4&&!this.air&&!(this.sturz>0)&&!this.steht&&!this.schiene&&!this.wartet&&!this.um_&&!this.fertig&&!this.laden&&E.y>-.04){const n=this.n,hs=Math.hypot(n[0],n[1]),fa=Math.atan2(n[0],n[1]),dr=this.d<0?Math.PI:0,ab=wick(fa-this.yaw-dr),x=Math.abs(E.x)>.4?Math.sign(E.x):0,tal=hs>.10&&Math.abs(ab)>.9&&(x?x==Math.sign(ab):E.y>.2),dreh=!tal&&x&&v<.9;
+   this.zaeh=tal||dreh?(this.zaeh||0)+dt:0;if(this.zaeh>.4){this.zaeh=0;this.um_={t:0,z:tal?fa+cl(E.x,-1,1)*.5+dr:this.yaw+x*.9};this.hopT=.5}}else this.zaeh=0;return s.call(this,dt,E)}}
  /* Schanzen aus Schnee werfen auch das Board */GESCHICHTE.schanz(Brett.prototype);
  return o})();
