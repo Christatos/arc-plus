@@ -88,7 +88,7 @@ Brett.prototype.pose=function(dt,Z){const S=this.S,tz=this.tz,v=this.tempo(),rc=
  return p};
 /* Hoppeln: aufs Tail zuruecklehnen, die Nose kommt hoch, vom gebogenen Tail nach vorne abspringen, auf der Nose landen und durchfedern. s ist das Ende, das vorausfaehrt */
 Brett.prototype.hopBild=function(P,L2){const A=sm(0,.7,this.hopA),u=this.hopP,s=this.d,lad=sm(.02,.26,u)*(1-sm(.33,.45,u)),fl=u>.36&&u<.80?Math.sin(Math.PI*(u-.36)/.44):0,q=cl((u-.36)/.44,0,1),land=sm(.74,.84,u)*(1-sm(.88,1.0,u)),zug=sm(.32,.42,u)*(1-sm(.46,.66,u)),
- vorn=(.33*lad+fl*mix(.26,-.20,q)-.11*land)*A,hoch=.21*fl*A,auf=Math.sin(Math.abs(vorn))*L2*(1-Math.min(1,fl*3))*.86;
+ vorn=(.33*lad+fl*mix(.26,-.20,q)-.11*land)*A,hoch=(.21+.07*(this.tbA||0))*fl*A,auf=Math.sin(Math.abs(vorn))*L2*(1-Math.min(1,fl*3))*.86;
  P[1]+=s*(-.19*lad+.05*zug+.09*fl+.10*land)*A;P[2]+=(-.15*lad+.09*zug+.10*fl-.13*land)*A+auf*.45;P[0]-=.03*lad*A;P[4]+=(12*lad-9*zug+7*land)*A;P[8]+=(17*lad-13*zug+10*land)*A;P[6]+=s*(-10*lad+7*zug+4*land)*A;P[10]+=s*(-7*lad+6*zug)*A;
  /* die Arme holen Schwung: hinunter und zurueck, dann nach vorne oben */const sw=(-.9*lad+1.0*zug+.75*fl)*A;for(const i of[15,18]){P[i+2]+=.20*sw;P[i+1]+=.05*sw}P[15]-=.07*fl*A;P[18]+=.07*fl*A;P[7]+=s*(13*lad-12*zug-6*fl)*A;P[3]+=s*(5*lad-5*zug)*A;P[33]+=.05*lad*A;P[34]-=.05*lad*A;
  return[s*vorn,hoch+auf,(.10*lad+.06*land)*A,hoch]};
