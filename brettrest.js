@@ -5,7 +5,7 @@
 /* Eingaben: auf der Schiene gelten die Griffe wie am Schnee */
 const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=false;try{return li(dt)}finally{F.air=true}};
 /* ---- Bunnyhops im Flachen kommen von selbst. Beim Lift, vor dem Geschaeft und vor der Huette schiebt er nicht an ---- */
-{const t=takt;takt=function(dt){if(istB())SP.F.ruhe_=!!(LIFT.nah||window.LADEN?.nah||window.EINK?.nah);t(dt);const F=SP.F;if(!istB()||SP.z!='faehrt'||FUSS.an||LIFT.l||F.sturz||F.air)return;
+{const t=takt;takt=function(dt){if(istB())SP.F.ruhe_=!!(LIFT.nah||window.LADEN?.nah||window.EINK?.nah);t(dt);const F=SP.F;if(!istB()||SP.z!='faehrt'||FUSS.an||LIFT.l&&!LIFT.l.tour||F.sturz||F.air)return;
  if(F.hopL){TON.schlag(.10*F.hopL);rumpel(PJ,.10*F.hopL,45);F.hopL=0}
  /* beim Abspringen schleudert das Tail Schnee nach hinten */if(F.hopS){if(F.tempo()>1){const V=F.tempo(),v=nrm(F.v),q=[v[1],-v[0],0],L=.66,z=Math.random,n=Math.round((grob?12:22)*F.hopS*(.6+sm(2,11,V)));for(let i=0;i<n;i++){const s=z()-.5,k=2+3.2*z();GI.brocken([F.p[0]-v[0]*L+q[0]*s*.3,F.p[1]-v[1]*L+q[1]*s*.3,F.p[2]-v[2]*L+.05],[F.v[0]*.55+q[0]*s*3,F.v[1]*.55+q[1]*s*3,F.v[2]*.5+k*.75],.014+.04*z()**2)}}F.hopS=0}}}
 /* eigene Bestzeiten und Bestwerte */

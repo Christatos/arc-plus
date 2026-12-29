@@ -5,7 +5,7 @@
 {const istB=()=>!!SP.F?.brett,W=Math.sin,fr_=(x,y,z)=>({M:[0,1,2].map(i=>[x[i],y[i],z[i]])}),aus=(f,u)=>{f=nrm(f);const n=nrm(crs(f,u)),z=crs(n,f);return{M:[0,1,2].map(i=>[n[i],f[i],z[i]]),n,f,e:0}};
 /* Board aus seiner Laengsachse und Oberseite */
 const bm=(Y,Z)=>{Y=nrm(Y);const X=nrm(crs(Y,Z)),Q=crs(X,Y);return[0,1,2].map(i=>[X[i],Y[i],Q[i]])};
-const lb=LIFT.bild;LIFT.bild=function(dt){const b=lb.call(this,dt),F=SP.F;if(!istB())return b;const S=F.S,tz=F.tz,V=tz>0?'L':'R',H=tz>0?'R':'L',t=SP.tz,o=b.o,wv=S.B.wv*BH.D;
+const lb=LIFT.bild;LIFT.bild=function(dt){const b=lb.call(this,dt),F=SP.F;if(!istB()||this.l?.tour)return b;const S=F.S,tz=F.tz,V=tz>0?'L':'R',H=tz>0?'R':'L',t=SP.tz,o=b.o,wv=S.B.wv*BH.D;
  if(this.l.art=='schlepp'){/* seitlich am Buegel, das Board zeigt bergauf, der Buegel liegt hinter dem vorderen Oberschenkel */
   const P=BH.P([-.03,-.05,.95],[56,3,0,-3],[44,5,0,-4],[4+14*W(t*.45),1,0,0],[-.12,.30,-.16],[.16,.16,-.42],[-.6,-.6,-.4],[.5,-.75,-.3]);P[2]+=.012*W(t*1.7);P[1]+=.012*W(t*1.1);let h=BH.zuH(P);if(tz<0)h=spiegel(h);
   const M=bm([0,1,0],[0,0,1]),c=[0,0,0],hint=BH.fussB(M,c,S,tz,false);/* der hintere Fuss steht vor seiner Bindung auf dem Board */hint.cen=add(hint.cen,[0,.10,.022]);
