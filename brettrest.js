@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Snowboard: alles rundherum ----------
-   Steuerungshilfe, Bestzeiten, Film, Freunde. Auftraege, Skischule und Streif bleiben auf Ski und wechseln von selbst */
+   Steuerungshilfe, Bestzeiten, Film, Freunde. Nur die Streif bleibt auf Ski */
 {const istB=()=>!!SP.F?.brett;
 /* Eingaben: auf der Schiene gelten die Griffe wie am Schnee */
 const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=false;try{return li(dt)}finally{F.air=true}};
@@ -12,16 +12,9 @@ const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=
 {const l=speich.lies,s=speich.setz,k_=k=>/^(best|punkte)-/.test(k)&&(istB()||!SP.F&&BRETT.w?.sport=='brett')?k+'-brett':k;speich.lies=function(k,d){return l.call(speich,k_(k),d)};speich.setz=function(k,v){return s.call(speich,k_(k),v)}}
 /* Jubel: der Ski-Flip braucht Ski */
 {const f=JUBEL.flip,g=JUBEL.gut;JUBEL.flip=function(z){if(istB()){if(z)SP.ende=.5;return}return f.call(this,z)};if(g)JUBEL.gut=function(){return istB()?false:g.call(this)}}
-/* Auf Ski umsteigen, solange etwas laeuft, das es am Snowboard noch nicht gibt */
-let grund='',weg=false,seit=0;const aufSki=g=>{if(!istB())return;grund=g;weg=false;seit=performance.now();BRETT.sperre=true;SP.F=null;ladeSki(SP.T.rennen?wS:'fr');ruf(g=='schule'?'Skischule':'Auftrag','geht vorerst nur auf Ski')};
-const zurueck=()=>{if(!grund)return;/* erst wenn es wirklich losgegangen ist: das Laden davor passiert noch im Menue */if(SP.z!='menu'&&!LADER.an)weg=true;if(!weg&&performance.now()-seit<45000)return;const G=window.GESCHICHTE;if(grund=='schule'?SCHULE.an||SCHULE.laeuft||SP.z!='menu':G?.laeuft||G?.tep||G?.lauft?.()!=null||SP.z!='menu')return;grund='';BRETT.sperre=false;SP.F=null;if(SP.T&&!LADER.an)ladeSki(wS)};
-document.addEventListener('click',e=>{if(e.target.closest?.('#aSs,#exA,#gBuch [data-m]')&&istB())aufSki('auftrag')},true);
-/* wer mitten im Auftrag auf der Startseite Snowboard waehlt, bricht den Auftrag ab */
-BRETT.nurSki=()=>!!grund;{const sp=BRETT.sport;BRETT.sport=function(s){if(!grund||SP.z!='menu')return sp(s);const G=window.GESCHICHTE;try{if(G?.lauft?.()!=null)G.abbruch()}catch(e){}if(G?.laeuft||G?.tep)G.aus?.();grund='';BRETT.sperre=false;if(SP.z!='menu')zustand('menu');if(BRETT.w.sport!=s)return sp(s);SP.F=null;if(SP.T&&!LADER.an)ladeSki(s=='brett'?'fr':wS)}}
-if(window.SCHULE?.start){const s=SCHULE.start;SCHULE.start=function(...a){aufSki('schule');return s.apply(this,a)}}
+/* Geschichten, Aufgaben, Challenges und Skischule gehen am Snowboard: brettaufgaben.js */BRETT.nurSki=()=>false;
 /* Fahrstil-Seite: die Vorschau dort ist fuer Ski */
 {const z=zeichne;zeichne=function(dt){if(istB()&&SP.z=='menu'&&HAUS.seite=='profil'){const s=HAUS.seite;HAUS.seite='profil ';try{return z(dt)}finally{HAUS.seite=s}}return z(dt)}}
-{const t=takt;takt=function(dt){t(dt);if(grund)zurueck()}}
 /* ---- Steuerungshilfe ---- */
 const W={'Nose Butter':'Nosepress, dabei drehen','Nose Butter mit Sprung':'Aus dem Press abspringen','Powerslide':'Tailpress, dabei drehen','Spread Eagle':'Method','Daffy':'Japan','Umdrehen':'Umdrehen auf Switch','Ski ab- und anschnallen':'Board ab- und anschnallen','Luft: Drehung':'Luft: Drehung (beim Laden ausholen)','Stärker aufkanten':'Mehr aufkanten, carven'},Z={'Ski ab, Ski an':'Board ab, Board an'},WEG=['Ski umtragen: Schulter, Rucksack','Streif: Sprung drücken','Antauchen','Lenkhilfe auf der Streif'];
 $('tab').insertAdjacentHTML('beforeend','<tr data-br hidden><th scope="row">Bunnyhops im Flachen</th><td>von selbst, Stick zurück hält an</td><td>von selbst, S hält an</td><td>von selbst, Stick zurück hält an</td></tr><tr data-br hidden><th scope="row">Rails und Boxen</th><td>Ollie hinauf, linker Stick stellt quer, rechter Stick drückt auf Nose oder Tail</td><td>Leertaste hinauf, A / D quer, G Nose, M Tail</td><td>Sprung hinauf, Stick seitlich stellt quer</td></tr>');
