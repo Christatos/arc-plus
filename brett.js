@@ -70,10 +70,11 @@ class Brett extends Fahrt{
   /* ---- Was der Fahrer will: Querbeschleunigung a, daraus Lage und Kante ---- */
   const kLim=si=>(si==tz?S.kT:S.kH)*mix(.8,1,K),Rk=S.R*Math.cos(kLim(Math.sign(lenk*d)||1))*1.04,Rm=mix(2.8,mix(S.R*1.3,Rk,K),sm(3.2,8.5,v)),kM=kLim(Math.sign(lenk*d)||1),
    aM=Math.min(v*2.7,v*v/Rm,gn*Math.tan(Math.min(kM,1.18)),gn*mix(SN.mu*S.halt*Math.sin(kM)**.8*.74,9,pf))*mix(1,.88,pf)*(1-.42*this.H*(1-K)),gr_=br>.04?1:1-.62*sm(.6,2,this.rutsch)*sm(3,6,v),gc=dot(gT,q),a=lenk*d*aM*(1-.55*wd*(br>.04?1:0))*(1-.85*Math.min(1,pr*1.6)),/* das Board dreht so schnell, wie der Koerper schon in der Kurve liegt */wz=mix(lenk*aM*gr_,(gn*Math.tan(cl(this.nei,-1.25,1.25))+gc)*d,sm(3.5,7,v)*(lenk*d*this.nei<0?.12:.78)*(1-wd))/Math.max(v,1.7),aF=a-gc,si=Math.sign(aF)||1,t=Math.abs(aF)/gn,km=kLim(si),Rz=v*v/Math.max(Math.abs(a),.04);
-  let kS=si*Math.min(km,Math.max(Math.asin(cl((1.15*t/(SN.mu*S.halt))**1.25,0,.96)),Rz<S.R&&Math.sign(a)==si?Math.acos(cl(Rz/S.R,.12,1)):0,Math.atan(t)*.94,t>.03?.10*sm(.03,.10,t):0));if(pf>.2)kS=mix(kS,si*Math.min(km,Math.atan(t)*1.02),pf);
+  let kS=si*Math.min(km,Math.max(Math.asin(cl((1.15*t/(SN.mu*S.halt))**1.25,0,.96)),Rz<S.R&&Math.sign(a)==si?Math.acos(cl(Rz/S.R,.12,1)):0,Math.atan(t)*.94,t>.03?.10*sm(.03,.10,t):0));if(pf>.2)kS=mix(kS,si*Math.min(km,Math.atan(t)*1.02),pf);/* flacher als der Koerper liegt, steht das Board im Schwung nicht */if(kS*this.nei>0&&Math.abs(kS)>.04)kS=si*Math.max(Math.abs(kS),Math.min(km,Math.abs(this.nei)*.85*(1-sm(.6,1.2,Math.abs(vq)))));
   if(wd>.01){const w=Math.abs(vq)>.35?-Math.sign(vq):(this.ds||1)*d;kS=mix(kS,w*mix(.04,mix(.62,.80,K),br*(.25+.75*br))*(Math.abs(gz)>.1?.22+.78*sm(.3,.85,g/gz):1),wd)}
   if(this.um_)kS=0;kS*=1-Math.min(1,pr*1.5);
   /* die Kante auf der Seite, zu der das Board gerade rutscht, darf nicht in den Schnee */
+  /* Umkanten: zuerst dreht das Board flach in die neue Richtung, erst dann beisst die neue Kante */if(kS*vq>0&&wd<.5&&Math.abs(kS)>.05&&(hilfe||Math.abs(lenk)>.15))kS*=1-.82*sm(.03,.30,Math.abs(vq));
   const falsch=kS*vq>0&&Math.abs(vq)>.8&&Math.abs(kS)>.03;if(falsch&&(hilfe||this.landT<.5))kS=-Math.sign(vq)*.035;
   this.aI+=(this.F_/M-this.aI)*Math.min(1,dt*18);const lz=cl(Math.atan(mix(aF,this.aI,mix(aF*this.aI<0?.15:.5,.92,wd))/gn),-km-.06,km+.06)*sm(.2,1.4,v+(hs>.1?1:0)),w0=S.w0*(1-.22*pf)*(1-.14*sm(14,34,v))*(lz*tz<0?.94:1);
   this.dn+=(w0*w0*(lz-this.nei)-1.8*w0*this.dn)*dt;this.nei+=this.dn*dt;this.knick+=(cl(kS-this.nei,-.34,S.knick+(wd>.3?.3:0)*0)*(1)-this.knick)*Math.min(1,dt*S.kr);if(kS*this.nei>=0)this.knick=cl(this.knick,-Math.abs(this.nei)-.12,S.knick+.05);
@@ -88,7 +89,7 @@ class Brett extends Fahrt{
   this.rutsch=ru;
   /* Drehmoment aus Knien, Huefte und Oberkoerper */
   let Md;const Iz=S.Iz;if(this.um_)Md=cl(Iz*(44*wick(this.um_.z-this.yaw)-10*this.omY),-S.mom*3,S.mom*3);else if(pr>.25)Md=cl(Iz*9*(this.lx*5.0*Math.min(1,pr*1.2)*(1-.35*pf)-this.omY),-S.mom*2.4,S.mom*2.4);
-  else{const l=S.mom*(1+1.5*wd+.8*sm(6,2,v)+.9*sm(.45,1.6,this.rutsch));Md=cl(Iz*((br>.04?mix(34,62,br):24+20*wd)*wick(gz-g)+(br>.04?14:11)*(wz*(1-.6*wd)-this.omY)),-l,l)}
+  else{const l=S.mom*(1+1.5*wd+.8*sm(6,2,v)+.9*sm(.45,1.6,this.rutsch));Md=cl(Iz*((br>.04?mix(34,62,br):24+20*wd)*wick(gz-g)+(br>.04?14:lenk*d*this.nei<0?15:11)*(wz*(1-.6*wd)*(lenk*d*this.nei<0?1.35:1)-this.omY)),-l,l)}
   /* Beides auf einmal loesen (implizit), dann schwingt nichts auf, egal wie hart die Kante greift */
   const vf=vq+gc*dt,a11=M/dt+A,a22=Iz/dt+C+Iz*1.2,b1=M/dt*vf+D,b2=Iz/dt*this.omY+H1+Md,det=a11*a22-B1*B1,v1=(b1*a22-B1*b2)/det;this.omY=(a11*b2-B1*b1)/det;this.F_=M*(v1-vf)/dt;this.yaw+=this.omY*dt;
   let v2=add(add(this.v,mul(gT,dt)),mul(q,this.F_/M*dt));const vv=len(v2)||1e-6;

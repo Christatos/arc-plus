@@ -8,10 +8,10 @@ BRETT.an=(T=SP.T)=>BRETT.w.sport=='brett'&&!!T&&!T.rennen&&!BRETT.sperre;
 BRETT.merk=()=>speich.setz('brett',BRETT.w);
 BRETT.fertig=B=>B.k=='rc';
 /* Aus dem Freerider wird ein Snowboarder: Board statt Ski, Softboots, Bindungen, leere Haende */
-BRETT.zieh=fig=>{const w=BRETT.w,B=BRETTER.mitM(w.b,w.m?.[w.b]),t=fig.t,S=fig.schnee,f=w.f?.[w.b]||B.f,hart=B.k=='rc',fein=m=>{for(const x of[].concat(m)){schattig(x);if(x.isMeshStandardMaterial)x.envMapIntensity=.72}return m},neu=(m,g,mat)=>{m.geometry=g;if(mat){m.material.dispose();m.material=fein(mat)}};
+BRETT.zieh=(fig,w=BRETT.w)=>{const B=BRETTER.mitM(w.b,w.m?.[w.b]),t=fig.t,S=fig.schnee,f=w.f?.[w.b]||B.f,hart=B.k=='rc',fein=m=>{for(const x of[].concat(m)){schattig(x);if(x.isMeshStandardMaterial)x.envMapIntensity=.72}return m},neu=(m,g,mat)=>{m.geometry=g;if(mat){m.material.dispose();m.material=fein(mat)}};
  fig.brett={B,hart};t.L.ski.geometry=BRETTER.netz(B);t.L.ski.material.map?.dispose();t.L.ski.material.dispose();t.L.ski.material=fein(BRETTER.matDeck(B,S.sk,f));t.R.ski.visible=false;
  for(const k of'LR'){const q=t[k],[schale,,bind,schn]=q.fuss;if(!hart){neu(schale,BRETTER.fuss(),BRETTER.matBunt(S.us,.85,0));neu(q.man,BRETTER.schaft(),BRETTER.matBunt(S.us,.85,0));schn.visible=false;q.schaft[1].visible=false;neu(bind,BRETTER.weich(),BRETTER.matBunt(S.us,.5,.1))}else neu(bind,BRETTER.platte(),BRETTER.matBunt(S.us,.35,.4));for(const n of['griff','st1','st2','tel'])q[n].visible=false}
- const alt=fig.zeige.bind(fig);fig.zeige=(o,basis)=>{if(!o.brett)return alt(o,basis);const los=o.los;alt({...o,leg:o.beine,los:null},basis);const{M,c,bg}=o.brett,q=[colm(M,0),colm(M,1),colm(M,2)];t.L.ski.matrix.identity();fig.mat(t.L.ski.matrix,[...q,add(c,mul(q[2],.004))]);t.L.ski.material.userData.bg.value=o.leg.L.bg??bg};
+ const alt=fig.zeige.bind(fig);fig.zeige=(o,basis)=>{if(!o.brett)return alt(o,basis);const los=o.los;alt({...o,leg:o.beine,los:null},basis);const{M,c,bg}=o.brett,q=[colm(M,0),colm(M,1),colm(M,2)];t.L.ski.matrix.identity();fig.mat(t.L.ski.matrix,[...q,add(c,mul(q[2],.004))]);t.L.ski.material.userData.bg.value=o.leg.L.bg??bg;/* wer das Spiel noch ohne Snowboard offen hat, sieht so einen Ski unter dem Board und keine Stoecke */t.R.ski.matrix.copy(t.L.ski.matrix);for(const k of'LR')for(const n of['griff','st1','st2','tel'])t[k][n].matrix.makeTranslation(0,0,-7)};
  return fig};
 {const G=window,an=BRETT.an;
 /* anziehen */const kleid=ankleiden;ankleiden=function(k){kleid(k);if(k=='fr'&&an())BRETT.zieh(SP.fig)};
