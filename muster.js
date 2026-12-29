@@ -1,0 +1,36 @@
+/* ---------- Schneemuster ----------
+   Vier Schneearten als feines Relief samt Glanz: 0 Pulver, 1 Windharsch, 2 Firn, 3 zerfahren. Die Grafikkarte zeichnet sie einmal beim Start, 512 x 512 Punkte je Art, ohne Naht wiederholbar.
+   rot und gruen: Neigung laengs und quer, blau: Hoehe, alpha: Glanz (0 matt, 1 blank). Am Gelaende und am Fahren aendert das nichts, es ist nur Zeichnung */
+const MUS={value:null},/* 1: neue Muster, 0: wie frueher (Streif) */MUA={value:0};
+const musterAn=()=>{MUA.value=MUS.value&&!RENP.value?1:0};
+async function baueMuster(R3){const warte=()=>new Promise(j=>setTimeout(j,0)),n=512,rt=new THREE.WebGLRenderTarget(n,n*4,{depthBuffer:false,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),
+ mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;
+ vec2 zu(vec2 p,vec2 m,float s){p=mod(p,m);uvec2 v=uvec2(uint(p.x)+uint(s)*131u,uint(p.y)+uint(s)*719u);v=v*1664525u+1013904223u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;return vec2(v)/4294967295.;}
+ /* Rauschen aus Steigungen, m: wie oft es in die Kachel passt */
+ float ra(vec2 p,vec2 m,float s){p*=m;vec2 i=floor(p),f=p-i,w=f*f*f*(f*(f*6.-15.)+10.);
+  #define E(a,b) dot((zu(i+vec2(a,b),m,s)-.5)*2.,f-vec2(a,b))
+  return mix(mix(E(0.,0.),E(1.,0.),w.x),mix(E(0.,1.),E(1.,1.),w.x),w.y);}
+ float vi(vec2 p,vec2 m,float s){return ra(p,m,s)+.5*ra(p,m*2.,s+1.)+.25*ra(p,m*4.,s+2.)+.12*ra(p,m*8.,s+3.);}
+ /* Zellen: Abstand zur naechsten und zur zweiten Mitte, dazu zwei feste Zufallszahlen der naechsten */
+ vec4 ze(vec2 p,vec2 m,float s){p*=m;vec2 i=floor(p),f=p-i;vec4 r=vec4(9.,9.,0.,0.);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 g=vec2(a,b),q=zu(i+g,m,s),d=g+.12+.76*q-f;float l=length(d);if(l<r.x){r.y=r.x;r.x=l;r.zw=zu(i+g,m,s+40.);}else if(l<r.y)r.y=l;}return r;}
+ float gla;
+ float ho(vec2 p,int art){gla=0.;
+  if(art==0){/* Pulver: weiche Bauschen, darauf lose Haeufchen aus Kristallen */
+   vec2 w=p+.020*vec2(ra(p,vec2(7.),3.),ra(p,vec2(7.),4.));vec4 a=ze(w,vec2(26.),5.),b=ze(w,vec2(61.),6.);
+   float h=.62*vi(p,vec2(4.),1.)+.085*(1.-smoothstep(0.,.62,a.x))*step(.35,a.z)*a.w+.050*(1.-smoothstep(0.,.60,b.x))*b.z+.020*ra(p,vec2(170.),8.);gla=.05+.10*b.w;return h+.45;}
+  if(art==1){/* Windharsch: Platten, die der Wind laengs ausgeschliffen hat, mit steiler Stirn und langem Auslauf */
+   vec2 w=p+vec2(.050*ra(p,vec2(3.),11.),.026*vi(p,vec2(3.,5.),12.));float t=.5+.62*vi(w,vec2(3.,8.),13.),k=t*5.,f=fract(k),pl=(floor(k)+smoothstep(.0,.30,f))/5.;
+   float r=1.-abs(2.*ra(w,vec2(4.,19.),15.));float h=.60*pl+.20*t+.075*r*r*r+.018*ra(w,vec2(22.,95.),16.)+.007*ra(p,vec2(190.),17.);gla=mix(.22,.74,smoothstep(.24,.50,f))-.16*r*r*r+.10*ra(p,vec2(60.),18.);return h;}
+  if(art==2){/* Firn: am Tag angeschmolzen, in der Nacht zu Koernern gefroren, darin flache Mulden */
+   vec2 w=p+.012*vec2(ra(p,vec2(9.),21.),ra(p,vec2(9.),22.));vec4 m=ze(w+.045*vec2(vi(p,vec2(4.),27.),vi(p,vec2(4.),28.)),vec2(8.),23.),a=ze(w,vec2(58.),24.),b=ze(w,vec2(121.),25.);
+   float h=.26*smoothstep(0.,.95,m.x)+.16*vi(p,vec2(5.),26.)+.070*sqrt(max(0.,1.-a.x*a.x*1.7))*(.45+.55*a.z)+.022*sqrt(max(0.,1.-b.x*b.x*1.7))*b.z;gla=.58+.34*(a.w-.5)+.22*(.5-smoothstep(0.,.8,m.x));return h+.28;}
+  /* zerfahren: umgeworfene Brocken in allen Groessen, dazwischen loses Zeug */
+  vec2 w=p+.030*vec2(vi(p,vec2(6.),31.),vi(p,vec2(6.),32.));vec4 a=ze(w,vec2(7.),33.),b=ze(w+.31,vec2(17.),34.),c=ze(w+.57,vec2(41.),35.);
+  #define BR(Q,k) smoothstep(0.,k,Q.y-Q.x)*max(0.,Q.z-.34)*1.5*(1.-.35*Q.x)
+  float h=.34*BR(a,.34)+.24*BR(b,.36)+.115*BR(c,.40)+.30*vi(p,vec2(4.),36.)+.016*ra(p,vec2(150.),37.);gla=.12+.22*a.w*smoothstep(.1,.5,a.y-a.x)+.10*b.w;return h+.25;}
+ void main(){float v=u.y*4.,h=clamp(ho(vec2(u.x,fract(v)),int(floor(v)))*.5+.1,0.,.9999)*255.;gl_FragColor=vec4(floor(h)/255.,fract(h),clamp(gla,0.,1.),1.);}`}),
+ q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat),S=new THREE.Scene(),d=new Uint8Array(n*n*16),K=new THREE.Camera(),mit=f=>{const a=R3.getRenderTarget();R3.setRenderTarget(rt);const e=f();R3.setRenderTarget(a);return e};q.frustumCulled=false;S.add(q);
+ await mit(()=>R3.compileAsync(S,K));mit(()=>R3.render(S,K));await warte();mit(()=>R3.readRenderTargetPixels(rt,0,0,n,n*4,d));rt.dispose();mat.dispose();q.geometry.dispose();
+ /* Neigung aus den Nachbarhoehen, ueber die Kachelraender hinweg */const H=new Float32Array(n*n),B=v=>v<0?0:v>255?255:v;for(let a=0;a<4;a++){await warte();const o=a*n*n*4;for(let i=0;i<n*n;i++)H[i]=(d[o+i*4]+d[o+i*4+1]/255)/255*2-.2;
+  for(let y=0,i=0;y<n;y++){const r=(y+1&511)*n,l=(y-1&511)*n;for(let x=0;x<n;x++,i++){const k=o+i*4,g=d[k+2];d[k]=B(127.5+(H[y*n+(x+1&511)]-H[y*n+(x-1&511)])*2938);d[k+1]=B(127.5+(H[r+x]-H[l+x])*2938);d[k+2]=B(H[i]*255);d[k+3]=g}}}
+ const t=new THREE.DataArrayTexture(d,n,n,4);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;await warte();MUS.value=t;R3.initTexture(t);musterAn()}

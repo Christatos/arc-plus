@@ -23,7 +23,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&soll){halt
 
 /* ---- Teile, die einzeln weggelassen werden. Jede Fassung bekommt eigene Stoffe, damit beim Wechseln nichts neu gebaut wird ---- */
 const SCHNEE=()=>{const L=[];SZ.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&(m.defines&&'SCHNEE_'in m.defines||/^arlfern/.test(m.customProgramCacheKey?.()||'')))L.push(o)});return L};
-const FASS={muster:s=>s.replace(/vec4 gr_=texture2D\([^;]*;/,'vec4 gr_=vec4(.5),mi_=vec4(.5),fe_=vec4(.5);').replace('if(nx_>.01){','if(false){'),
+const FASS={muster:s=>s.replace(/vec4 gr_=texture2D\([^;]*;/,'vec4 gr_=vec4(.5),mi_=vec4(.5),fe_=vec4(.5);').replace('if(nx_>.01&&mua<.5){','if(false){').replace('if(dist_<245.&&pw_>.01){','if(false){'),
  fels:s=>s.replace('if(fels_>.003)','if(false)'),glitzer:s=>s.replace('if(glitz>.01&&dist_<190.)','if(false)')};
 const KLON=new Map(),fassung=(m,k)=>{let q=KLON.get(m.uuid+k);if(!q){q=m.clone();const f=m.onBeforeCompile,key=m.customProgramCacheKey;q.defines={...m.defines};q.userData=m.userData;q.onBeforeCompile=function(s,r){f.call(this,s,r);const v=s.fragmentShader;s.fragmentShader=FASS[k](v);if(v==s.fragmentShader&&k!='fels')q.gleich=true};q.customProgramCacheKey=()=>key.call(m)+'#'+k;KLON.set(m.uuid+k,q)}return q};
 
