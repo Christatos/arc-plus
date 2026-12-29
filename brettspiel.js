@@ -23,7 +23,7 @@ BRETT.sport=s=>{if(BRETT.w.sport==s)return;BRETT.w.sport=s;BRETT.merk();BRETT.ne
 /* Spur: der Schnee wird mit der Form des Boards gepraegt, nur einmal und ohne Stockspitzen */
 const praeg=praegen;praegen=function(b,W){const F=SP.F;if(!F?.brett||!b.o.brett)return praeg(b,W);const L=b.o.leg,hoch=(l,z)=>({...l,bg:l.bg,cen:add(l.cen,[0,0,z])}),arm={};for(const k of'LR')arm[k]={...b.o.arm[k],di:[0,0,1]};const um=F.um;SP.sfo={k:SP.fig.kn_,...BRETT.s.F};F.um={hub:{L:0,R:1}};try{praeg({...b,o:{...b.o,leg:{L:{...L.L,bg:L.L.bg},R:hoch(L.R,1.5)},arm}},W)}finally{F.um=um}};
 const auf=auflegen;auflegen=function(b,dt){if(b.o.brett||SP.F?.brett){SP.F.leg_=null;return}auf(b,dt)};
-const zei=zeichne;zeichne=function(dt){const F=SP.F;if(F?.brett)SP.sfn={k:SP.fig.kn_,v:1,h:1,an:()=>[0,9]};zei(dt);if(F?.brett&&!TOURB())for(const m of STOCKS)m.visible=false};
+const zei=zeichne;zeichne=function(dt){const F=SP.F;if(F?.brett)SP.sfn={k:SP.fig.kn_,v:1,h:1,an:()=>[0,9]};BRETT.park?.zeig();zei(dt);if(F?.brett&&!TOURB())for(const m of STOCKS)m.visible=false};
 const TOURB=()=>!!G.TOUR?.F_;
 }
 /* das Spiel hat beim Laden schon einen Skifahrer hingestellt */

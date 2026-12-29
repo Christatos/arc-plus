@@ -53,7 +53,7 @@ class Brett extends Fahrt{
   if(T.frei){this.fest=v<.8&&!this.steht&&!this.fertig&&!this.air&&!this.schiene&&!this.wartet&&this.t>3?this.fest+dt:0;if(this.fest>3.2){const q=T.frei(this.p);this.fest=0;this.p=q.p;this.psi=this.yaw=q.psi;this.nei=this.dn=this.kap=this.knick=this.omY=0;this.n=this.normal(...q.p);this.v=mul(nrm([0,this.n[2],-this.n[1]]),3);this.hf=this.hp=null;this.meld('frei',{})}}
   if(this.fertig)E={x:0,y:-1,kante:0,sprung:false};this.stX=E.x;
   this.H+=(cl(E.y,0,1)*(E.sprung?.4:1)-this.H)*Math.min(1,dt*4.5);
-  if(this.air)return this.flieg(dt,E);if(this.schiene)return this.gleitet(dt,E);if(this.steht||this.wartet&&v<.4)return this.halten(dt,E);this.boden(dt,E,v)}
+  if(this.schiene)return this.gleitet(dt,E);if(this.air)return this.flieg(dt,E);if(this.steht||this.wartet&&v<.4)return this.halten(dt,E);this.boden(dt,E,v)}
  /* Umrechnen fuer alles rundherum (Kamera, Karte, Schnee, Ton): Richtung der Fahrt, Winkel dazu, Lage im Rahmen der Fahrt */
  melden(v){const y_=this.yaw+(this.d<0?Math.PI:0),tv=v>.3?y_+wick(Math.atan2(this.v[0],this.v[1])-y_)*sm(.4,1.9,v):y_;this.psi=tv;this.gw=wick(this.yaw-tv);this.sw=Math.abs(this.gw)>Math.PI/2?1:0;const s=Math.sin(this.gw);this.beta=Math.asin(Math.min(1,Math.abs(s)));this.seite=(this.sw?-1:1)*Math.sign(s)||1;this.phi=this.nei*this.d;this.dphi=this.dn*this.d;this.om=this.omY}
  boden(dt,E,v){const T=this.T,S=this.S,n=this.n,tz=this.tz,s=Math.sin(this.yaw),c=Math.cos(this.yaw),b=nrm(sub([s,c,0],mul(n,s*n[0]+c*n[1]))),q=crs(b,n),gT=[G_*n[2]*n[0],G_*n[2]*n[1],-G_+G_*n[2]*n[2]],gn=Math.max(1.5,G_*n[2]+(this.N-1)*G_*.5),M=S.M,K=E.kante,pf=this.pf;
