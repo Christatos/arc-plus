@@ -53,10 +53,12 @@ float prb(vec2 p){p-=.5;vec2 i=floor(p),f=p-i,g=1.-f,w0=g*g*g/6.,w3=f*f*f/6.,w1=
 /* Schneearten aus muster.js: der Wind macht Harsch, die Sonne auf Suedhaengen Firn, neben der Piste ist zerfahren, sonst liegt Pulver. Es zaehlen immer nur die zwei staerksten.
    Zweimal gelesen, einmal 8,6 m gross fuer Wellen und Platten, nah einmal 1,9 m gross fuer Koerner und Kanten. Beides blendet mit der Entfernung aus, damit sich nichts sichtbar wiederholt oder flimmert */
 const MUST_GL=`float gla_=0.,mh_=0.;if(mua>.5){
- float ha_=smoothstep(.30,1.,wind_+(mi_.r-.5)*.6)*(1.-.5*max(nes,0.)),fi_=smoothstep(.08,.36,-N0.y+(gr_.r-.5)*.3)*(1.-smoothstep(-.35,.75,nes))*.95,zf_=sart*smoothstep(.05,.20,pf_.x)*(1.-smoothstep(.40,.60,pf_.x));
+ /* wie stark der Wind diesen Hang trifft: ganze Haenge bleiben ruhig, Mulden liegen geschuetzt, Kuppen und Ruecken sind abgeblasen */float ex_=smoothstep(.40,.64,texture2D(rn,vP_.xy/760.+.37).r+(s4_.g-.76)*.7+.03);
+ sl_-=(mi_.gb-.5)*vec2(1.,.5)*mix(.28,.72,wind_)*mit_*mix(.75,.25,ex_)+(gr_.gb-.5)*.34*mix(.45,.10,ex_);
+ float ha_=smoothstep(.30,1.,wind_+(mi_.r-.5)*.6)*(1.-.5*max(nes,0.))*mix(.04,1.,ex_),fi_=smoothstep(.08,.36,-N0.y+(gr_.r-.5)*.3)*(1.-smoothstep(-.35,.75,nes))*.95,zf_=sart*smoothstep(.05,.20,pf_.x)*(1.-smoothstep(.40,.60,pf_.x));
  vec4 W_=vec4((1.-ha_)*(1.-fi_),ha_*(1.-fi_),fi_,0.)*(1.-zf_);W_.w=zf_;gla_=dot(W_,vec4(.10,.40,.55,.24));
  float pw_=1.-smoothstep(.55,.80,pf_.x);if(dist_<245.&&pw_>.01){/* auf der gewalzten Piste zaehlen nur die Rillen */int a_=0,b_=1;if(W_.y>W_.x){a_=1;b_=0;}if(W_.z>W_[a_]){b_=a_;a_=2;}else if(W_.z>W_[b_])b_=2;if(W_.w>W_[a_]){b_=a_;a_=3;}else if(W_.w>W_[b_])b_=3;
-  float st_=mix(.45,1.,smoothstep(.0,.30,dot(N0,sonne)));/* an der Schattengrenze wuerde jede Kante aufblitzen */float t0_=W_[b_]/max(W_[a_]+W_[b_],1e-3),mm_=pw_*(1.-smoothstep(35.,240.,dist_)),nn_=pw_*(1.-smoothstep(8.,30.,dist_));const vec4 AM_=vec4(.50,.90,.60,.66),AN_=vec4(.50,.62,.75,.75);
+  float st_=mix(.45,1.,smoothstep(.0,.30,dot(N0,sonne)))*mix(.62,1.,smoothstep(.12,.55,sonne.z));/* an der Schattengrenze wuerde jede Kante aufblitzen */float t0_=W_[b_]/max(W_[a_]+W_[b_],1e-3),mm_=pw_*(1.-smoothstep(35.,240.,dist_)),nn_=pw_*(1.-smoothstep(8.,30.,dist_));const vec4 AM_=vec4(.26,.58,.42,.54),AN_=vec4(.36,.44,.58,.64);
   vec2 um_=vec2(dot(vP_.xy,vec2(.34,.94)),dot(vP_.xy,vec2(-.94,.34)))/8.6;um_+=.05*sin(um_.yx*vec2(2.7,1.9)+vec2(0.,1.7))+.03*sin(um_.yx*vec2(.83,.61));/* sanft verbogen, sonst liegt das Muster in Reih und Glied */vec4 A_=texture(mus,vec3(um_,float(a_))),B_=t0_>.04?texture(mus,vec3(um_,float(b_))):A_;float t_=smoothstep(.15,.85,t0_+(B_.b-A_.b)*.5);
   vec2 s_=mix((A_.rg-.5)*AM_[a_],(B_.rg-.5)*AM_[b_],t_)*mm_;sl_+=(vec2(.34,.94)*s_.x+vec2(-.94,.34)*s_.y)*st_;mh_=(mix(A_.b,B_.b,t_)-.46)*.20*mm_;gla_=mix(gla_,mix(A_.a,B_.a,t_),mm_*.35);
   if(nn_>.01){vec2 un_=vec2(dot(vP_.xy,vec2(.64,.768)),dot(vP_.xy,vec2(-.768,.64)))/1.9;A_=texture(mus,vec3(un_,float(a_)));B_=t0_>.04?texture(mus,vec3(un_,float(b_))):A_;
@@ -64,10 +66,11 @@ const MUST_GL=`float gla_=0.,mh_=0.;if(mua>.5){
 /* Glanz: Sonne spiegelt sich in Harsch, Firn und gewalztem Schnee, je flacher der Blick gegen die Sonne, desto mehr. Wo das Relief feiner ist als ein Bildpunkt, wird der Glanz breiter statt zu flimmern */
 GLANZ_GL=`
 #if NUM_DIR_LIGHTS>0
-if(mua>.5){vec3 dn_=fwidth(nW);float g_=mix(gla_,.34+.20*smoothstep(.30,.75,gr_.r*.7+mi_.r*.3),pp_)*(1.-.85*spG_)*(1.-fels_)*(1.-wd_)*smoothstep(.35,.62,diffuseColor.b);if(g_>.02){
+if(mua>.5){vec3 dn_=fwidth(nW);float g_=mix(mix(gla_,.34+.20*smoothstep(.30,.75,gr_.r*.7+mi_.r*.3),pp_)*(1.-.85*spG_),.80,sg_)*(1.-fels_)*(1.-wd_)*smoothstep(.35,.62,diffuseColor.b);if(g_>.02){
  vec3 ev_=normalize(cameraPosition-vP_),hv_=normalize(ev_+sonne);float nl_=max(dot(nW,sonne),0.),nv_=max(dot(nW,ev_),.03),nh_=max(dot(nW,hv_),0.),r_=mix(.80,.30,g_),a2_=r_*r_;a2_=min(1.,a2_*a2_+min(.45,dot(dn_,dn_)*1.6)+.10*smoothstep(15.,160.,dist_));
  float q_=nh_*nh_*(a2_-1.)+1.,D_=a2_/(3.1416*q_*q_),F_=.02+.98*pow(1.-max(dot(ev_,hv_),0.),5.),V_=.5/max(mix(2.*nl_*nv_,nl_+nv_,sqrt(a2_)),.06);
- reflectedLight.directDiffuse+=directionalLights[0].color*sh_.r*spS_*nl_*g_*smoothstep(.02,.24,dot(N0,sonne))*min(D_*V_*F_*2.,2.);reflectedLight.indirectDiffuse+=vec3(.20,.31,.46)*g_*pow(1.-nv_,4.)*.30;}}
+ reflectedLight.directDiffuse+=directionalLights[0].color*sh_.r*spS_*nl_*g_*smoothstep(.02,.24,dot(N0,sonne))*min(D_*V_*F_*2.,2.);reflectedLight.indirectDiffuse+=vec3(.20,.31,.46)*g_*pow(1.-nv_,4.)*mix(.30,.70,sg_);}
+ /* duenne Raender und Brocken lassen das Gegenlicht durch */if(rim_>.01){float gs_=max(dot(normalize(vP_-cameraPosition),sonne),0.);reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(1.,.97,.90)*rim_*sh_.r*gs_*gs_*.30;}}
 #endif
 `;
 function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,map:o.map||null,fog:!o.fern});m.defines={...m.defines,SCHNEE_:1};m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nahq:NAHQ,sonne:SONNE,dunst:DUNST,sha:SHA,ril:RIL,nes:NES,renn:RENP,blu:BLU,kon:KON,glitz:GLITZ,shb:SHB,sart:SART,spu:SPU,spv:SPV,spm:SPM,feq:o.innen?FEI:FEQ,fei:FEI,flt:FLT,flq:FLQ,prt:PRT,prl:PRL,wdt:WDT,pxw:PXW,mus:MUS,mua:MUA},WGU);
@@ -79,8 +82,8 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
  ${o.loch?'if(max(abs(vP_.x-nahq.x),abs(vP_.y-nahq.y))<nahq.z)discard;':''}
  ${o.fein&&!o.innen?'if(max(abs(vU_.x-fei.x),abs(vU_.y-fei.y))<fei.z-.03)discard;':''}
  ${o.spur&&!o.fein?'if(max(abs(vU_.x-feq.x),abs(vU_.y-feq.y))<feq.z-.04-min(.32,distance(cameraPosition,vP_)*.012))discard;/* weiter weg mehr ueberlappen, sonst blitzt an der Naht der Hintergrund durch */':''}
- float spS_=1.,spA_=1.,spG_=0.,glz_=0.,wd_=0.;vec3 N0=normalize(vN_),nW=N0;/* sha.b: am freien Berg (sart 0) die Schneetiefe, am Arlberg (sart 1) die praeparierte Piste, dort ist es glatt. sha.a unter 1: Fels schaut schon bei weniger Neigung heraus */
- vec2 pf_=${o.fern?'vec2(0.,1.)':'texture2D(sha,(vP_.xy-shb.xy)/shb.zw).ba'};float tie_=${o.fern?'.6':'mix(pf_.x*1.25,.6,sart)'};pf_.x*=sart;tie_+=nes*(nes>0.?.45:.3);float blas_=1.-smoothstep(.1,.34,tie_);float dist_=distance(cameraPosition,vP_),nah_=1.-smoothstep(12.,75.,dist_),mit_=1.-smoothstep(90.,520.,dist_);
+ float spS_=1.,spA_=1.,spG_=0.,glz_=0.,wd_=0.,rim_=0.,sg_=0.;vec3 N0=normalize(vN_),nW=N0;/* sha.b: am freien Berg (sart 0) die Schneetiefe, am Arlberg (sart 1) die praeparierte Piste, dort ist es glatt. sha.a unter 1: Fels schaut schon bei weniger Neigung heraus */
+ ${o.fern?'vec2 pf_=vec2(0.,1.);':'vec4 s4_=texture2D(sha,(vP_.xy-shb.xy)/shb.zw);vec2 pf_=s4_.ba;'}float tie_=${o.fern?'.6':'mix(pf_.x*1.25,.6,sart)'};pf_.x*=sart;tie_+=nes*(nes>0.?.45:.3);float blas_=1.-smoothstep(.1,.34,tie_);float dist_=distance(cameraPosition,vP_),nah_=1.-smoothstep(12.,75.,dist_),mit_=1.-smoothstep(90.,520.,dist_);
  vec4 gr_=texture2D(rn,vP_.xy/${o.fern?'900.':'46.'}),mi_=texture2D(rn,vec2(vP_.x*.94-vP_.y*.34,(vP_.x*.34+vP_.y*.94)*.36)/${o.fern?'300.':'7.5'}),fe_=${o.fern?'':'mua>.5?vec4(.5):'}texture2D(rn,vP_.yx/1.9);
  float wind_=clamp(smoothstep(.42,.62,gr_.r)*(1.-.6*smoothstep(.55,.95,tie_))+blas_*1.1,0.,1.6);
  vec2 sl_=(gr_.gb-.5)*${o.fern?'1.2':'.34'}+(mi_.gb-.5)*vec2(1.,.5)*mix(.28,.72,wind_)*${o.fern?'.35':'mit_'}+(fe_.gb-.5)*.34*nah_;
@@ -106,7 +109,7 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
  sl_+=ri_;`}
  ${o.spur?`{float fa_=sprand(vU_);if(fa_>.001){vec4 z_=spl(vU_);const float E=.3;float w1=sphoch(vU_+vec2(E,0.)),w2=sphoch(vU_-vec2(E,0.)),w3=sphoch(vU_+vec2(0.,E)),w4=sphoch(vU_-vec2(0.,E));
   if(z_.r+z_.g+abs(w1)+abs(w2)+abs(w3)+abs(w4)>.002){vec2 na_=abs(vU_-spm.xy);float e=mix(.046,.06,smoothstep(8.,10.,max(na_.x,na_.y)));float h0=spall(vU_);vec2 g=vec2(spall(vU_+vec2(e,0.))-spall(vU_-vec2(e,0.)),spall(vU_+vec2(0.,e))-spall(vU_-vec2(0.,e)))/(2.*e);
-   spG_=spgest(vU_)*fa_;g*=fa_;g/=max(1.,length(g)/2.1);vec3 G=vec3(g,0.);sl_-=ri_*spG_;rh_=mix(rh_,1.,spG_);sl_*=1.-.5*spG_;nW=normalize(N0+vec3(-sl_,0.));nW=normalize(nW-(G-N0*dot(G,N0)));
+   spG_=spgest(vU_)*fa_;sg_=smoothstep(.15,.7,z_.b)*fa_;rim_=smoothstep(.010,.05,z_.g*1.2)*(1.-smoothstep(.01,.07,z_.r*1.2))*fa_;g*=fa_;g/=max(1.,length(g)/2.1);vec3 G=vec3(g,0.);sl_-=ri_*spG_;rh_=mix(rh_,1.,spG_);sl_*=1.-.5*spG_;nW=normalize(N0+vec3(-sl_,0.));nW=normalize(nW-(G-N0*dot(G,N0)));
    spA_=1.-fa_*clamp(((w1+w2+w3+w4)*.25-h0)*1.15,0.,.42);
    /* Sonne ueber den Rand der Spur: Schatten in der Rinne */float sn=dot(sonne,N0);vec2 st=(sonne-N0*sn).xy;float dk=0.;for(int i=1;i<5;i++){float t=.09*float(i*i)*.62+.04;dk=max(dk,(spall(vU_+st*t)-h0-t*sn)/(.11+.20*t));}spS_=1.-fa_*smoothstep(0.,1.,dk)*.62;
    diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.90,1.04),(1.-spA_)*1.3);}
