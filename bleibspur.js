@@ -9,7 +9,7 @@ const BLEIB=(()=>{const N=256,EIG=grob?22:44,Z=8,STR=20,UN={rn:RAUSCH,sha:SHA,sh
   vertexShader:`attribute vec4 a,b,c,d,e;uniform sampler2D sha;uniform vec4 shb,spm;uniform vec3 so;uniform float pxw,uhr,ohne,tk;uniform vec2 neb;varying vec2 P_;varying vec4 K_;varying vec3 L_;varying float S_;
    void main(){/* a, b: Mitte der Spur und halber Abstand der Ski. c, d: quer dazu und Tiefe. e: wie weit quer gerutscht, Uhrzeit, Fahrt, welche Seite den Wall hat */
    vec4 p=mix(a,b,position.y),q=mix(c,d,position.y);float t=q.w*(e.y<30.?tk:1.),ha=p.w+e.x+.34+.3*t;vec4 mv=viewMatrix*vec4(p.xyz,1.);float w=-mv.z,mi=pxw*w*.8,f=max(1.,mi/ha);
-   if(e.y<30.&&e.y>uhr||e.y>30.&&e.z>=ohne||w<.1){gl_Position=vec4(2.,2.,2.,1.);return;}
+   /* nur wenn beide Enden hinter der Kamera liegen: fiele eines allein weg, spannte sich das Stueck quer uebers Bild */if(e.y<30.&&e.y>uhr||e.y>30.&&e.z>=ohne||max(-(viewMatrix*vec4(a.xyz,1.)).z,-(viewMatrix*vec4(b.xyz,1.)).z)<.1){gl_Position=vec4(2.,2.,2.,1.);return;}
    float x=position.x*ha*f;vec3 P=p.xyz+q.xyz*x;P_=P.xy;K_=vec4(x,p.w,.055+e.x+.10*t,t);S_=e.w;
    float sh=texture2D(sha,(P.xy-shb.xy)/shb.zw).r;L_=vec3(dot(normalize(q.xyz),so),sh,pow(1./f,.6)*(1.-smoothstep(neb.x,neb.y*.62,w)));
    mv=viewMatrix*vec4(P,1.);/* das Gelaende ist in der Ferne groeber als die Spur: ein Stueck zum Auge ruecken, am Bild aendert sich die Lage nicht */mv.xyz*=1.-(.05+min(w*.022,7.)+clamp((w-320.)*.014,0.,14.))/max(w,1.);gl_Position=projectionMatrix*mv;}`,

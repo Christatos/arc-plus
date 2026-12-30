@@ -38,7 +38,7 @@ const PULVER=(()=>{const N=grob?190:620,z=Math.random,P=new Float32Array(N*3),V=
   /* Landung oder Aufschlag: Ring nach aussen und eine Saeule in der Mitte */
   wumm(F,k){const n=Math.min(grob?16:42,k*(grob?1.6:4)*F.pf);for(let j=0;j<n;j++){const w=z()*6.283,x=z(),q=(1.1+k*.24)*x,h=(.8+k*.24*(1-x*.6))*(.5+.7*z()),gr=.25+.3*z();neu([F.p[0]+Math.cos(w)*.4,F.p[1]+Math.sin(w)*.4,F.p[2]+.15],[F.v[0]*.45+Math.cos(w)*q,F.v[1]*.45+Math.sin(w)*q,F.v[2]*.4+h],1.1+1.3*z(),gr,gr*(2.3+z())+.03*k,.45+.3*z())}},
   weiter(dt){if(SP.T!=T){T=SP.T;this.leer()}if(!T||!SP.F)return;if(!(dt>=0)||dt>1){this.leer();return}
-   U.fa.value.set(SP.F.p[0],SP.F.p[1],SP.F.p[2]+.8);/* von hinten soll man noch sehen, wohin man faehrt */U.frei.value=SP.z=='faehrt'&&SICHT.v!='regie'&&!LIFT.l?.30:SP.z=='film'?FILM.frei:1;
+   U.fa.value.set(SP.F.p[0],SP.F.p[1],SP.F.p[2]+.8);/* von hinten soll man noch sehen, wohin man faehrt */U.frei.value=SP.z=='faehrt'&&SICHT.v!='regie'&&!LIFT.l?/* tief dahinter darf es dichter stauben */SICHT.v=='tief'?.62:SICHT.v=='vorn'?.8:.30:SP.z=='film'?FILM.frei:1;
    const K=KA.matrixWorldInverse.elements,wx=.55+.35*feld(SP.tz*.3,71),wy=.25*feld(SP.tz*.27,77)-.1;let n=0;
    for(let k=0;k<N;k++){if(l[k]<=0)continue;l[k]-=dt;if(l[k]<=0)continue;const o=k*3,b=k*5,zieh=1-Math.exp(-dt*2.5),t=L[k]-l[k],/* leichte Wirbel, jede Wolke anders */wi=.5*Math.sin(t*2.1+sa[k]*40),wj=.5*Math.cos(t*1.7+sa[k]*70);V[o]+=(wx+wi-V[o])*zieh;V[o+1]+=(wy+wj-V[o+1])*zieh;V[o+2]+=(-.30-V[o+2])*zieh;for(let j=0;j<3;j++)P[o+j]+=V[o+j]*dt;
     if(Math.abs(P[o]-B[b])+Math.abs(P[o+1]-B[b+1])>2.2)boden(k,P[o],P[o+1]);const r=s0[k]+(s1[k]-s0[k])*(1-Math.exp(-t*2.1)),gz=B[b+2]+B[b+3]*(P[o]-B[b])+B[b+4]*(P[o+1]-B[b+1]);if(P[o+2]<gz+r*.22){P[o+2]=gz+r*.22;V[o+2]=Math.max(V[o+2],0)}
