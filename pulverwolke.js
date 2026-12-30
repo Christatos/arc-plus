@@ -4,20 +4,21 @@
    Alles hier ist Zeichnung und liest die Fahrt nur aus */
 const PULVER=(()=>{const N=grob?190:620,z=Math.random,P=new Float32Array(N*3),V=new Float32Array(N*3),B=new Float32Array(N*5),l=new Float32Array(N),L=new Float32Array(N),s0=new Float32Array(N),s1=new Float32Array(N),de=new Float32Array(N),sa=new Float32Array(N),re=Array.from({length:N},(_,i)=>i),ab=new Float32Array(N),he=new Float32Array(N);let i=0,T=null,menge=0;
  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,-1,1,0,1,1,0]),3));g.setIndex([0,1,2,1,3,2]);const A=['p_','d_','g_'].map(n=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a});g.instanceCount=0;
- const U={rn:RAUSCH,sha:SHA,shb:SHB,ls:STAUB.ls,so:STAUB.so,sch:STAUB.sch,sk:STAUB.sk,sm:STAUB.sm,skA:STAUB.skA,fa:{value:new THREE.Vector3()},frei:{value:1}},
+ const U={rn:RAUSCH,sha:SHA,shb:SHB,ls:STAUB.ls,so:STAUB.so,sch:STAUB.sch,sk:STAUB.sk,sm:STAUB.sm,skA:STAUB.skA,fa:{value:new THREE.Vector3()},frei:{value:1},...LAMPE_()},
  /* p_: Ort und Halbmesser, d_: Deckung, Zufall, Alter 0 bis 1, Hoehe ueber dem Schnee, g_: Neigung des Hangs darunter */
  KOPF='attribute vec4 p_,d_,g_;varying vec2 u;varying vec4 d;varying float ho;';
  const ALPHA=`float form(vec2 u,vec4 d,out vec3 n_){n_=vec3(0.,0.,1.);if(dot(u,u)>1.)return 0.;float w=d.y*6.283,c=cos(w),s=sin(w);/* laenglich, jede in ihre eigene Richtung, sonst sieht eine einzelne aus wie Watte */vec2 q=mat2(c,s,-s,c)*u;float r=length(q*vec2(1.,1.12+.55*fract(d.y*7.3)));if(r>1.)return 0.;vec2 o=vec2(d.y*17.,d.y*31.);
   vec4 a=texture2D(rn,q*.085+o+d.z*.02),b=texture2D(rn,q*.23+o*1.7-d.z*.045),e=texture2D(rn,q*.61+o.yx);float n=a.r*.46+b.r*.34+e.r*.20;
   /* quellender Umriss, der mit dem Alter vom Rand her ausfranst */float ra=.60+.95*(n-.5),k=smoothstep(ra+.10+.20*d.z,ra-.30-.25*d.z,r);k*=smoothstep(d.z*.95-.42,d.z*.95+.10,n+.42*(1.-r)-.18);
   vec2 h=(a.gb-.5)*.75+(b.gb-.5)*1.15+(e.gb-.5)*.7;h=mat2(c,-s,s,c)*h;n_=normalize(vec3(u*.95+h,sqrt(max(.06,1.-r*r))));return k;}`;
- const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:U,vertexShader:STAUB_SCH+KOPF+`uniform sampler2D sha;uniform vec4 shb;uniform vec3 fa;uniform float frei;varying float li,hl;
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:U,vertexShader:STAUB_SCH+KOPF+`uniform sampler2D sha;uniform vec4 shb;uniform vec3 fa;uniform float frei;varying float li,hl,la;
+ ${LAMPE_GL}
  void main(){vec4 m=viewMatrix*vec4(p_.xyz,1.);float t=-m.z,r=p_.w;d=d_;u=position.xy;
   /* dicht vor der Linse loest sie sich auf, und zwischen Kamera und Fahrer bleibt die Sicht halbwegs frei */d.x*=smoothstep(.5+r*.3,2.2+r,t);vec3 f=(viewMatrix*vec4(fa,1.)).xyz;float b=smoothstep(.3,1.2,-f.z-t)*(1.-smoothstep(.35,.9+r,length(m.xy-f.xy*(t/max(.1,-f.z)))));d.x*=mix(1.,frei,b);
   vec3 re=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ob=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),w=(re*u.x+ob*u.y)*r;ho=d_.w+w.z-dot(g_.xy,w.xy);
-  hl=g_.z;li=texture2D(sha,(p_.xy-shb.xy)/shb.zw).r*mix(1.,schatt3_(p_.xyz+vec3(0.,0.,r*.4)),.60-.35*hl)*mix(.72+.24*hl,1.,smoothstep(0.,1.4,d_.w));m.xy+=u*r;gl_Position=d.x<.004?vec4(9.,9.,9.,1.):projectionMatrix*m;}`,
- fragmentShader:'uniform sampler2D rn;uniform vec3 ls,so,sch;varying vec2 u;varying vec4 d;varying float ho,li,hl;'+ALPHA+`void main(){vec3 n;float k=form(u,d,n)*d.x*smoothstep(-.10,.34,ho);if(k<.006)discard;
-  /* Schnee streut stark: auch die abgewandte Seite bleibt hell und wird nur blaeulich */float b=dot(n,ls)*.5+.5,g=clamp(-ls.z,0.,1.),du=1.-k,/* Falten zwischen den Ballen */fa=mix(.60,1.07,smoothstep(.15,.85,n.z))*mix(.86,1.,smoothstep(0.,1.1,ho));/* duenner Schleier: kaum Falten */fa=mix(fa,1.06,hl*.85);b=mix(b,.82,hl*.6);vec3 f=(sch*mix(vec3(.31,.335,.37),vec3(.50),li)*(1.+.26*n.y)+so*li*(.18+1.0*b*b+g*g*g*du*1.1))*fa;gl_FragColor=vec4(min(f,vec3(2.4)),k);
+  hl=g_.z;li=texture2D(sha,(p_.xy-shb.xy)/shb.zw).r*mix(1.,schatt3_(p_.xyz+vec3(0.,0.,r*.4)),.60-.35*hl)*mix(.72+.24*hl,1.,smoothstep(0.,1.4,d_.w));la=lamP.w>0.?lampe_(m.xyz):0.;m.xy+=u*r;gl_Position=d.x<.004?vec4(9.,9.,9.,1.):projectionMatrix*m;}`,
+ fragmentShader:'uniform sampler2D rn;uniform vec3 ls,so,sch;varying vec2 u;varying vec4 d;uniform vec3 lamF;varying float ho,li,hl,la;'+ALPHA+`void main(){vec3 n;float k=form(u,d,n)*d.x*smoothstep(-.10,.34,ho);if(k<.006)discard;
+  /* Schnee streut stark: auch die abgewandte Seite bleibt hell und wird nur blaeulich */float b=dot(n,ls)*.5+.5,g=clamp(-ls.z,0.,1.),du=1.-k,/* Falten zwischen den Ballen */fa=mix(.60,1.07,smoothstep(.15,.85,n.z))*mix(.86,1.,smoothstep(0.,1.1,ho));/* duenner Schleier: kaum Falten */fa=mix(fa,1.06,hl*.85);b=mix(b,.82,hl*.6);vec3 f=(sch*mix(vec3(.31,.335,.37),vec3(.50),li)*(1.+.26*n.y)+so*li*(.18+1.0*b*b+g*g*g*du*1.1)+lamF*la*.30)*fa;gl_FragColor=vec4(min(f,vec3(2.4)),k);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`}));m.frustumCulled=false;m.renderOrder=1;m.castShadow=true;
@@ -25,7 +26,7 @@ const PULVER=(()=>{const N=grob?190:620,z=Math.random,P=new Float32Array(N*3),V=
  fragmentShader:'#include <packing>\nuniform sampler2D rn;varying vec2 u;varying vec4 d;varying float ho;'+ALPHA+'void main(){vec3 n;float k=form(u,d,n)*d.x*.62;if(k<=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(d.y*977.),vec2(.06711056,.00583715)))))discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}'});SZ.add(m);
  const boden=(k,x,y)=>{const e=.6,h=T.hoehe(x,y),o=k*5;B[o]=x;B[o+1]=y;B[o+2]=h;B[o+3]=(T.hoehe(x+e,y)-h)/e;B[o+4]=(T.hoehe(x,y+e)-h)/e},
  /* Ort, Tempo, Leben, Groesse am Anfang und am Ende, Dichte */
- neu=(p,v,leb,a,b,dicht,hell=0)=>{if(!T)return;i=(i+1)%N;he[i]=hell;P.set(p,i*3);V.set(v,i*3);l[i]=L[i]=leb;s0[i]=a;s1[i]=b;de[i]=dicht;sa[i]=z();boden(i,p[0],p[1])};
+ neu=(p,v,leb,a,b,dicht,hell=0,form)=>{if(!T)return;i=(i+1)%N;he[i]=hell;P.set(p,i*3);V.set(v,i*3);l[i]=L[i]=leb;s0[i]=a;s1[i]=b;de[i]=dicht;sa[i]=form??z();boden(i,p[0],p[1])};
  return{m,neu,get zahl(){let n=0;for(const x of l)if(x>0)n++;return n},leer(){l.fill(0);g.instanceCount=0},
   /* aus dem Schwung: a wohin es wirft (-1 bis 1), quer wie stark er schwingt, m Mitte der Ski */
   takt(dt,F,WT,m,a,quer,e,r){const v=F.tempo(),cm=sm(8,55,NEUS.cm),st=F.pf*sm(4,14,v)*sm(.03,.30,e)*mix(.45,1,cm),sb=.75+.55*feld(SP.tz*1.9,51)+.35*feld(SP.tz*4.7,57),dr=sm(0,.7,F.ve);

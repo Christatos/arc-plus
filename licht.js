@@ -37,12 +37,13 @@ ${a}
  #endif
  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
 #endif
+/* Stirnlampe: zum Umgebungslicht, denn das direkte Licht wird im Bergschatten ausgeblendet */if(lamP.w>0.){float l_k=lampe_(geometryPosition);if(l_k>.002)reflectedLight.indirectDiffuse+=lamF*l_k*(.30+.70*saturate(dot(geometryNormal,normalize(lamP.xyz-geometryPosition))))*BRDF_Lambert(material.diffuseColor);}
 `+c.slice(j)}
 const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=true;SO2.castShadow=true;{const r=grob?230:330,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=1500;SO2.shadow.mapSize.set(grob?2048:3072,grob?2048:3072);SO2.shadow.bias=-.00055;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
 /* ---------- Himmel: Verlauf nach Sonnenstand, Sonnenscheibe, Schleierwolken ---------- */
-{const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};/* fuer die Stimmungen: Haufenwolken (Schwelle, Zug, Weichheit, Staerke), Mond (Richtung, Groesse), Nebel vor dem Himmel (Farbe, Staerke), Hochnebel unter dem Horizont */alt.kum={value:new THREE.Vector4(.5,0,.1,0)};alt.kuf={value:new THREE.Color(1,1,1)};alt.mon={value:new THREE.Vector4(0,0,1,0)};alt.vorn={value:new THREE.Vector4(1,1,1,0)};alt.meer={value:0};alt.stW={value:WETT.w};alt.stN={value:WETT.n};HK.material.dispose();
+{const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};/* fuer die Stimmungen: Haufenwolken (Schwelle, Zug, Weichheit, Staerke), Mond (Richtung, Groesse), Nebel vor dem Himmel (Farbe, Staerke), Hochnebel unter dem Horizont */alt.kum={value:new THREE.Vector4(.5,0,.1,0)};alt.kuf={value:new THREE.Color(1,1,1)};alt.mon={value:new THREE.Vector4(0,0,1,0)};alt.vorn={value:new THREE.Vector4(1,1,1,0)};alt.meer={value:0};/* Eiskristalle in der Luft: Ring um die Sonne, siehe stimmung.js */alt.hal={value:0};alt.stW={value:WETT.w};alt.stN={value:WETT.n};HK.material.dispose();
 HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:WETT_GL+`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe,meer;uniform vec4 kum,mon,vorn;uniform vec3 kuf;uniform sampler2D rn;
+fragmentShader:WETT_GL+`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe,meer,hal;uniform vec4 kum,mon,vorn;uniform vec3 kuf;uniform sampler2D rn;
 float w_(vec2 p){return texture2D(rn,p).r*.5+texture2D(rn,p*2.13+.31).r*.27+texture2D(rn,p*4.7+.7).r*.15+texture2D(rn,p*10.3).r*.08;}
 void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0.),a=dot(normalize(e.xy+1e-5),normalize(so.xy+1e-5))*.5+.5;
  vec3 c=mix(unten,oben,1.-exp(-h*3.4));c=mix(c,unten*1.12,exp(-h*17.)*.65);c=mix(c,warm*.9,tief*exp(-h*6.)*(.2+.8*a*a));
@@ -50,6 +51,14 @@ void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0
  /* Schleierwolken, vom Wind gezogen */vec2 q=e.xy/(h+.16);vec2 z=vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6);vec2 v=vec2(w_(z*.05+zeit*.0004),w_(z*.05+.5))-.5;float n=w_(vec2(z.x*.045,z.y*.13)+v*.30+zeit*.0009),m=w_(z*.021+.17+zeit*.0003);
  float k=smoothstep(.50,.82,n*.62+m*.52)*smoothstep(.02,.22,h)*wo;vec3 wf=mix(unten*1.5,warm*1.15,.45+.4*s)+warm*pow(s,14.)*1.4;c=mix(c,wf,k*.72);
  c+=warm*scheibe*(smoothstep(.99985,.99994,s)*60.+pow(s,3000.)*5.)*(1.-k*.75);
+ if(hal>0.&&e.z>-.03){/* Halo: sechseckige Eisplaettchen lenken das Licht um mindestens 22 Grad ab. Innen scharf und roetlich, nach aussen weich und blaeulich weiss.
+   Liegen sie waagrecht in der Luft, leuchten links und rechts auf Sonnenhoehe zwei Nebensonnen mit Schweif. w_1 und da in Grad */
+  float w1=acos(clamp(dot(e,so),-1.,1.))*57.296,cE=max(length(so.xy),.2);if(w1<48.){float ze=(asin(clamp(e.z,-1.,1.))-asin(clamp(so.z,-1.,1.)))*57.296,da=acos(clamp(dot(normalize(e.xy+1e-6),normalize(so.xy+1e-6)),-1.,1.))*57.296*cE;const vec3 RG=vec3(21.55,21.95,22.45);
+   vec3 x1=vec3(w1)-RG,ri=smoothstep(vec3(-.55),vec3(.35),x1)*exp(-max(x1,0.)*vec3(.62,.50,.42));
+   vec3 x2=vec3(da)-RG,ns=smoothstep(vec3(-.45),vec3(.30),x2)*(exp(-max(x2,0.)*1.15)+.16*exp(-max(x2,0.)*.20))*exp(-ze*ze/1.3);
+   /* Lichtsaeule ueber und unter tiefer Sonne, Beruehrungsbogen oben am Ring */float sa=exp(-da*da/.55)*exp(-abs(ze)/5.5)*(1.-smoothstep(.10,.28,so.z)),bo=exp(-pow(abs(da)/7.,2.))*exp(-pow((ze-22.2-da*da*.018)/.55,2.))*(1.-smoothstep(.25,.55,so.z));
+   /* innerhalb des Rings ist der Himmel ein wenig dunkler */c*=1.-hal*.07*(1.-smoothstep(20.5,22.2,w1))*smoothstep(3.,9.,w1);
+   c+=hal*mix(warm,vec3(1.,.98,.95)*dot(warm,vec3(.3,.6,.1)),.45)*(ri*.165*(.85+.3*w_(e.xy*1.7+zeit*.002))+ns*.95+sa*.20+vec3(bo)*.17)*(1.-k*.35)*smoothstep(-.03,.03,e.z);}}
  if(mon.w>0.){/* Vollmond mit dunklen Meeren und Hof */vec3 mx=normalize(cross(mon.xyz,vec3(0.,0.,1.))),my=cross(mx,mon.xyz);vec2 mq=vec2(dot(e,mx),dot(e,my))/(.0125*mon.w);float mr=length(mq),ms=max(dot(e,mon.xyz),0.),mf=w_(mq*.055+.62)*.6+w_(mq*.16+.2)*.4;c+=vec3(1.,.96,.88)*(smoothstep(1.,.93,mr)*step(0.,dot(e,mon.xyz))*(1.15-.80*smoothstep(.47,.60,mf))*(1.-.22*mr*mr)*(1.-k*.6)*1.05+vec3(.80,.90,1.10)*(pow(ms,2600.)*.10+pow(ms,180.)*.030+pow(ms,18.)*.014));}
  if(kum.w>0.){/* Haufenwolken: zur Sonne hin hell, unten blaugrau, duenne Raender leuchten im Gegenlicht */vec2 kq=e.xy/(h+.24)*.150+vec2(kum.y,kum.y*.4);
 #define KW_(p) (texture2D(rn,p).r*.52+texture2D(rn,(p)*2.3+.31).r*.26+texture2D(rn,(p)*5.1+.7).r*.14+texture2D(rn,(p)*11.7).r*.08)

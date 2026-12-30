@@ -147,3 +147,18 @@ Beim Laden (`T.nach_` mit `alle=2`) bleibt die Zahl der Schritte gleich, damit d
 - **Armloch**: eigene Naht von der Schulterspitze bis in die Achsel. Genau dort wechselt jetzt auch der Schnitt von Rumpf auf Aermel (vorher eine gestrichelte Linie mitten auf dem Oberarm).
 - **Latzhose**: Die Hose wird ohne Jackenschoss vollstaendig gezeichnet, vorher war an der Huefte ein schwarzes Loch.
 - Geprueft: Physik und Gelenke in 8 Fahrten bitgleich, sechs Outfits, feines und grobes Netz, schmaler und kraeftiger Koerper, gehobene Arme, Huette, Gehen.
+
+## Fahrtwind, Wald, Wucht, Streulicht, Staublawine, Stirnlampe, 30. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Eiskristalle | `stimmung.js` (`KRI`, `kristalle`, `kaelte`) | Ein Zeichenaufruf, 400 Plättchen am Handy, 1200 am PC. Im Stand Glitzern, mit dem Tempo Striche. Folgt dem Regler „Tempo-Effekt“. Im Schneefall und Schneetreiben aus |
+| Ring und Nebensonnen | `licht.js` (`hal` im Himmel) | 22-Grad-Halo bei kalter Luft: Morgenrot, Alpenglühen, Nebelmeer, bei Klar nur in der Früh |
+| Wald | `naturnah.js` (`STO_`), `windstoss.js` | Bis zu vier Windstöße im Vertex-Shader, auch im Schattenmaterial. Schnee aus `GI` und `PULVER` |
+| Wucht | `wucht.js`, Regler „Erschütterung“ in `kamera.js` | Absprung-Spritzer aus `GI` und `PULVER`, Landung und knappes Vorbeifahren als gedämpfte Federn auf die fertige Kamera. Keine Zeitlupe. Die Kamera merkt sich den Versatz nicht |
+| Streulicht | `schnee.js` (`STREU_GL`) | Kanten und Kuppen im Gegenlicht, ohne Texturzugriff. `STREU.value=0` schaltet es aus |
+| Staublawine | `staublawine.js`, `lawTakt` in `geschichte.js` | Ein `InstancedBufferGeometry` statt 46 bis 90 Sprites, Stoff von `PULVER.m` abgeleitet. Regeln der Mission unverändert |
+| Stirnlampe | `wolken.js` (`LAMPE`), `licht.js`, `stirnlampe.js` | Kegel in `lights_fragment_begin`, Werte im Kamerasystem. Kein zusätzliches Licht, kein Schatten |
+
+Neue Effekte, die würfeln, benutzen `WINDSTOSS.eigen`: die gemeinsame Zufallsreihe bestimmt sonst, wie ein Sturz ausgeht.
+Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit dem Stand davor (`fahrt.js` und `sturz.js` mit eigener Zufallsreihe).

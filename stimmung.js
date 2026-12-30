@@ -67,6 +67,26 @@ ${boden?`vec2 w2=vec2(-wi.y,wi.x);vec2 X=vec2(iP.x,iP.y)*br+o.xy*(.75+.5*s)+w2*s
 #include <colorspace_fragment>
 }`}));m.frustumCulled=false;m.visible=false;m.renderOrder=6;SZ.add(m);return{m,u,g,n}};
 const FLO_=striche(grob?2600:5200,false),TRI=striche(grob?900:2200,true);FLO_.u.br.value=18;FLO_.u.gr.value=.0125;FLO_.u.ver.value=.011;TRI.u.br.value=FL.n-10;TRI.u.gr.value=.0085;TRI.u.ver.value=.034;
+/* ---- Eiskristalle in der kalten Luft: im Stand blitzen sie einzeln auf, wo die Sonne durchkommt. Mit dem Tempo werden sie zu Strichen, die an der Kamera vorbeiziehen: so sieht man den Fahrtwind.
+   k: Glitzern, te: Tempo 0 bis 1, vo: Mitte des Kastens, etwas vor der Kamera. In der Sonne hell, im Schatten nur als grauer Strich ---- */
+const KRI=(()=>{const n=grob?400:1200,g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set([zuf(i*1.91+.6),zuf(i*3.17+.1),zuf(i*5.03+.8),zuf(i*8.3+.3)],i*4);g.setAttribute('iP',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n;
+ const u={c:{value:new THREE.Vector3()},ka:{value:new THREE.Vector3()},o:{value:new THREE.Vector3()},dv:{value:new THREE.Vector3()},so:SONNE,br:{value:grob?7:13},/* Mindestbreite in Bildpunkten, auf dichten Handybildschirmen mehr */mb:{value:1.35},h:{value:600},as:{value:1},t:{value:0},k:{value:0},te:{value:0},hal:{value:0},wk:{value:1},fa:{value:new THREE.Color()},sf:{value:new THREE.Color()},sha:SHA,shb:SHB,sk:STAUB.sk,sm:STAUB.sm,skA:STAUB.skA,...LAMPE_()},
+ m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:STAUB_SCH+LAMPE_GL+`attribute vec4 iP;uniform vec3 c,ka,o,dv,so,fa,sf;uniform float br,h,as,t,k,te,hal,wk,mb;uniform sampler2D sha;uniform vec4 shb;varying vec2 q_;varying float a_,sw_;varying vec3 f_;
+void main(){sw_=te;float s=iP.w,s2=fract(s*13.7),s3=fract(s*71.3);vec3 p=iP.xyz*br+o*(.6+.8*s2);p+=.30*vec3(sin(t*.7+s*50.),cos(t*.6+s*37.),sin(t*.5+s*21.));p=mod(p-c,br)-.5*br+c;vec3 r=p-ka;float l=max(length(r),.01),ra=length(p-c)/(.5*br);a_=smoothstep(1.,.66,ra)*smoothstep(.45,1.3,l);
+ float li=wk*texture2D(sha,(p.xy-shb.xy)/shb.zw).r*schatt3_(p),cs=dot(r/l,so),w=acos(clamp(cs,-1.,1.))*57.296;
+ /* taumelnde Plaettchen: jedes blitzt nur kurz auf, wenn es richtig steht. Mit dem Tempo verschmiert das zu einem gleichmaessigen Strich */float gl=pow(.5+.5*sin(t*(1.6+3.4*s2)+s*400.),mix(38.,3.,te));
+ /* gegen die Sonne und rund um den 22-Grad-Ring am hellsten */float vo=.30+1.5*pow(max(cs,0.),5.)+hal*2.2*exp(-pow((w-22.6)/2.2,2.));
+ a_*=mix(k*gl*li*min(1.6,vo+.35),te*(.50+.50*li)*(.60+.40*gl)*(${grob?'.55':'.30'}+.80*s3*s3),te);
+ vec3 re=.62+.62*cos(6.2832*(s3+vec3(0.,.33,.67)));f_=mix(fa*.75,sf*(1.+vo*1.3)*mix(vec3(1.),re,.38*(1.-.6*te)),li);
+ /* im Kegel der Stirnlampe */if(lamP.w>0.){float la=lampe_((viewMatrix*vec4(p,1.)).xyz);if(la>.004){f_+=lamF*la*(.8+1.8*gl);a_=max(a_,smoothstep(1.,.66,ra)*min(1.,la*2.2)*mix(.25+.75*gl,.22+.30*s3,te));}}
+ vec3 e=dv*mix(.012,.024,s2);float el=length(e);e*=min(1.,.66/max(el,1e-4));vec4 A=viewMatrix*vec4(p-e*.5,1.),B=viewMatrix*vec4(p+e*.5,1.);if(a_<.004||A.z>-.25||B.z>-.25){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec4 a=projectionMatrix*A,b=projectionMatrix*B;vec2 sa=a.xy/a.w*vec2(as,1.),sb=b.xy/b.w*vec2(as,1.),d=sb-sa;float dl=length(d);d=dl>1e-5?d/dl:vec2(0.,1.);
+ vec4 z=position.y>.5?b:a;float g_=.0046+.0064*s3*s3,pz=g_*projectionMatrix[1][1]/z.w,mi=mb/h,pw=max(pz,mi);a_*=min(1.,.35+.65*pz/mi);
+ vec2 nn=vec2(-d.y,d.x)*position.x*pw+d*(position.y*2.-1.)*pw;z.xy+=nn/vec2(as,1.)*z.w;q_=vec2(position.x,position.y*2.-1.);gl_Position=z;}`,
+ fragmentShader:`varying vec2 q_;varying float a_,sw_;varying vec3 f_;void main(){/* mit dem Tempo laeuft der Strich nach hinten aus */float r=(1.-smoothstep(.10,1.,abs(q_.x)))*(1.-smoothstep(mix(.25,.70,sw_),1.,abs(q_.y)))*mix(1.,.10+.90*(.5-.5*q_.y),sw_),a=min(1.,a_)*r;if(a<.004)discard;gl_FragColor=vec4(f_,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}));m.frustumCulled=false;m.visible=false;m.renderOrder=6;SZ.add(m);return{m,u,g,n,/* so weit liegt die Mitte vor der Kamera */vo:u.br.value*(grob?.40:.30)}})();
 /* ---- Triebschnee am Boden: duenne Schichten liegen wie Schalen ueber dem feinen Gelaende um den Fahrer. Jede zieht etwas schneller als die darunter, so bekommt der Schleier Tiefe ---- */
 const SCHALE=(()=>{const g=new THREE.InstancedBufferGeometry(),n=grob?3:5;for(const k of['position','normal'])g.setAttribute(k,FL.g.attributes[k]);g.setIndex(FL.g.index);g.instanceCount=n;
  const u={rn:RAUSCH,sha:SHA,shb:SHB,so:SONNE,n:{value:n},wi:{value:new THREE.Vector2(1,0)},weg:{value:0},k:{value:0},/* Wolkenschatten am Fahrer */wk:{value:1},mi:{value:new THREE.Vector3()},hell:{value:new THREE.Color()},dun:{value:new THREE.Color()}},m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:`uniform float n;uniform vec3 so;varying vec3 P_;varying float l_,st_,nz_,ns_;void main(){l_=(float(gl_InstanceID)+.5)/n;vec3 N=normalize(normal);P_=position+N*(.03+.42*l_*l_);st_=dot(N,normalize(cameraPosition-P_));/* an steilen Waenden haelt sich kein Schleier */nz_=smoothstep(.60,.84,N.z);ns_=smoothstep(-.02,.16,dot(N,so));gl_Position=projectionMatrix*viewMatrix*vec4(P_,1.);}`,
@@ -104,22 +124,30 @@ let wt=null;const ton=v=>{const c=TON.c;if(!c||!TON.an||!TON.fx){if(wt){try{wt.o
  wt.f.frequency.setTargetAtTime(250+620*v,c.currentTime,.35);wt.g.gain.setTargetAtTime(.42*v*v,c.currentTime,.3)};
 /* ---- jedes Bild ---- */
 const alt=new THREE.Vector3(),kv=new THREE.Vector3(),O=new THREE.Vector3();let lt=null,weg=0,wx=1,wy=.3,bo=0,tz=null,fest=MESS?0:null;
-const still=()=>{FLO_.m.visible=TRI.m.visible=SCHALE.m.visible=FAHNE.m.visible=LICHT_.m.visible=false;WETT.t.x=0},
+const still=()=>{KRI.m.visible=FLO_.m.visible=TRI.m.visible=SCHALE.m.visible=FAHNE.m.visible=LICHT_.m.visible=false;WETT.t.x=0},
+ /* wie kalt und klar die Luft ist: in der Frueh und im Nebelmeer voller Eiskristalle, unter Tags nur ein paar. Im Schneefall treiben schon Flocken */
+ kaelte=(m,L)=>{if(m?.flocken||m?.dunst)return 0;if(m?.kalt)return m.kalt;return m?.nacht?(LAMPE.p.w>0?.60:.30):!m||m===S.klar&&UHR>=12?.16:Math.max(.16,.75*(1-sm(.14,.34,L.z)))},
+ kristalle=(C,m,t,dt)=>{const L=SP.licht,p=C.position,u=KRI.u,w=SICHT.W[SICHT.v],reg=(w?.tempo??100)/100,k=kaelte(m,L),v=tz?tz.length():0,sturm=!!window.SCHNEIT/* Schneetreiben in einer Mission */,te=sturm||m?.flocken?0:cl(sm(6,20,v)*Math.min(1.5,reg)*(grob?1:.74),0,1),nah=m?.meer?1-drin:1;
+  /* Ring und Nebensonnen nur, wenn wirklich viel Eis in der Luft ist und die Sonne scheint */HU.hal.value=m&&!m.nacht?sm(.22,.70,k)*(m.meer?1-drin:1)*(1-.6*sm(.35,.6,L.z)):0;
+  const an=!sturm&&(k>.05||te>.03);KRI.m.visible=an;if(!an)return;const e=C.matrixWorld.elements,h=R3.domElement.height;KRO.x+=wx*.25*dt;KRO.y+=wy*.25*dt;KRO.z-=.10*dt;
+  u.ka.value.copy(p);u.c.value.set(p.x-e[8]*KRI.vo,p.y-e[9]*KRI.vo,p.z-e[10]*KRI.vo);u.o.value.copy(KRO);u.dv.value.copy(tz||O_0).negate();u.h.value=h;u.as.value=C.aspect||R3.domElement.width/h;u.t.value=t%1e4;u.k.value=k*nah;u.te.value=te;u.hal.value=HU.hal.value;u.wk.value=m?.schatten?wolke(p.x,p.y):1;
+  u.fa.value.copy(HIM.color).multiplyScalar(HIM.intensity*.80);u.sf.value.copy(SO.color).multiplyScalar(SO.intensity*.55);u.mb.value=1.35*Math.max(1,R3.getPixelRatio());KRI.g.instanceCount=Math.round(KRI.n*cl(Math.max(.25+.75*k,te*2),0,1))},
  vor=C=>{const T=SP.T;if(!T||!SP.licht)return;const t=SP.tz,dt=lt==null?0:cl(t-lt,0,.1);lt=t;if(nun()!==an_)sonne(UHR);const m=an_,p=C.position,innen=window.BEGEH?.innen;
-  if(!m||innen){still();WETT.n.w=0;WETT.w.w=0;HU.vorn.value.w=0;ton(0);if(m?.dunst&&SP.fogA&&innen)dunst(...SP.fogA);return}
+  /* Kameratempo fuer die Striche. Springt sie, zaehlt es nicht */if(dt>0){kv.copy(p).sub(alt).divideScalar(dt);if(kv.length()>70)kv.set(0,0,0);tz=tz||new THREE.Vector3();tz.lerp(kv,1-Math.exp(-dt/.05))}alt.copy(p);
+  if(!m||innen){still();WETT.n.w=0;WETT.w.w=0;HU.vorn.value.w=0;ton(0);if(m?.dunst&&SP.fogA&&innen)dunst(...SP.fogA);HU.hal.value=0;if(!innen)kristalle(C,m,t,dt);return}
   /* Wind dreht langsam um Westen */{const w=.30+.42*feld(t*.021,5.5);wx=Math.cos(w);wy=Math.sin(w)}
   const st=m.wind,ziel=fest!=null?fest:boe(t,st);bo+=(ziel-bo)*(1-Math.exp(-dt/.7));const v=5+9*bo;weg+=v*dt;WETT.t.x=bo;WETT.t.y=weg%23400;WETT.t.z=wx;WETT.t.w=wy;
   if(m.schatten){WETT.w.x=-(t*9.5/640)%997;WETT.w.y=-(t*3/640)%997;WETT.w.w=m.schatten[1]}if(m.kum)HU.kum.value.y=-t*.0016;
   if(m.dunst){const k=1-.35*bo,q=GRAFIK.stufe<2&&window.NEBEL?.an()&&SP.lauf?SZ.fog.far:1e9;/* im Unbekannten steht der Nebel noch dichter */dunst(m.dunst[0]*k,Math.min(q,m.dunst[1]*k))}
   /* im Nebel: Sonne fahl, Himmel weg */{let d=0;if(m.meer&&!AUS.offen){WETT.n.w=GRAFIK.stufe<2?.55:1/* ohne Nachbearbeitung wirkt dieselbe Farbe staerker */;d=sm(z0+26,z0-34,p.z)}if(m.meer){SO.intensity=b_.si*mix(1,.16,d);HIM.intensity=b_.ho*mix(1,1.10,d);HU.vorn.value.w=d}drin=d}
-  /* Kameratempo fuer die Striche. Springt sie, zaehlt es nicht */if(dt>0){kv.copy(p).sub(alt).divideScalar(dt);if(kv.length()>70)kv.set(0,0,0);tz=tz||new THREE.Vector3();tz.lerp(kv,1-Math.exp(-dt/.05))}alt.copy(p);
   const h=R3.domElement.height,as=C.aspect||R3.domElement.width/h,L=SP.licht,zeigF=!!m.flocken,hell=(z,k)=>z.copy(HIM.color).multiplyScalar(HIM.intensity*.34*k).add(O_.copy(SO.color).multiplyScalar(SO.intensity*.23*k*mix(1,.4,drin)));
   if(zeigF){O.x+=(1.2+7*bo)*wx*dt;O.y+=(1.2+7*bo)*wy*dt;O.z-=(1.15+.5*bo)*dt;const u=FLO_.u;for(const[k,e]of[['x',22e3],['y',22e3],['z',22e3]])if(Math.abs(O[k])>e)O[k]=0;u.o.value.copy(O);u.dv.value.set((1.2+7*bo)*wx,(1.2+7*bo)*wy,-1.4).sub(tz||kv.set(0,0,0));u.c.value.copy(p);u.h.value=h;u.as.value=as;u.t.value=t%1e4;u.k.value=.92;hell(u.fa.value,2.1)}FLO_.m.visible=zeigF;
   const tr=bo>.04&&!SP.F?.air_;if(tr){const u=TRI.u,P=SP.F?.p||[p.x,p.y];u.c.value.set(FLQ.value.x+FL.n/2-.5,FLQ.value.y+FL.n/2-.5,p.z);u.o.value.set(weg*wx%21e3,weg*wy%21e3,v);u.wi.value.set(wx,wy);u.dv.value.copy(tz||O_0).negate();u.h.value=h;u.as.value=as;u.t.value=t%1e4;u.k.value=.85*sm(.04,.5,bo);hell(u.fa.value,2.0);const w=SCHALE.u;w.wi.value.set(wx,wy);w.weg.value=weg%23400;/* auf der einfachen Stufe genuegen zwei Schichten */SCHALE.lagen(GRAFIK.stufe<2?2:grob?3:5);w.k.value=sm(.03,.55,bo)*mix(.75,1.1,bo);w.wk.value=wolke(u.c.value.x,u.c.value.y);w.mi.value.set(u.c.value.x,u.c.value.y,FL.n/2);hell(w.hell.value,1.5);w.dun.value.copy(HIM.color).multiplyScalar(HIM.intensity*.62)}TRI.m.visible=SCHALE.m.visible=tr;
   if(!AUS.offen){FAHNE.takt(T,p,wx,wy);const u=FAHNE.u;u.wi.value.set(wx,wy);u.weg.value=weg%5e4;u.k.value=mix(.10,1,sm(.02,.6,bo))*(m.stunde?.55:1);hell(u.hell.value,1.35);u.dun.value.copy(HIM.color).multiplyScalar(HIM.intensity*.40);FAHNE.m.visible=FAHNE.L.length>0&&u.k.value>.03}
+  kristalle(C,m,t,dt);
   if(m.nacht)LICHT_.zeig(T,h);else LICHT_.m.visible=false;
   ton(SP.z=='faehrt'||(typeof FILM!="undefined"&&FILM.offen)?bo*(LIFT.l?.7:1):0)};
-const O_=new THREE.Color(),O_0=new THREE.Vector3();
+const O_=new THREE.Color(),O_0=new THREE.Vector3(),KRO=new THREE.Vector3();
 {const z=BILD.zeig;BILD.zeig=function(Z,C){if(Z===SZ&&C===KA)vor(C);WETT_F.value.copy(SZ.fog.color);if(GRAFIK.stufe<2)WETT_F.value.convertLinearToSRGB();return z.call(this,Z,C)}}
 /* die Karte zeigt den Berg ohne Wetter */{const a=AUS.takt;AUS.takt=function(dt){still();WETT.n.w=0;const w=WETT.w.w,k=HU.vorn.value.w;WETT.w.w=0;HU.vorn.value.w=0;ton(0);if(drin){SO.intensity=b_.si;HIM.intensity=b_.ho}try{return a.call(this,dt)}finally{WETT.w.w=w}}}
 /* ---- Auswahl unter Wetter, auf der Startseite und in der Pause ---- */
@@ -135,6 +163,6 @@ document.head.insertAdjacentHTML('beforeend','<style>#stimL{position:absolute;ri
 const zeig=()=>{for(const b of $('stimW').children)b.setAttribute('aria-pressed',b.dataset.s==wahl);const m=wahl=='zufall'?S[zuf_]:S[wahl],e=eigen();$('stimT').textContent=e?'In Missionen und Aufgaben gilt deren eigenes Licht.':wahl=='zufall'?`Bei jeder neuen Abfahrt eine andere${m?'. Jetzt: '+m.n:''}.`:m.s?'Hat eine eigene Tageszeit. Stellst du die Uhrzeit um, wird es wieder klar.':'';$('sonne').style.opacity=m?.s&&!e?.45:1;for(const b of LEI.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.s==wahl);LEI.lastChild.textContent=namen(wahl)+(wahl=='zufall'&&m?': '+m.n:'');LEI.hidden=e;$('tagz').classList.toggle('fest',!!m?.s&&!e)};
 {const h=HAUS.wetter;HAUS.wetter=function(){h.call(this);if(wahl!='klar'){const t=$('cW').textContent;/* bei fester Tageszeit nur die Stimmung und den Schnee nennen */$('cW').textContent=namen(wahl)+', '+(S[wahl]?.s?t.replace(/^[^,]*, /,''):t)}zeig()}}
 /* Zufall: bei jeder neuen Abfahrt vom Menue aus */{const z=zustand;zustand=function(x){const v=SP.z;const r=z(x);if(x=='faehrt'&&v=='menu'&&wahl=='zufall'&&!eigen()&&zuf_){if(R.lief){wuerfle();sonne(UHR);zeig()}R.lief=1}return r}}
-const R={S,REIHE,get wahl(){return wahl},get nun(){return an_},setz(k){if(k!='zufall'&&!S[k])return;if(k=='zufall'){/* sichtbar eine andere als eben */if(wahl!='zufall')zuf_=wahl;wuerfle()}wahl=k;speich.setz('stimmung',k);if(SP.T)sonne(UHR);HAUS.wetter()},/* fuer Tests: Boe festhalten */boe(x){fest=x;if(x!=null)bo=x},FAHNE,TRI,SCHALE,FLO:FLO_,get b(){return bo}};
+const R={S,REIHE,get wahl(){return wahl},get nun(){return an_},setz(k){if(k!='zufall'&&!S[k])return;if(k=='zufall'){/* sichtbar eine andere als eben */if(wahl!='zufall')zuf_=wahl;wuerfle()}wahl=k;speich.setz('stimmung',k);if(SP.T)sonne(UHR);HAUS.wetter()},/* fuer Tests: Boe festhalten */boe(x){fest=x;if(x!=null)bo=x},FAHNE,TRI,SCHALE,FLO:FLO_,KRI,get b(){return bo}};
 if(wahl=='zufall')wuerfle();if(SP.T)sonne(UHR);HAUS.wetter();return R})();
 window.STIMM=STIMM;
