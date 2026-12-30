@@ -44,7 +44,7 @@ function vorschau(dt){const fig=SP.fig;if(!SP.F||!fig)return;const S=ort();if(!V
  const b=F.bild(d);F.stiche.length=0;/* vom gedachten Hang auf den Schnee unter dem Fahrer */
  const n=V.n,ey=nrm([0,1,-V.m]),N=S.n||[0,0,1],s=Math.sin(S.psi),c=Math.cos(S.psi),f=nrm(sub([s,c,0],mul(N,s*N[0]+c*N[1]))),r=crs(f,N),M=a=>add(add(mul(r,a[0]),mul(f,dot(a,ey))),mul(N,dot(a,n)));
  const h=(F.p[2]-F.T.hoehe(F.p[0],F.p[1]))*n[2],o=sub(b.basis[3],F.p),B=[M(b.basis[0]),M(b.basis[1]),M(b.basis[2]),add(add(S.p,M(o)),mul(N,h))];
- const kt=F.air?0:Math.abs(F.om||0)/Math.max(F.tempo(),4);for(const k of'LR'){const l=b.o.leg[k];V.bg+=(cl(kt/Math.max(.4,Math.abs(Math.sin(l.e||0))),0,.13)-V.bg)*Math.min(1,d*7);l.bg=V.bg}
+ const kt=F.air?0:Math.abs(F.om||0)/Math.max(F.tempo(),4);for(const k of'LR'){const l=b.o.leg[k],B_=V.bk||(V.bk={L:0,R:0});B_[k]+=(Math.max(cl(kt/Math.max(.4,Math.abs(Math.sin(l.e||0))),0,.13),F.biegung(k,l.e))-B_[k])*Math.min(1,d*12);l.bg=B_[k]}
  const W=q=>add(add(B[3],mul(B[0],q[0])),add(mul(B[1],q[1]),mul(B[2],q[2])));fig.lebt(d);fig.zeige(b.o,B);stockSchatten(b.o,W);if(V.gel){skelett(b.o,W);V.wt=(V.wt||0)+dt;const e=document.getElementById('pAchs');if(e&&V.wt>.12){V.wt=0;e.children[0].lastChild.textContent=` ${V.w[0][0]}° geneigt, ${V.w[0][1]}° gedreht`;e.children[1].lastChild.textContent=` ${V.w[1][0]}° geneigt, ${V.w[1][1]}° gedreht`}}else if(G)G.g.visible=false}
 /* Carven: Schraeglage -1 gemaessigt, 0 normal, 1 liegt er ganz drin. Hand 0 am Koerper bis 1 am Schnee. Mit Rennski zaehlt die normale Haltung */
 const carv=k=>{if(k!='fr')return[0,.3];const h=(RENN.w?.st?.ch??50)/100;return[w('ca'),h<.5?h*.6:.3+(h-.5)*1.4]};
