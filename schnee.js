@@ -100,9 +100,9 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
  ${o.fern?'':MUST_GL}
  sl_*=1.-.8*pf_.x;
  ${o.fern?'':`float tr_=0.;if(stT.x>.01&&dist_>12.&&dist_<900.){/* Triebschnee in der Ferne: zerrissene Schleier, die in Boeen ueber offene Haenge ziehen. Nah am Fahrer liegen dafuer eigene Schichten ueber dem Schnee, siehe stimmung.js */
-  vec2 tw_=stT.zw,tq_=vec2(-tw_.y,tw_.x),tp_=vec2(dot(vP_.xy,tw_),dot(vP_.xy,tq_));vec4 t0_=texture2D(rn,vec2(tp_.x-stT.y*.55,tp_.y*1.6)/310.);tp_.y+=(t0_.r-.5)*60.;
+  vec2 tw_=stT.zw,tq_=vec2(-tw_.y,tw_.x),tp_=vec2(dot(vP_.xy,tw_),dot(vP_.xy,tq_));vec4 t0_=texture2D(rn,vec2(tp_.x-stT.y*.55,tp_.y*1.35)/215.);tp_+=(textureLod(rn,vec2(tp_.x-stT.y*.6,tp_.y+40.)/190.,4.5).rg-.5)*vec2(60.,60.);
   float tg_=smoothstep(.44,.66,t0_.r+(s4_.g-.76)*.55+(stT.x-.6)*.20)*smoothstep(.45,.80,N0.z);
-  if(tg_>.01){float t1_=texture2D(rn,vec2(tp_.x-stT.y,tp_.y*4.5)/170.).r*.56+texture2D(rn,vec2(tp_.x-stT.y*1.25,tp_.y*5.5+31.)/62.).r*.44;
+  if(tg_>.01){float t1_=texture2D(rn,vec2(tp_.x-stT.y,tp_.y*2.6)/118.).r*.54+texture2D(rn,vec2(tp_.x-stT.y*1.2,tp_.y*3.0+31.)/43.).r*.46;
    tr_=min(1.,stT.x*1.2)*tg_*smoothstep(.45,.70,t1_)*smoothstep(12.,30.,dist_)*(1.-smoothstep(520.,900.,dist_));sl_*=1.-.7*tr_;}}`}
  float rp_=0.,eis_=0.,rh2_=0.;
  ${o.fern?'':`if(renn>.5){/* Rennpiste: gewaessert, abgezogen und hart. Schabspuren laufen mit der Strecke, dazwischen blankes Eis, am meisten auf der Linie */
