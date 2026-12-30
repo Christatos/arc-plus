@@ -8,8 +8,8 @@ const z=()=>{nr=(nr*1664525+1013904223)>>>0;return nr/4294967296},eigen=f=>{cons
  krone=(b,h)=>b.b*(b.art==1?.20:b.art==2||b.art==3?.17:.155)*Math.pow(cl(1-h/b.h,0,1),.8),
  /* Stoss in den Platz, der am wenigsten auffaellt */
  stoss=(b,k,d,q,h)=>{let j=0,m=1e9;for(let i=0;i<4;i++){const w=P[i].x==b.x&&P[i].y==b.y&&P[i].w>0?-1:P[i].w*Math.exp(-1.6*P[i].z);if(w<m){m=w;j=i}}P[j].set(b.x,b.y,0,k);R[j].set(d[0],d[1],q[0],q[1]);H[j]=h;S.stoN.value=1},
- /* Schnee von den Zweigen auf seiner Seite: ein paar weiche Ballen, feiner Staub, den der Sog ein Stueck mitnimmt, und Klumpen, die herunterfallen. film: Staub und Klumpen sind dort schon mitgeschrieben */
- rieseln=(b,k,d,q,v,h,film)=>eigen(()=>{const w0=Math.atan2(q[1],q[0]),ort=u=>{const y=Math.min(b.h*.8,Math.max(.8,h-b.z)+.5+4.6*z()**1.5),w=w0+(z()+z()-1)*1.35,r=krone(b,y)*(.55+.5*z());return[b.x+Math.cos(w)*r,b.y+Math.sin(w)*r,b.z+y-.14*r]};
+ /* Schnee von den Zweigen auf seiner Seite: ein paar weiche Ballen, feiner Staub, den der Sog ein Stueck mitnimmt, und Klumpen, die herunterfallen. film: dort ist schon alles mitgeschrieben, nur bei alten Aufnahmen fehlen die Ballen */
+ rieseln=(b,k,d,q,v,h,film)=>film&&FILM.R?.pv?0:eigen(()=>{const w0=Math.atan2(q[1],q[0]),ort=u=>{const y=Math.min(b.h*.8,Math.max(.8,h-b.z)+.5+4.6*z()**1.5),w=w0+(z()+z()-1)*1.35,r=krone(b,y)*(.55+.5*z());return[b.x+Math.cos(w)*r,b.y+Math.sin(w)*r,b.z+y-.14*r]};
   if(typeof PULVER!='undefined')for(let i=Math.round((grob?8:30)*(.35+.65*k));i>0;i--){const m=(.06+.16*z())*v,gr=.24+.30*z();PULVER.neu(ort(),[d[0]*m+q[0]*1.1*z(),d[1]*m+q[1]*1.1*z(),-.8-2.2*z()],1.7+1.6*z(),gr,gr*(2.2+1.3*z())+.25,(.17+.21*z())*(grob?1.9:1)*(.6+.4*k),.95,z())}
   if(film)return;for(let i=Math.round((grob?14:40)*k);i>0;i--){const e=ort(),m=(.05+.20*z())*v;
    if(z()<.66)GI.neu(e,[d[0]*m+q[0]*.5*z(),d[1]*m+q[1]*.5*z(),-.4-1.1*z()],1.1+1.2*z(),.12+.24*z(),1.5,.40,.9);else GI.brocken(e,[d[0]*m*.7,d[1]*m*.7,-z()],.015+.045*z()**2)}});

@@ -162,3 +162,20 @@ Beim Laden (`T.nach_` mit `alle=2`) bleibt die Zahl der Schritte gleich, damit d
 
 Neue Effekte, die würfeln, benutzen `WINDSTOSS.eigen`: die gemeinsame Zufallsreihe bestimmt sonst, wie ein Sturz ausgeht.
 Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit dem Stand davor (`fahrt.js` und `sturz.js` mit eigener Zufallsreihe).
+
+## Filmstudio und Wetterumschwung, 30. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Schneewolke im Film | `pulverwolke.js` (`neu`), `film.js` (`AUFN.wolke`, `staub`) | Die große Wolke (`PULVER`) wurde nie mitgeschrieben und fehlte im Film. Jetzt steht jeder Ballen in der Aufnahme, dieselben zwölf Zahlen wie bei `GI`, erkennbar an der letzten ab 1000. Der Ort zählt ab dem Fahrer in diesem Augenblick |
+| Stopp, Springen, Foto | `film.js` (`aufwirbeln`) | Nach jedem Sprung auf der Zeitleiste laufen nur die Teilchen der letzten 2,4 Sekunden kurz nach. So hängt der Schnee auch im Stand in der Luft |
+| Alte Aufnahmen | `film.js` (`altWolke`), Kennzeichen `pv` | Ohne mitgeschriebene Wolke wird sie aus Tempo, Kante und Tiefe neu gerechnet |
+| Ausschnitt | `film.js` (`schwenk`, `fokus`) | `f` je Schnitt ist die Stelle im Bild, an die die Bildmitte wandert. Die Kamera schwenkt um die Hochachse, der Horizont bleibt gerade. Gilt für alle Kameras, Foto und Video. Zwei Finger, rechte Maustaste, Umschalt oder der Knopf Ausschnitt |
+| Leiste | `film.js` (`#fU`, `tafel`, `tipp`) | Am Handy hochkant 84 statt 242 Bildpunkte hoch, quer eine Zeile. Tippen blendet auch im Stand alles aus, beim Ziehen verschwinden die Knöpfe von selbst. Taste H |
+| Kamerawechsel im Stand | `film.js` (`stell`), `kamera.js` (`hart`) | Bildwinkel und Platz sitzen sofort, vorher blieb beides stehen, bis es weiterlief |
+| Umschwung | `stimmung.js` (`akt`, `uhrwerk`, `blende`) | Stimmung = Tageszeit und Wetter (heiter, Wolken, Schnee, Nebelmeer). Das Wetter wechselt nach 40 bis 190 Sekunden Fahrzeit, übergeblendet wird in 24 bis 40 Sekunden. Die Sonne steht dabei still, deshalb kein neuer Schatten. `sonne()` liest beide Enden einmal ab, danach werden je Bild nur 11 Farben und 8 Zahlen gemischt |
+| Aus und Ausnahmen | Schalter unter Wetter, `speich` „umschwung“ | Missionen, Aufgaben und die Messfahrt behalten ihr Licht. Der Zufall kommt aus einer eigenen Reihe |
+| Wetter im Film | `AUFN` (`wet`), `STIMM.film` | Die letzten zwei Fahrten zeigen das Wetter, das unterwegs war, samt Umschwung. Gespeicherte Fahrten nehmen die gewählte Stimmung |
+
+Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit b37f75c. Ruhende Stimmungen ohne anderen Bildpunkt, bis auf die Spiegelung am Fahrer, die im Test an einem Zeitgeber hängt. Einfache Stufe +0,9 % bei 1,1 % Streuung, im Umschwung nicht messbar teurer als ruhend, sein Beginn kostet einmal rund 1 ms.
+Noch offen: echtes Handy, Controller im Film.

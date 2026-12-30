@@ -25,8 +25,8 @@ const PULVER=(()=>{const N=grob?190:620,z=Math.random,P=new Float32Array(N*3),V=
  m.customDepthMaterial=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{rn:RAUSCH},vertexShader:KOPF+'void main(){d=d_;u=position.xy;ho=1.;vec4 m=viewMatrix*vec4(p_.xyz,1.);m.xy+=u*p_.w;gl_Position=projectionMatrix*m;if(d.x<.02||projectionMatrix[0][0]<.03)gl_Position=vec4(9.,9.,9.,1.);}',
  fragmentShader:'#include <packing>\nuniform sampler2D rn;varying vec2 u;varying vec4 d;varying float ho;'+ALPHA+'void main(){vec3 n;float k=form(u,d,n)*d.x*.62;if(k<=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(d.y*977.),vec2(.06711056,.00583715)))))discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}'});SZ.add(m);
  const boden=(k,x,y)=>{const e=.6,h=T.hoehe(x,y),o=k*5;B[o]=x;B[o+1]=y;B[o+2]=h;B[o+3]=(T.hoehe(x+e,y)-h)/e;B[o+4]=(T.hoehe(x,y+e)-h)/e},
- /* Ort, Tempo, Leben, Groesse am Anfang und am Ende, Dichte */
- neu=(p,v,leb,a,b,dicht,hell=0,form)=>{if(!T)return;i=(i+1)%N;he[i]=hell;P.set(p,i*3);V.set(v,i*3);l[i]=L[i]=leb;s0[i]=a;s1[i]=b;de[i]=dicht;sa[i]=form??z();boden(i,p[0],p[1])};
+ /* Ort, Tempo, Leben, Groesse am Anfang und am Ende, Dichte. Jeder Ballen wird fuer das Filmstudio mitgeschrieben */
+ neu=(p,v,leb,a,b,dicht,hell=0,form)=>{if(!T)return;form??=z();if(typeof AUFN!='undefined')AUFN.wolke(p,v,leb,a,b,dicht,hell,form);i=(i+1)%N;he[i]=hell;P.set(p,i*3);V.set(v,i*3);l[i]=L[i]=leb;s0[i]=a;s1[i]=b;de[i]=dicht;sa[i]=form;boden(i,p[0],p[1])};
  return{m,neu,get zahl(){let n=0;for(const x of l)if(x>0)n++;return n},leer(){l.fill(0);g.instanceCount=0},
   /* aus dem Schwung: a wohin es wirft (-1 bis 1), quer wie stark er schwingt, m Mitte der Ski */
   takt(dt,F,WT,m,a,quer,e,r){const v=F.tempo(),cm=sm(8,55,NEUS.cm),st=F.pf*sm(4,14,v)*sm(.03,.30,e)*mix(.45,1,cm),sb=.75+.55*feld(SP.tz*1.9,51)+.35*feld(SP.tz*4.7,57),dr=sm(0,.7,F.ve);
@@ -38,7 +38,7 @@ const PULVER=(()=>{const N=grob?190:620,z=Math.random,P=new Float32Array(N*3),V=
   /* Landung oder Aufschlag: Ring nach aussen und eine Saeule in der Mitte */
   wumm(F,k){const n=Math.min(grob?16:42,k*(grob?1.6:4)*F.pf);for(let j=0;j<n;j++){const w=z()*6.283,x=z(),q=(1.1+k*.24)*x,h=(.8+k*.24*(1-x*.6))*(.5+.7*z()),gr=.25+.3*z();neu([F.p[0]+Math.cos(w)*.4,F.p[1]+Math.sin(w)*.4,F.p[2]+.15],[F.v[0]*.45+Math.cos(w)*q,F.v[1]*.45+Math.sin(w)*q,F.v[2]*.4+h],1.1+1.3*z(),gr,gr*(2.3+z())+.03*k,.45+.3*z())}},
   weiter(dt){if(SP.T!=T){T=SP.T;this.leer()}if(!T||!SP.F)return;if(!(dt>=0)||dt>1){this.leer();return}
-   U.fa.value.set(SP.F.p[0],SP.F.p[1],SP.F.p[2]+.8);/* von hinten soll man noch sehen, wohin man faehrt */U.frei.value=SP.z=='faehrt'&&SICHT.v!='regie'&&!LIFT.l?.30:1;
+   U.fa.value.set(SP.F.p[0],SP.F.p[1],SP.F.p[2]+.8);/* von hinten soll man noch sehen, wohin man faehrt */U.frei.value=SP.z=='faehrt'&&SICHT.v!='regie'&&!LIFT.l?.30:SP.z=='film'?FILM.frei:1;
    const K=KA.matrixWorldInverse.elements,wx=.55+.35*feld(SP.tz*.3,71),wy=.25*feld(SP.tz*.27,77)-.1;let n=0;
    for(let k=0;k<N;k++){if(l[k]<=0)continue;l[k]-=dt;if(l[k]<=0)continue;const o=k*3,b=k*5,zieh=1-Math.exp(-dt*2.5),t=L[k]-l[k],/* leichte Wirbel, jede Wolke anders */wi=.5*Math.sin(t*2.1+sa[k]*40),wj=.5*Math.cos(t*1.7+sa[k]*70);V[o]+=(wx+wi-V[o])*zieh;V[o+1]+=(wy+wj-V[o+1])*zieh;V[o+2]+=(-.30-V[o+2])*zieh;for(let j=0;j<3;j++)P[o+j]+=V[o+j]*dt;
     if(Math.abs(P[o]-B[b])+Math.abs(P[o+1]-B[b+1])>2.2)boden(k,P[o],P[o+1]);const r=s0[k]+(s1[k]-s0[k])*(1-Math.exp(-t*2.1)),gz=B[b+2]+B[b+3]*(P[o]-B[b])+B[b+4]*(P[o+1]-B[b+1]);if(P[o+2]<gz+r*.22){P[o+2]=gz+r*.22;V[o+2]=Math.max(V[o+2],0)}
