@@ -18,7 +18,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 <button id="siOk">Verstanden</button></div></div>`);
 {const e=$('sicher'),zu=()=>{e.hidden=true;speich.setz('sicher',1);$('los').focus({preventScroll:true})};
 $('siOk').onclick=zu;
-for(const k of['keydown','keyup'])addEventListener(k,x=>{if(e.hidden)return;x.stopImmediatePropagation();if(k=='keydown'&&x.key=='Escape')zu()},true);
+for(const k of['keydown','keyup'])addEventListener(k,x=>{if(e.hidden||/* davor liegt noch die Anleitung aus vollbild.js */$('vh')?.hidden===false)return;x.stopImmediatePropagation();if(k=='keydown'&&x.key=='Escape')zu()},true);
 /* Am Controller schliesst der Knopf fuers Losfahren zuerst den Hinweis */
 const l=los;los=function(){if(!e.hidden)return zu();return l()};
 if(!speich.lies('sicher',0)){e.hidden=false;$('siOk').focus({preventScroll:true})}

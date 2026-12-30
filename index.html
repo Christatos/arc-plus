@@ -5,11 +5,22 @@
 <title>AlpX Freeride</title>
 <meta name="claude:search" content="AlpX Freeride (früher ARC+ und Falllinie). Freeride-Spiel im Browser: der Arlberg in echtem Gelände oder ein erfundener Riesenberg mit Lawine, Klippen, Kirschhainen und Funpark. Man wählt Startplatz, Ski oder Snowboard, Wetter und Ausrüstung, fährt, springt, dreht Tricks und kehrt in Hütten ein. In Bars und Sportgeschäften zahlt man mit Spielgeld. Eine erzählte Geschichte hebt Mission für Mission den Nebel. Skitouren plant man auf der Karte. Fünfminütige Skischule für Neue. Steuerung mit Tastatur, Touch oder Controller.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<!-- Als App vom Home-Bildschirm: ohne Leisten, siehe vollbild.js -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" href="app-192.png">
+<link rel="apple-touch-icon" href="app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AlpX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10233c">
+<script>if(navigator.standalone===true)document.documentElement.classList.add('app');if(matchMedia('(pointer:coarse)').matches)addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.EINBAU=e;dispatchEvent(new Event('einbau'))})</script>
 <link rel="stylesheet" href="schrift.css">
 <style>
 :root{color-scheme:light;--ink:#10233c;--blau:#1c4f8f;--rot:#c8202b;--eis:#eaf2f9;--weiss:#fff;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#6f98cc linear-gradient(#4d7bbd,#a9c8e6 62%,#eef3f8 62.2%);overscroll-behavior:none}
+/* iOS rechnet 100% in der App vom Home-Bildschirm um die Statusleiste zu kurz, dann bliebe unten ein Streifen */html.app,html.app body{height:100vh}
 body{color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
@@ -164,6 +175,6 @@ addEventListener('error',()=>{if(!window.ARC_DA)LADER.tot(typeof THREE=='undefin
 <script src="hilfe.js"></script><script src="aussetzen.js"></script>
 <script src="musik.js"></script><script src="einkehr.js"></script><script src="laden.js"></script><script src="volk.js"></script><script src="wagen.js"></script><script src="leute.js"></script><script src="leben.js"></script><script src="kamera.js"></script>
 <script src="begehen.js"></script><script src="liftfahrt.js"></script><script src="pistennamen.js"></script><script src="pisten.js"></script><script src="mp4.js"></script><script src="bugwelle.js"></script><script src="film.js"></script><script src="rutsch.js"></script><script src="pulverwolke.js"></script><script src="windstoss.js"></script><script src="wucht.js"></script><script src="staublawine.js"></script><script src="start.js"></script><script src="tourweg.js"></script><script src="skitour.js"></script><script src="buddy.js"></script><script src="gemeinsam.js"></script><script src="profil.js"></script><script src="geraet.js"></script><script src="radio.js"></script><script src="sicher.js"></script><script src="schule.js"></script><script src="nebel.js"></script><script src="geschichte.js"></script><script src="nadel.js"></script><script src="menue.js"></script><script>/* Messfahrt nur mit eigenem Link */if(/[?&]mess\b/.test(location.search)){const s=document.createElement('script');s.src='mess.js';document.body.append(s)}</script><script src="brettware.js"></script><script src="brett.js"></script><script src="bretthaltung.js"></script><script src="brettpark.js"></script><script src="brettfuss.js"></script><script src="brettspiel.js"></script><script src="brettladen.js"></script><script src="split.js"></script><script src="brettrest.js"></script>
-<script src="brettaufgaben.js"></script><script src="stimmung.js"></script><script src="stirnlampe.js"></script>
+<script src="brettaufgaben.js"></script><script src="stimmung.js"></script><script src="stirnlampe.js"></script><script src="vollbild.js"></script>
 </body>
 </html>
