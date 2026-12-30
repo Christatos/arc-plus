@@ -13,8 +13,6 @@ const li=lies;lies=function(dt){const F=SP.F;if(!F?.schiene)return li(dt);F.air=
 /* Jubel: der Ski-Flip braucht Ski */
 {const f=JUBEL.flip,g=JUBEL.gut;JUBEL.flip=function(z){if(istB()){if(z)SP.ende=.5;return}return f.call(this,z)};if(g)JUBEL.gut=function(){return istB()?false:g.call(this)}}
 /* Geschichten, Aufgaben, Challenges und Skischule gehen am Snowboard: brettaufgaben.js */BRETT.nurSki=()=>false;
-/* Fahrstil-Seite: die Vorschau dort ist fuer Ski */
-{const z=zeichne;zeichne=function(dt){if(istB()&&SP.z=='menu'&&HAUS.seite=='profil'){const s=HAUS.seite;HAUS.seite='profil ';try{return z(dt)}finally{HAUS.seite=s}}return z(dt)}}
 /* ---- Steuerungshilfe ---- */
 const W={'Nose Butter':'Nosepress, dabei drehen','Nose Butter mit Sprung':'Aus dem Press abspringen','Spread Eagle':'Method','Daffy':'Japan','Umdrehen':'Umdrehen auf Switch','Ski ab- und anschnallen':'Board ab- und anschnallen','Luft: Drehung':'Luft: Drehung (beim Laden ausholen)','Stärker aufkanten':'Mehr aufkanten, carven'},Z={'Ski ab, Ski an':'Board ab, Board an'},WEG=['Ski umtragen: Schulter, Rucksack','Antauchen'];
 $('tab').insertAdjacentHTML('beforeend','<tr data-br hidden><th scope="row">Bunnyhops im Flachen</th><td>von selbst, Stick zurück hält an</td><td>von selbst, S hält an</td><td>von selbst, Stick zurück hält an</td></tr><tr data-br hidden><th scope="row">Tailpress, dabei drehen</th><td>L2 halten, dann rechter Stick zurück</td><td>Umschalt halten, dann M</td><td>Kante halten, dann Drehen halten und Stick zurück</td></tr><tr data-br hidden><th scope="row">Rails und Boxen</th><td>Ollie hinauf, linker Stick stellt quer, rechter Stick drückt auf Nose oder Tail</td><td>Leertaste hinauf, A / D quer, G Nose, M Tail</td><td>Sprung hinauf, Stick seitlich stellt quer</td></tr>');

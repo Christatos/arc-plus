@@ -14,7 +14,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (min-width:760px){#oben #los{left:478px}}
 @media (min-width:700px) and (max-width:799px){#oben #los{padding:0 18px;font-size:25px}}
 #menu:is([data-s=pause],[data-s=ziel]) #zwei{grid-template-columns:1fr 1fr!important}
-#zwei button{grid-column:auto!important;padding:6px 8px;line-height:1.2}#zwei :is(#kamera,#pFr){grid-column:1/-1!important}[data-s=ziel] #zwei #wechsel{grid-column:1/-1!important}
+#zwei button{grid-column:auto!important;padding:6px 8px;line-height:1.2}#zwei :is(#pFr,[hidden]+#kamera){grid-column:1/-1!important}[data-s=ziel] #zwei #wechsel{grid-column:1/-1!important}
 /* Zugeklapptes in der Pause */
 .akk{display:none}[data-s=pause] .akk{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;border-top:1px solid #d3e0ec;text-align:left;font-weight:600}
 .akk small{margin-left:auto;font-weight:400;font-size:14px;color:#46586d;text-align:right}.akk::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0 2px;border:solid var(--ink);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .15s}.akk small~*{margin-left:0}
@@ -41,7 +41,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 /* ---- Texte, die auch ohne Vorwissen klar sind ---- */
 setz('neu','Von vorne starten');setz('wechsel','Zur Startseite');setz('woanders','Woanders starten');setz('kamera','Kamera einstellen');setz('studio','Fahrt ansehen');setz('meine','Meine Fahrten');
-for(const id of['neu','wechsel','woanders','tourP','studio','meine','kamera','pFr'])if($(id))$('zwei').append($(id));
+for(const id of['neu','wechsel','woanders','tourP','studio','meine','stilK','kamera','pFr'])if($(id))$('zwei').append($(id));
 /* ---- Zuklappen ---- */
 const falt=(e,t,wert)=>{const b=neu('button','',t+(wert?'<small></small>':''));b.type='button';b.className='akk';b.setAttribute('aria-expanded','false');e.classList.add('falt');e.prepend(b);
  b.onclick=()=>{const a=e.classList.toggle('auf');b.setAttribute('aria-expanded',a);if(a)b.scrollIntoView({block:'nearest'})};return()=>{if(wert)b.lastChild.textContent=wert()}},

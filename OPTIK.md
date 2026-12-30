@@ -191,3 +191,16 @@ Nachtrag: Flocken, Triebkörner und Eiskristalle sind im Film so lang verwischt,
 | Gelände | `stimmung.js` (`SCHALE`) | Über Kanten und Rücken treibt mehr, Mulden bleiben frei, hinter einer Kante löst sich der Schleier vom Boden |
 | Form | `stimmung.js` (`SCHALE`) | Feine, körnige Fäden, die sich schlängeln, mit Licht- und Schattenseite und zartem Schatten auf dem Schnee. Mit der Sonne im Rücken grauer als der Boden, im Gegenlicht leuchtend |
 | Ferne, Schwaden, Fahnen | `schnee.js` (`tr_`), `SCHWADE`, `FAHNE` | Dieselben Fronten bis 900 m. Schwaden setzen bevorzugt an Kanten an, Fahnen sind im Bergschatten dunkler |
+
+## Fahrstil auf eigenem Hang, 30. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Aus der Pause | `stilstudio.js` (`auf`, `zu`, `#stilT`), Knopf `#stilK` | Dieselbe Seite wie unter „Mein Fahrer“ (`PROFIL.stil`), dazu „Weiterfahren“. Die echte Fahrt steht und wird nicht angefasst. Am Snowboard fehlt der Knopf, dort gilt der eigene Fahrstil der Boards. Controller: Pause, dann R1 |
+| Eigener Hang | `stilstudio.js` (`szene`) | Eigene Szene mit eigener Figur, unabhängig vom geladenen Berg, von Uhrzeit und Wetter. Gewalzter Schnee, Fichten und Gipfel entstehen in den Shadern. Der Rand fällt hinter der Kuppe weg, darum läuft er endlos |
+| Gleiche Shader | `szene`, `mitLicht` | Gleich viele Lichter wie am Berg und dieselben Stoffe, so entsteht beim Öffnen für die Figur nichts neu. Was alle Stoffe gemeinsam haben (Bergschatten, Wolken, Nebel, Lampe), wird nur beim Zeichnen getauscht und danach zurückgesetzt |
+| Ganzer Schwung | `phase`, `aufnehmen` | Bei jedem Scheitel und jedem Umkanten bleibt ein Bild der Figur samt Schatten im Hang stehen, dazu die Spur. Aufgenommen wird höchstens eines je Bild, neu nur, wenn die Kamera anders darauf schaut |
+| Regler | `abschrift` | Jedes Standbild hat den Stand der Fahrt in seinem Augenblick. Wird ein Regler bewegt, nehmen alle gleich die neue Haltung an |
+
+Nachweis: Fahrverhalten auf beiden Bergen über je 1800 Bilder bitgleich mit 7391900. Ort, Tempo und Zeit sind nach „Weiterfahren“ gleich wie davor, geprüft am Arlberg, bei Nacht, im Nebelmeer, in der Ich-Ansicht und zu Fuß. Ein Bild braucht im Test (Zeichnen ohne Grafikkarte, einfache Stufe) rund 40 % weniger Zeit als eines am Berg.
+Noch offen: echtes Handy.
