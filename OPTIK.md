@@ -181,3 +181,13 @@ Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit b
 Noch offen: echtes Handy, Controller im Film.
 
 Nachtrag: Flocken, Triebkörner und Eiskristalle sind im Film so lang verwischt, wie das Bild läuft (`stimmung.js`, `be`, `FILM.belicht`): im Stand und im Foto runde Punkte, in der Zeitlupe kürzere Striche, beim Fahren wie bisher.
+
+## Windiges Wetter und neuer Triebschnee, 30. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Nur bei Wind | `stimmung.js` (`wind`, `trieb`, `trb`) | Schnee treibt nur im Wetter „Windig“. Es kommt beim Umschwung von selbst auf oder wird gewählt. In allen anderen Stimmungen ist `STIMM.trieb` null |
+| Böenfronten | `wolken.js` (`BOE_GL`, `boef_`) | Ein Feld für Nähe, Ferne und Körner: breite Fronten laufen mit dem Wind über die Hänge. Leichter Wind erfasst ein Zehntel der Fläche, eine starke Böe gut die Hälfte, dazwischen lässt er fast ganz nach |
+| Gelände | `stimmung.js` (`SCHALE`) | Über Kanten und Rücken treibt mehr, Mulden bleiben frei, hinter einer Kante löst sich der Schleier vom Boden |
+| Form | `stimmung.js` (`SCHALE`) | Feine, körnige Fäden, die sich schlängeln, mit Licht- und Schattenseite und zartem Schatten auf dem Schnee. Mit der Sonne im Rücken grauer als der Boden, im Gegenlicht leuchtend |
+| Ferne, Schwaden, Fahnen | `schnee.js` (`tr_`), `SCHWADE`, `FAHNE` | Dieselben Fronten bis 900 m. Schwaden setzen bevorzugt an Kanten an, Fahnen sind im Bergschatten dunkler |
