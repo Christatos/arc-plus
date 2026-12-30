@@ -179,3 +179,5 @@ Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit d
 
 Nachweis: acht Fahrten am PC und acht als Handy, je 2400 Bilder, bitgleich mit b37f75c. Ruhende Stimmungen ohne anderen Bildpunkt, bis auf die Spiegelung am Fahrer, die im Test an einem Zeitgeber hängt. Einfache Stufe +0,9 % bei 1,1 % Streuung, im Umschwung nicht messbar teurer als ruhend, sein Beginn kostet einmal rund 1 ms.
 Noch offen: echtes Handy, Controller im Film.
+
+Nachtrag: Flocken, Triebkörner und Eiskristalle sind im Film so lang verwischt, wie das Bild läuft (`stimmung.js`, `be`, `FILM.belicht`): im Stand und im Foto runde Punkte, in der Zeitlupe kürzere Striche, beim Fahren wie bisher.

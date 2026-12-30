@@ -140,7 +140,7 @@ const FILM=(()=>{const NS=AUFN.NS,CH=AUFN.CH,TEMPI=[[.1,'0,1×'],[.25,'0,25×'],
  const datei=e=>`AlpX Freeride ${(R.name||R.ort||'Fahrt').replace(/[^\p{L}\p{N} _-]/gu,' ').replace(/ +/g,' ').trim()} ${mz(t).replace(':','-')}.${e}`;
  const zeigE=(txt,fertig,knopf)=>{$('fEt').textContent=txt;$('fBa').hidden=!!fertig;$('fEs').hidden=!knopf;$('fEz').textContent=fertig?'Zurück':'Abbrechen'};
  let menu_=null;
- const O={get offen(){return an},get t(){return t},set t(x){t=x},get R(){return R},get S(){return S},get schnitt(){return schnitt()},W,mz,CAMS,
+ const O={get offen(){return an},get baut(){return baut},/* wie lang Flocken verwischt sind, siehe stimmung.js */get belicht(){return lauf?Math.min(1,schnitt().v):0},get t(){return t},set t(x){t=x},get R(){return R},get S(){return S},get schnitt(){return schnitt()},W,mz,CAMS,
   wann:d=>new Date(d).toLocaleDateString('de-AT',{day:'numeric',month:'short'})+' '+new Date(d).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),
   /* Fahrt r oeffnen */async oeffne(r){if(an||!AUFN.lang(r)){if(!an)ruf('Noch keine Fahrt','Fahr zuerst ein Stück');return}AUFN.dicht(r);von=SP.z=='faehrt'?'pause':SP.z;if(SP.berg!=r.berg||SP.F?.k!=r.k){/* anderer Berg oder andere Ski: erst laden */const sB=wB,sS=wS;zustand('menu');von='menu';wB=r.berg;wS=r.k;orte();vorschau();await LADER.bis();if(SP.berg!=r.berg||SP.F?.k!=r.k){wB=sB;wS=sS;return}}
    const F=SP.F;alt={};for(const k of SICHERN)alt[k]=F[k];alt.V=SICHT.v;alt.fuss=FUSS.an;FUSS.an=null;
