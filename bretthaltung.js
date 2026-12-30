@@ -64,7 +64,7 @@ function gelenkeB(h,o){const{M,c,S,tz}=o,Y=colm(M,1),V=tz>0?'L':'R',Rp=toM([h[3]
  const hu=k=>add(Q,mv(Rp,sub(KP.hip[k],KP.PC0)));
  for(let it=0;it<10;it++)for(const k of'LR'){const x=sub(F[k].ank,hu(k)),l=len(x),g=l>Lx?l-Lx:l<mi_?l-mi_:0;if(g)Q=add(Q,mul(x,g/l))}
  const hip={L:hu('L'),R:hu('R')},h2=h.slice(),fuss={};h2[0]=Q[0];h2[1]=Q[1];h2[2]=Q[2];for(const k of'LR'){const i=k=='L'?15:18;h2[i]=hip[k][0];h2[i+1]=hip[k][1]+.06;h2[i+2]=0;fuss[k]=hip[k][2]-.80-KP.SOLE}for(let i=23;i<29;i++)h2[i]=i%3==0?1:0;h2[23]=h2[26]=0;h2[24]=h2[27]=1;h2[25]=h2[28]=0;
- const g=gelenke(h2,{feder:0,H:0,fuss,hs:o.hs,hm:o.hm,ho:o.ho||{L:1,R:1}});g.hip=hip;g.leg={};for(const k of'LR'){const f=F[k];g.leg[k]={...f,kn:ik(hip[k],f.ank,KP.LTH,KP.LSH,f.po,.988)[0]}}return g}
+ const g=gelenke(h2,{feder:0,H:0,fuss,hs:o.hs,hm:o.hm,ho:o.ho||{L:1,R:1},frei:o.frei});g.hip=hip;g.leg={};for(const k of'LR'){const f=F[k];g.leg[k]={...f,kn:ik(hip[k],f.ank,KP.LTH,KP.LSH,f.po,.988)[0]}}return g}
 return{G,GR,P,mm,mp,rahmen,zuH,gelenkeB,fussB,D}})();
 {const D=Math.PI/180,G=BH.G,mp=BH.mp,ST={am:{pz:0,by:0,ar:0},fr:{pz:-.01,by:-3,ar:.5},fs:{pz:.012,by:6,ar:1},rc:{pz:0,by:0,ar:0}};
 const H_=(x,y,T)=>{try{return netzH(x,y)}catch(e){return T.hoehe(x,y)}};
@@ -128,7 +128,7 @@ Brett.prototype.bild=function(dt=0){if(this.sturz>0&&this.pu)return this.bildS(d
  M=BH.rahmen(kap,pi,gi);let h=BH.zuH(P);if(tz<0)h=spiegel(h);/* spiegel vertauscht auch die Knie nach aussen */if(tz<0){const x=BH.zuH(P);h[24]=x[27];h[27]=x[24]}
  if(h.some(x=>x!==x))h=this.hf||BH.zuH(G.mitte);if(this.hf){const k=we(this.ueber>0?.14:air_?.05:.042),z2=h[2],a2=this.hf[2];h=misch(this.hf,h,k);if(this.ld&&!air_)h[2]=mix(h[2],mix(a2,z2,we(.014)),1-sm(.1,.4,this.ld.t))}if(this.ueber>0)this.ueber=Math.max(0,this.ueber-dt/.7);this.hf=h;
  if(this.gefuehl&&!air_&&typeof this.wellen=='function'&&dt){/* kleine Unruhe aus dem Schnee, wie bei jedem Fahrer */const z=sm(4,18,v)*(1-lu)*.006,t_=this.t;h=h.slice();h[2]+=z*Math.sin(t_*19)*(1+this.flat*2);h[0]+=z*.5*Math.sin(t_*13+1)}
- const opt={M,c:cen,S,tz,eng:mix(.40,.31,gf),hs:this.hs_,hm:dt?12*dt:9,ho:GR&&gf>.5?Object.fromEntries(['L','R'].map(k=>[k,GR.z.some(z=>(z.k=='v')==(tz>0)==(k=='L'))?0:1])):null};let o=BH.gelenkeB(h,opt);
+ const opt={M,c:cen,S,tz,eng:mix(.40,.31,gf),hs:this.hs_,hm:dt?12*dt:9,ho:GR&&gf>.5?Object.fromEntries(['L','R'].map(k=>[k,GR.z.some(z=>(z.k=='v')==(tz>0)==(k=='L'))?0:2])):{L:2,R:2}};opt.frei={L:opt.ho.L==2,R:opt.ho.R==2};let o=BH.gelenkeB(h,opt);
  /* die Hand genau an die Kante fuehren */
  if(GR&&gf>.05&&GR.z.length){h=h.slice();const vor=tz>0?'L':'R',hin=tz>0?'R':'L';for(let it=0;it<2;it++){for(const z of GR.z){const k=z.k=='v'?vor:hin,y=z.y*S.F.L,[hw,zz]=S.F.an(y),q=z.s?[z.s*tz*(hw+.012),y,zz+.012]:[0,(y>0?S.F.v:-S.F.h)-.012*Math.sign(y),S.F.an(y>0?S.F.v-.02:-S.F.h+.02)[1]+.01],zi=add(cen,mv(M,q)),a=o.arm[k],d=sub(zi,a.sh),l=len(d),w=mul(d,Math.max(.12,Math.min(l-.070,.520))/l),j=k=='L'?29:32,g=sm(.25,.95,gf);for(let i=0;i<3;i++)h[j+i]=mix(h[j+i],w[i],it?1:g);const di=mv(M,z.s?[0,-(z.k=='v'?1:-1)*1,.15]:[z.k=='v'?-tz:tz,0,.1]);for(let i=0;i<3;i++)h[(k=='L'?41:44)+i]=mix(h[(k=='L'?41:44)+i],di[i],g);const e=nrm([mix(0,0,1),0,0]);this.griffAb=l-.07}if(gf<.9)break;o=BH.gelenkeB(h,opt)}o=BH.gelenkeB(h,opt)}
  this.hs_={L:o.arm.L.H,R:o.arm.R.H};this.gr={L:o.arm.L.grip,R:o.arm.R.grip};this.sh={L:o.arm.L.sh,R:o.arm.R.sh};this.kx_=kap;
