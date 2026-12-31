@@ -29,7 +29,7 @@ Der Aufbau im Bild (`Netz.bau(u)`) verschiebt nur Bildpunkte. Die Höhe für die
 
 1. Längsprofil und Querneigung des Hangs, geglättet.
 2. Rampe: runder Übergang, die letzten Meter gerade. Am steilen Hang richtet sie sich weiter auf.
-3. Anfahrt: so lang, dass man aus dem Stand das Tempo der Form erreicht (9 bis 60 m), höchstens bis zur nächsten Kuppe. Gerechnet mit Gefälle, Reibung und Luftwiderstand der harten Piste.
+3. Anfahrt: so lang, dass man aus dem Stand das Tempo der Form erreicht (9 bis 60 m), höchstens bis zu einer Kuppe, hinter der es mehr als 0,5 m zurück bergauf ginge. Ein flaches Stück wie eine Straße beendet sie also nicht. Steht ein Haus darin, wird sie davor abgeschnitten; diese Länge steht als `l` im Speicher. Gerechnet mit Gefälle, Reibung und Luftwiderstand der harten Piste.
 4. Flugbahn von der Kante, ohne Zutun des Fahrers.
 5. Landung: das echte Gelände, unberührt. Geprüft wird in drei Spuren mit etwas mehr und etwas weniger Tempo. Erst wenn der Aufprall dort zu hart wäre (`land`), werden zuerst die Buckel herausgenommen (`fo`), dann ein Keil aufgesetzt. Beim Hip kommt ein Rücken nur dazu, wenn der Hang nicht schon selbst zur Seite abfällt. Bei unberührter Landung (`na`) endet das Gitter gleich hinter der Rampe (`s1`), das Ende der Landung steht in `z1`.
 6. Alles läuft an den Rändern in den Hang aus.
@@ -55,7 +55,15 @@ Im Entwurf sind sie orange markiert, beim Bauen fallen sie zur Seite. Nicht gesp
 
 ## Wo gebaut werden darf
 
-`pruefe` lehnt ab: Piste, Straße, Wasser, dichter Wald, Felsen, Häuser, Lifttrassen, Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+`pruefe` lehnt ab: Rampe, Flug und Landung auf der Piste, Wasser, dichter Wald, Felsen, Häuser, geparkte Autos, Lifttrassen (unter Gondeln und Sesseln darf der Anlauf durch), Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+
+### Straßen und Pisten
+
+* **Straßen und Wege stören nirgends.** Man darf darüber springen, darüber anlaufen und die Rampe daraufstellen. Nur wer genau auf der flachen Fahrbahn landen würde und dabei zu hart aufkäme, bekommt den Hinweis, den Kicker ein Stück zu schieben. Schneestangen und Leitplanken unter der Flugbahn zählen nicht (`tief_`). Geschaufelter Schnee deckt die Fahrbahn auch im Bild zu (Attribut `dk` am Netz, `schnee.js`).
+* **Piste:** Nur der Anlauf darf darüber. Dort bleibt der Schnee, wie er ist (`PI` in `rechne`), es wird nichts eingeebnet. Ist die Piste quer geneigt, muss man die Spur halten, das steht auch im Text nach dem Bauen.
+* **Verkehr** (`sperren` in `leben.js`): Steht die Rampe auf einer Fahrspur, wenden Autos und Busse davor, sobald die Gegenspur frei ist. Führt nur die Spur darüber, halten sie an, solange dort jemand unterwegs ist (schneller als 1,2 m/s). Fahrende Autos zählen beim Bauen nicht als Hindernis. Ohne Kicker an einer Straße rechnet der Verkehr wie vorher.
+
+Geprüft mit zufälligen Plätzen, je 36 Kickern, Ski und Board, Lenker wie am Stick: Straße Arlberg und Loser, Anlauf über die Piste Arlberg und Loser. Alle heben ab. Ein Sturz: am Loser steht 30 m hinter der Landung ein Baum, dem der Testfahrer nicht ausweicht. Verkehr: vier Stellen am Arlberg über je 7 Minuten, kein Auto in der Rampe, keines in der Spur, wenn jemand anfährt, kein Stau.
 
 ## Bedienung
 

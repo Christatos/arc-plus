@@ -30,10 +30,11 @@ function rechne(k,roh,weg){const F=grund(k),sw=Math.sin(k.w),cw=Math.cos(k.w),X=
  const ag=glatt(a,3.2),cg=glatt(c,4.5),an=(A,s)=>{const u=cl(s-A0,0,n-1.001),i=Math.floor(u);return A[i]+(A[i+1]-A[i])*(u-i)},grd=s=>an(ag,s),R=rampe(k,(grd(-9)-grd(3))/12),
  /* Laengslinie samt Rampe */lin=s=>grd(s)+(s<=0?R.r(s):0),dl=s=>(lin(Math.min(0,s+.25))-lin(Math.min(0,s+.25)-.5))/.5;
  /* ---- Anfahrt: von der Kante bergauf zurueckrechnen, bis das Tempo auf null ist. Reibung und Luft wie auf harter Piste ---- */
- let L=LMAX,sperr=null;if(weg)for(let s=-1;s>=-LMAX;s-=1){let g=null;for(const q of[-2.2,-1.1,0,1.1,2.2])if(g=weg(X(s,q),Y(s,q)))break;if(g){sperr=g;L=Math.min(L,-s-3);break}}
- /* ueber eine Kuppe hinauf laeuft keiner an: der Anlauf beginnt spaetestens oben */for(let s=-R.L-4;s>-L;s--)if(grd(s-2)<grd(s)){L=Math.min(L,-s);break}
+ let L=Math.min(LMAX,k.l||LMAX)/* l: beim Bauen durch ein Haus oder Aehnliches begrenzt */,sperr=null;if(weg)for(let s=-1;s>=-LMAX;s-=1){let g=null;for(const q of[-2.2,-1.1,0,1.1,2.2])if(g=weg(X(s,q),Y(s,q),s<-R.L-1?'anlauf':'rampe'))break;if(g){sperr=g;L=Math.min(L,-s-3);break}}
+ /* ueber eine Kuppe hinauf laeuft keiner an: der Anlauf beginnt spaetestens oben. Eine flache Stelle wie eine Strasse zaehlt nicht, erst ein Gegenhang ab einem halben Meter */{let m=grd(-R.L-4),sm_=-R.L-4;for(let s=sm_;s>-L-2;s--){const g=grd(s);if(g>m){m=g;sm_=s}else if(g<m-.5){L=Math.min(L,-sm_);break}}}
+ /* Fuehrt der Anlauf ueber eine Piste, bleibt sie dort, wie sie ist: glatt und fest ist sie schon */let PI=null;if(T_.pist)such:for(let s=-R.L-1;s>-L-5;s-=2)for(const q of[-4,0,4])if(T_.pist(X(s,q),Y(s,q))>.05){PI=(s,q)=>s>-R.L-.5?0:sm(.08,.45,T_.pist(X(s,q),Y(s,q)));break such}
  const vz=tempo_(k),vor=(von,v0)=>{/* von oben herunter: Tempo an der Kante */let v2=v0*v0;for(let s=-von;s<0;s+=.5){const m=dl(s+.25),e=Math.hypot(1,m);v2+=2*.5*(-G9*m-MU*G9-CW*v2*e);if(v2<1.2)v2=1.2}return Math.sqrt(v2)};
- let La=LMIN;while(La<L&&vor(La,2.2)<vz)La+=1;La=Math.min(La,Math.max(L,0));const v=vor(La,2.2),
+ let La=LMIN;while(La<L&&vor(La,2.2)<vz)La+=1;La=Math.floor(Math.min(La,Math.max(L,0)));const v=vor(La,2.2),
  /* ---- Flug von der Kante, ohne Zutun ---- */
  wk=Math.atan(dl(-.3)),z0=lin(-.8),flug=(v,H)=>{const sl=Math.min(.026*v,.3)*.5;let x=-.8,z=z0,vx=v*Math.cos(wk)+sl*Math.sin(wk),vy=v*Math.sin(wk)-sl*Math.cos(wk),t=0,zv=z,P=[[x,z]],hoch=0;while(x<72&&t<6){const V=Math.hypot(vx,vy),d=.0026*V;vx-=vx*d*.02;vy-=(vy*d+G9)*.02;x+=vx*.02;zv=z;z+=vy*.02;t+=.02;P.push([x,z]);const g=x<0?lin(x):H(x);hoch=Math.max(hoch,z-g);if(x>.9&&z<=g){const m=(H(x+1)-H(x-1))/2,e=Math.hypot(1,m),vn=(vx*m-vy)/e;return{x,z:g,t,v:Math.hypot(vx,vy),vn:Math.max(0,vn),fall:vn*vn/2/G9,P,hoch,m}}}return{x,z,t,vn:99,fall:99,P,hoch,m:0}},
  /* Keil: macht die Landung steiler. Er steigt vor dem Kamm an und laeuft unten in den Hang aus. e Entfernung des Aufsprungs */
@@ -58,8 +59,8 @@ function rechne(k,roh,weg){const F=grund(k),sw=Math.sin(k.w),cw=Math.cos(k.w),X=
  reihe(S,s0,-R.L-1,.9);reihe(S,-R.L-1,0,.28);reihe(S,0,tr,.17);reihe(S,tr,tr+1.4,.35);reihe(S,tr+1.4,s1,.9);S.push(s1);
  const qb=R.b/2;reihe(Q,-B,-qf,.9);reihe(Q,-qf,-qb,.22);reihe(Q,-qb,qb,.45);reihe(Q,qb,qf,.22);reihe(Q,qf,B,.9);Q.push(B);
  const ns=S.length,nq=Q.length,Z=new Float64Array(ns*nq),N0=new Float32Array(ns*nq),KZ=new Float32Array(ns*nq);let ab=0,auf=0;
- for(let i=0;i<ns;i++){const s=S[i],g=grd(s),q0=qu(s),kl=keil(s,K);for(let j=0;j<nq;j++){const q=Q[j],w=W(s,q),h=roh(X(s,q),Y(s,q));N0[i*nq+j]=h;let z=h;if(w>0){const d=(g+q0*q-h)*FO(s);if(w>.9){ab=Math.min(ab,d);auf=Math.max(auf,d)}const u=(kl+hipZ(s,q))*w;z=h+d*w+u;KZ[i*nq+j]=u}const e=kz(s,q);KZ[i*nq+j]+=e;Z[i*nq+j]=z+e}}
- const G={k,x:k.x,y:k.y,sw,cw,S,Q,ns,nq,Z,N0,KZ,grd,vz,quer:s=>an(cg,s),s0,s1,B,R,La,v,Fl,wk,E,z1,na,fo,hart:w,tr,ab,auf,sperr,x_,LA,hb,K,hip,se,/* Teil, der ganz genau gezeichnet wird: Rampe und Kante */ks:-R.L-1.4,ke:tr+1.1,kb:qf+.9,r:Math.hypot(Math.max(-s0,s1),B)+1};
+ for(let i=0;i<ns;i++){const s=S[i],g=grd(s),q0=qu(s),kl=keil(s,K);for(let j=0;j<nq;j++){const q=Q[j],w0=W(s,q),w=PI&&w0>0&&s<0?w0*(1-PI(s,q)):w0,h=roh(X(s,q),Y(s,q));N0[i*nq+j]=h;let z=h;if(w>0){const d=(g+q0*q-h)*FO(s);if(w>.9){ab=Math.min(ab,d);auf=Math.max(auf,d)}const u=(kl+hipZ(s,q))*w;z=h+d*w+u;KZ[i*nq+j]=u}const e=kz(s,q);KZ[i*nq+j]+=e;Z[i*nq+j]=z+e}}
+ const G={k,x:k.x,y:k.y,sw,cw,S,Q,ns,nq,Z,N0,KZ,grd,vz,quer:s=>an(cg,s),s0,s1,B,R,La,v,Fl,wk,E,z1,na,fo,/* der Anlauf fuehrt ueber eine Piste */pi:!!PI,hart:w,tr,ab,auf,sperr,x_,LA,hb,K,hip,se,/* Teil, der ganz genau gezeichnet wird: Rampe und Kante */ks:-R.L-1.4,ke:tr+1.1,kb:qf+.9,r:Math.hypot(Math.max(-s0,s1),B)+1};
  /* Zeile und Spalte ohne Suchen finden */const tab=(L,a,b)=>{const n=Math.ceil((b-a)*20)+2,I=new Uint16Array(n);let j=0;for(let i=0;i<n;i++){const t=a+i/20;while(j<L.length-2&&L[j+1]<=t)j++;I[i]=j}return I};G.li=tab(S,s0,s1);G.lj=tab(Q,-B,B);
  return G}
 /* Hoehe aus dem Gitter, null ausserhalb. Dieselben zwei Dreiecke je Masche wie im Netz */
@@ -99,6 +100,6 @@ function haenge(T){if(T.kante){roh=T.ohneK;return}const a=roh=T.ohneK=T.hoehe,sn
  /* feines Stueck um den Fahrer (1-m-Gitter): im bearbeiteten Schnee dieselbe Hoehe. Unter der Rampe liegt es tiefer, dort ist es ausgeschnitten und soll keinen Schatten werfen */const fl=T.fleck;T.fleck=function(p,G){const r=fl.call(this,p,G);if(F_.size)flicke(G);return r};
  T.netzK=(x,y)=>{if(!F_.size)return null;const e=bei(x,y);return e&&e[1]>e[0].ks&&e[1]<e[0].ke&&Math.abs(e[2])<e[0].kb?dort(...e):null};
  /* Abheben wie am freien Berg: erst wenn der Boden wirklich weg ist. Siehe scharf in fahrt.js */T.kante=p=>{if(!F_.size)return false;const e=bei(p[0],p[1]);return!!e&&e[1]>-e[0].R.L-1&&e[1]<3.2&&Math.abs(e[2])<e[0].R.b/2+1.6}}
-const R_={spur,mitte,stoert,imWeg,faellen,LAUS,FORM,REIHE,rechne,dort,lage,welt,rampe,hoehe_,tempo_,hoch,bei,form,ordne,haenge,get L(){return L},set L(x){L=x},get roh(){return roh},get glatt(){return glattR},get T(){return T_},
+const R_={flugZ,spur,mitte,stoert,imWeg,faellen,LAUS,FORM,REIHE,rechne,dort,lage,welt,rampe,hoehe_,tempo_,hoch,bei,form,ordne,haenge,get L(){return L},set L(x){L=x},get roh(){return roh},get glatt(){return glattR},get T(){return T_},
  auf(T){T_=T;L=[];faellen();roh=null;F_=new Map();haenge(T)}};
 return R_})();window.KICKER=KICKER;
