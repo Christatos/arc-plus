@@ -7,7 +7,9 @@ const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Handabstand','eng
  ['Carven auf der Piste',[['ca','Schräglage','gemäßigt','extrem'],['ch','Innere Hand','am Körper','am Schnee']]],
  ['Schulterachse und Hüftachse',[['sk','Schulter neigen','in den Schwung','parallel zum Hang'],['ta','Schulter drehen','mit den Ski','talwärts'],['hk','Hüfte neigen','in den Schwung','parallel zum Hang'],['hd','Hüfte drehen','mit den Ski','talwärts']]]];
 const K=REGLER.flatMap(g=>g[1].map(r=>r[0]));
-const VORLAGEN=[['Ausgewogen',{},50],['Locker',{ah:28,aw:62,av:42,ae:46,po:40,lo:92,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},54],['Sportlich',{ah:62,aw:54,av:72,ae:58,po:48,lo:22,kn:70,ob:68,hu:78,ca:82,ch:70,sk:66,ta:74,hk:56,hd:62},60],['Freestyle',{ah:46,aw:86,av:44,ae:74,po:62,lo:78,kn:64,ob:26,hu:38,sk:36,ta:34},84],['Alte Schule',{ah:70,aw:30,av:60,ae:30,po:72,lo:16,kn:30,ob:32,hu:64,ca:0,ch:0,sk:70,ta:84,hd:30},8]];
+/* So faengt jeder an, der noch nie etwas eingestellt hat (spiel.js). Wer schon ein Profil hat, behaelt seine Haltung */
+const NEU={st:{ah:6,aw:80,av:56,ae:76,po:40,lo:60,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},br:42};
+const VORLAGEN=[['Standard',NEU.st,NEU.br],['Ausgewogen',{},50],['Locker',{ah:28,aw:62,av:42,ae:46,po:40,lo:92,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},54],['Sportlich',{ah:62,aw:54,av:72,ae:58,po:48,lo:22,kn:70,ob:68,hu:78,ca:82,ch:70,sk:66,ta:74,hk:56,hd:62},60],['Freestyle',{ah:46,aw:86,av:44,ae:74,po:62,lo:78,kn:64,ob:26,hu:38,sk:36,ta:34},84],['Alte Schule',{ah:70,aw:30,av:60,ae:30,po:72,lo:16,kn:30,ob:32,hu:64,ca:0,ch:0,sk:70,ta:84,hd:30},8]];
 const sauber=s=>{const o={};if(s&&typeof s=='object')for(const k of K){const x=s[k];if(Number.isFinite(x)&&Math.round(x)!=50)o[k]=Math.round(cl(x,0,100))}return Object.keys(o).length?o:null};
 const w=k=>((RENN.w?.st?.[k]??50)-50)/50;
 /* g: wie stark, je nachdem was er gerade tut. phi Neigung im Schwung */
@@ -25,5 +27,5 @@ const V={art:'lang',lang:false,gel:false,an:null};
 const BEWEG=[['gerade','Gerade'],['lang','Lang'],['kurz','Kurz'],['carv','Carven'],['sprung','Sprung'],['steh','Stehen']];
 /* Carven: Schraeglage -1 gemaessigt, 0 normal, 1 liegt er ganz drin. Hand 0 am Koerper bis 1 am Schnee. Mit Rennski zaehlt die normale Haltung */
 const carv=k=>{if(k!='fr')return[0,.3];const h=(RENN.w?.st?.ch??50)/100;return[w('ca'),h<.5?h*.6:.3+(h-.5)*1.4]};
-return{V,BEWEG,carv,REGLER,K,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
+return{V,BEWEG,carv,REGLER,K,NEU,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
  passt:([,v,b])=>RENN.w.br==b&&JSON.stringify(sauber(v))==JSON.stringify(sauber(RENN.w.st))}})();
