@@ -225,3 +225,23 @@ Bei „weniger Bewegung“ am Gerät sind Wechsel, Neigung und Tempo-Effekt schw
 Nachweis: Fahrverhalten in allen sechs Ansichten und bei laufendem Wechsel auf beiden Bergen über je 1500 Bilder bitgleich mit 56dc657.
 Zeichenzeit im Test (ohne Grafikkarte, einfache Stufe, zwei Läufe): Standard, Tief und Helm liegen 0 bis 13 % über dem bisherigen Standard, bei rund 10 % Streuung. Es ist mehr Schnee im Bild. Front liegt gleichauf oder darunter. Die Kamera selbst rechnet unter 1,3 ms ohne messbaren Unterschied zu vorher.
 Noch offen: echtes Handy, Controller.
+
+### Ruhigere Kamera, 31. Dezember 2026
+
+Rückmeldung: Die Kamera dreht beim Fahren zu stark.
+
+- `KAM.folg`: Das Hin und Her der Schwünge läuft sie nur noch träge mit, erst ab etwa 10 bis 35° Abweichung dreht sie voll nach. Steiler und flacher geht sofort mit. Zu Fuß bleibt es wie vorher, dort gibt die Kamera die Richtung vor.
+- Neigung in Kurven auf rund ein Drittel (`roll`), im Helm auf die Hälfte.
+- Helm: Bei kleinen Hüpfern macht sie die Kopfbewegung nicht mehr ganz mit, nur bei wirklichen Drehungen und Salti.
+- Tief: rückt im Schwung weniger zur Seite. Front: schwenkt sanfter und bleibt länger hinten.
+- Gespeicherte erste Vorgaben für Tief (`neig` 150, `folge` 120) werden einmal ersetzt (`n:2` im Speicher `kamera`).
+
+Gemessen über vier Fahrten mit aneinandergereihten Schwüngen, vorher und nachher:
+
+| Ansicht | Schwenk je Schwung | Drehtempo (95 %) | Neigung (95 %) |
+|---|---|---|---|
+| Standard | 10° / 4° | 19 / 10 °/s | 7,7° / 2,6° |
+| Tief | 10° / 5° | 20 / 10 °/s | 10,5° / 3,2° |
+| Helm | 16° / 5° | 33 / 12 °/s | 7,9° / 3,8° |
+| Weit hinten | 8° / 4° | 15 / 7 °/s | 3,9° / 1,3° |
+| Front | 20° / 17° | 61 / 46 °/s | 2,1° / 2,5° |
