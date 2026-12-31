@@ -47,7 +47,7 @@ const akt=()=>{const s=wahl=='zufall'?zuf_||wuerfle():wahl;if(s!=key){key=s;cons
   if(!um||SP.z!='faehrt'||AUS.offen)return;frist-=dt;if(frist>0)return;/* nicht mitten in einer Meldung oder im Sprung */if(SP.rufT>0||SP.F?.air||SP.F?.sturz){frist=.5;return}let x=wz();for(const[b,p]of NACH[w.b])if((x-=p)<=0){beginne(b);return}beginne(NACH[w.b][0][0])};
 let an_=null,b_={si:1,ho:1},drin=0,z0=0,ueber=false/* es wurde uebergeblendet: nachher alles zuruecksetzen */;
 /* Oberkante des Nebels: die Taeler sind zu, die Gipfel frei */
-const decke=T=>{const h=SP.berg=='arl'?1960:null;if(h)return h;let a=1e9,b=-1e9;for(const y of[0,400,900,1500,2200,2900,3600,4400,5200,6200,7000]){const z=T.hoehe(0,y);if(isFinite(z)){a=Math.min(a,z);b=Math.max(b,z)}}if(SP.berg=='streif')return a+(b-a)*.36;return a+(b-a)*.34};
+const decke=T=>{const h=SP.berg=='arl'?1960:GEBIET.an?GEBIET.P.nebelDecke:null;if(h)return h;let a=1e9,b=-1e9;for(const y of[0,400,900,1500,2200,2900,3600,4400,5200,6200,7000]){const z=T.hoehe(0,y);if(isFinite(z)){a=Math.min(a,z);b=Math.max(b,z)}}if(SP.berg=='streif')return a+(b-a)*.36;return a+(b-a)*.34};
 const dunst=(n,f)=>{SZ.fog.near=n;SZ.fog.far=f};
 const anwenden=m=>{const T=SP.T,V=HU.vorn.value;/* zuruecksetzen */WETT.w.w=0;WETT.n.w=0;WETT_V.value=0;HU.kum.value.w=0;HU.mon.value.w=0;HU.meer.value=0;V.w=0;drin=0;
  if(an_?.gesetzt||ueber){ueber=false;if(an_)an_.gesetzt=false;HU.wo.value=SP.stim==null?.8:HU.wo.value;HU.scheibe.value=SP.stim==null?1:HU.scheibe.value;if(SP.stim==null){BILD.nebel.gra.value=0;sterne(0)}if(SP.fogA)dunst(...SP.fogA)}
