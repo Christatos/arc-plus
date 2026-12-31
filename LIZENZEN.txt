@@ -217,3 +217,17 @@ Künstlich erzeugt mit Piper, Stimme de_CH-swissdial_sg-medium von d41k4n (https
 Gehen und Laufen (gang.js)
 Gemittelt aus Bewegungsaufnahmen der CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/. Frei verwendbar, auch in kommerziellen Produkten; die Aufnahmen selbst dürfen nicht weiterverkauft werden.
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+=== loserdaten.js, land-loser.jpg, berg-loser.jpg: Gelände von Loser, Tauplitz und Ausseerland ===
+
+Höhen, Waldhöhe und Seen aus dem Airborne Laserscan sowie Orthofoto: Land Steiermark, GIS-Steiermark (https://gis.stmk.gv.at)
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Bearbeitet: neu gerastert, gerundet, Häuser und Wald abgeleitet. Das Orthofoto selbst ist nicht enthalten.
+
+Pisten, Lifte, Straßen: © OpenStreetMap-Mitwirkende, über OpenSnowMap
+Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+
+Fernsicht: Terrain Tiles (Mapzen), Österreich: data.gv.at
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+Gebäude, Felsformen und Stationen sind eigene Modelle nach öffentlich zugänglichen Fotos.

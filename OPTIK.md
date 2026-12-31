@@ -245,3 +245,14 @@ Gemessen über vier Fahrten mit aneinandergereihten Schwüngen, vorher und nachh
 | Helm | 16° / 5° | 33 / 12 °/s | 7,9° / 3,8° |
 | Weit hinten | 8° / 4° | 15 / 7 °/s | 3,9° / 1,3° |
 | Front | 20° / 17° | 61 / 46 °/s | 2,1° / 2,5° |
+
+### Loser und Tauplitz, 31. Dezember 2026
+
+Drittes Gebiet neben Arlberg und Riesenberg.
+
+- `gebiet.js` hält den Datensatz des gewählten Gebiets (`GEBIET.D`) und seine Besonderheiten (`GEBIET.P`). `nimm(k)` tauscht Pisten, Orte, Straßen und Kirchen aus. Der Arlberg ist jetzt ein Satz unter mehreren.
+- `loserdaten.js` (Gelände, Wald, Häuser, Lifte, Fernsicht), `loser.js` (Hütten, Stationen, Loserfenster, Kulm, Starts, Orte), `loseraufgaben.js` (x21 bis x31).
+- Seen unter 900 m sind offen und spiegeln den eigenen Horizont (`wgh`). Darüber bleiben sie zugefroren.
+- Kulm: geglättetes Profil und `flug` für die Tragkraft, Weiten um 150 bis 200 m.
+- Nachweis: Höhen, Belag, Lifte, Hütten, Häuser, Starts, Karte und acht Fahrten am Arlberg sind bitgleich mit 41935ec.
+- Vereinfacht: Sandling-Jet gerade statt mit Kurve, Pistennummern zum Teil angenommen.
