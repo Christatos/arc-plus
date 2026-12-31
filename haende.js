@@ -17,12 +17,17 @@ stell(k,el,wr,di,ys,sh,hk=0,fest=0){const h=nrm(sub(wr,el)),s=cl(dot(h,di),-1,1)
    die Finger haengen leicht. aus: Koerperseite nach aussen. Der Unterarm dreht nur so weit, wie es geht: 75 Grad nach innen, wenig nach aussen */
 locker(k,el,wr,sh,aus){const s_=k=='R'?1:-1,h=nrm(sub(wr,el));let U=add(mul(aus,.42),[0,0,1]);U=sub(U,mul(h,dot(U,h)));if(len(U)<.05)U=sub(aus,mul(h,dot(aus,h)));U=nrm(U);let Z=mul(crs(U,h),s_),T=sub(sh,el);T=sub(T,mul(h,dot(T,h)));const l=len(T);
  if(l>.02){T=mul(T,1/l);const S=mul(crs(h,T),s_),t=Math.atan2(dot(Z,S),dot(Z,T)),m=-.62,b=.72,c=m+b*Math.tanh((t-m)/b),a=mix(t,c,sm(.04,.14,l));Z=add(mul(T,Math.cos(a)),mul(S,Math.sin(a)))}
- const R=mul(crs(h,Z),s_),f=.20;let Y=nrm(sub(sub(mul(h,Math.cos(f)),mul(R,Math.sin(f))),mul(Z,.05)));Z=nrm(sub(Z,mul(Y,dot(Z,Y))));return{di:mul(Z,-1),X:crs(Y,Z),Y,Z,grip:add(wr,mul(Y,.075))}},
+ const R=mul(crs(h,Z),s_),f=-.05;let Y=nrm(sub(sub(mul(h,Math.cos(f)),mul(R,Math.sin(f))),mul(Z,.05)));Z=nrm(sub(Z,mul(Y,dot(Z,Y))));return{di:mul(Z,-1),X:crs(Y,Z),Y,Z,grip:add(wr,mul(Y,.075))}},
 /* entspannte Hand aus der offenen Greifhand: die Finger strecken sich zu einem weiten Bogen, der Daumen legt sich daneben. s -1 fuer die gespiegelte linke */
-ruhe(g,s=1){const M=this.RH||=new WeakMap();if(M.has(g))return M.get(g);const h=g.clone(),p=h.attributes.position;p.array=p.array.slice();const cx=-.004,cy=.036,r0=.034,R2=.085,X2=cx+r0-R2,px=-.004,py=-.016;
+ruhe(g,s=1){const M=this.RH||=new WeakMap();if(M.has(g))return M.get(g);const h=g.clone(),p=h.attributes.position;p.array=p.array.slice();const cx=-.004,cy=.036,r0=.034,/* der Zeigefinger streckt sich am meisten, der kleine bleibt runder */RR=z=>mix(.112,.185,sm(-.036,.034,z)),px=-.004,py=-.016;
  for(let i=0;i<p.count;i++){let x=p.getX(i)*s,y=p.getY(i);const da=(p.getZ(i)<.006?0:1)*sm(-.008,-.030,x)*(1-sm(.0135,.0165,y))*sm(-.042,-.030,y);if(da>0){const a=-1.02*da,c=Math.cos(a),q=Math.sin(a),dx=x-px,dy=y-py;x=px+dx*c-dy*q;y=py+dx*q+dy*c;p.setZ(i,p.getZ(i)+.004*da)}
-  else{let w=Math.atan2(y-cy,x-cx);if(w<0&&(x<cx-.012&&y>.0135||p.getZ(i)<.006&&x<cx+.002&&y>.002))w+=2*Math.PI;if(w>0){const r=Math.hypot(x-cx,y-cy),a=w*r0/R2;x=X2+(r-r0+R2)*Math.cos(a);y=cy+(r-r0+R2)*Math.sin(a)}}p.setX(i,x*s);p.setY(i,y)}
+  else{let w=Math.atan2(y-cy,x-cx);if(w<0&&(x<cx-.012&&y>.0135||p.getZ(i)<.006&&x<cx+.002&&y>.002))w+=2*Math.PI;if(w>0){const r=Math.hypot(x-cx,y-cy),R2=RR(p.getZ(i)),X2=cx+r0-R2,a=w*r0/R2;x=X2+(r-r0+R2)*Math.cos(a);y=cy+(r-r0+R2)*Math.sin(a)}}p.setX(i,x*s);p.setY(i,y)}
  h.computeVertexNormals();h.bleibt=true;h.dispose=()=>{};M.set(g,h);return h},
+/* Handschuh dicker als die Hand: Finger, Daumen und Handruecken gefuettert, am Buendchen laeuft es aus. faust: rund um den Stock bleibt innen Platz */
+dick(g,faust){const M=this.DI||=[new WeakMap(),new WeakMap()],C=M[faust?1:0];if(C.has(g))return C.get(g);const h=g.clone(),p=h.attributes.position,n=h.attributes.normal,S=new Map(),K=[];p.array=p.array.slice();
+ for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*2e4)).join(),q=S.get(k)||[0,0,0];K.push(k);q[0]+=n.getX(i);q[1]+=n.getY(i);q[2]+=n.getZ(i);S.set(k,q)}
+ for(let i=0;i<p.count;i++){const q=S.get(K[i]),l=Math.hypot(...q);if(l<1e-6)continue;const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=.0031*sm(-.056,-.022,y)*(faust?sm(.017,.027,Math.hypot(x,y)):1)/l;p.setXYZ(i,x+q[0]*d,y+q[1]*d,z+q[2]*d)}
+ h.bleibt=true;h.dispose=()=>{};C.set(g,h);return h},
 /* die Hand dreht sich hoechstens um m weiter als im letzten Bild, P = Rahmen von dort */
 nach(H,P,m,wr){const M=new THREE.Matrix4(),v=a=>new THREE.Vector3(...a),q=F=>new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(v(F.X),v(F.Y),v(F.Z))),a=q(P),b=q(H),w=a.angleTo(b);if(!(w>m))return H;const R=toM((c=>[c.w,c.x,c.y,c.z])(a.slerp(b,m/w))),Y=colm(R,1);return{di:H.di,X:colm(R,0),Y,Z:colm(R,2),grip:add(wr,mul(Y,.075))}},
 /* Griff an der Skikante: y Stelle laengs, c 0 Finger auf der Seite, die von ihm weg zeigt (Ski steht oder liegt), 1 Finger obenauf (Ski auf der Schulter) */
