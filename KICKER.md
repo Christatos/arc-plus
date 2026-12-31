@@ -17,11 +17,11 @@ Im Stand baut der Spieler im freien Gelände eigene Kicker. Anfahrt und Landung 
 
 - `kicker.js`: Form, Kollision, Einhängen in den Berg. Kein Bild.
 - `kickerbau.js`: Netz, Modus, Vorschau, Aufbau, Speichern, Bedienung.
-- Kleine Eingriffe: `fahrt.js` und `brett.js` (Getter `scharf`), `schnee.js` (`KIU`, `KICK_GL`, Option `kick`), `spiel.js` (`netzH`), `bleibspur.js` (`raus`), `stimmung.js` (keine Fahrtwind-Striche im Modus), `profil.js` (Kicker im Spielstand als Text), `index.html`, `bergladen.js` (`SKRIPTE`).
+- Kleine Eingriffe: `gelaende.js` (`HOLZ`, `Raster`), `arlberg.js` und `berg.js` (`umHind`), `naturnah.js` und `japan.js` (gefällte Bäume nicht zeichnen), `fahrt.js` und `brett.js` (Getter `scharf`), `schnee.js` (`KIU`, `KICK_GL`, Option `kick`), `spiel.js` (`netzH`), `bleibspur.js` (`raus`), `stimmung.js` (keine Fahrtwind-Striche im Modus), `profil.js` (Kicker im Spielstand als Text), `index.html`, `bergladen.js` (`SKRIPTE`).
 
 ## Sichtbare Form und Kollision sind dasselbe
 
-`rechne(k, roh, weg)` baut ein Punktgitter im Rahmen des Kickers: `s` längs (0 an der Kante), `q` quer. Aus seinen Dreiecken entsteht das Bild, dieselben Dreiecke liefern über `dort(G, s, q)` die Höhe für die Fahrt. Gemessen: unter 1 mm Unterschied, am Rand höchstens 7 mm Stufe.
+`rechne(k, roh, weg)` baut ein Punktgitter im Rahmen des Kickers: `s` längs (0 an der Kante), `q` quer. Aus seinen Dreiecken entsteht das Bild, dieselben Dreiecke liefern über `dort(G, s, q)` die Höhe für die Fahrt. Gemessen: unter 1 mm Unterschied, am Rand höchstens 7 mm Stufe, wo das Gelände selbst keine hat.
 
 Der Aufbau im Bild (`Netz.bau(u)`) verschiebt nur Bildpunkte. Die Höhe für die Fahrt steht schon, bevor er beginnt.
 
@@ -29,9 +29,9 @@ Der Aufbau im Bild (`Netz.bau(u)`) verschiebt nur Bildpunkte. Die Höhe für die
 
 1. Längsprofil und Querneigung des Hangs, geglättet.
 2. Rampe: runder Übergang, die letzten Meter gerade. Am steilen Hang richtet sie sich weiter auf.
-3. Anfahrt: so lang, dass man aus dem Stand das Tempo der Form erreicht (9 bis 60 m). Gerechnet mit Gefälle, Reibung und Luftwiderstand der harten Piste.
+3. Anfahrt: so lang, dass man aus dem Stand das Tempo der Form erreicht (9 bis 60 m), höchstens bis zur nächsten Kuppe. Gerechnet mit Gefälle, Reibung und Luftwiderstand der harten Piste.
 4. Flugbahn von der Kante, ohne Zutun des Fahrers.
-5. Landung: geglättete Fläche um den Aufsprung. Wäre sie zu hart, wird sie als Keil steiler gebaut. Beim Hip fällt ein Rücken seitlich zum Hang hin ab.
+5. Landung: das echte Gelände, unberührt. Geprüft wird in drei Spuren mit etwas mehr und etwas weniger Tempo. Erst wenn der Aufprall dort zu hart wäre (`land`), werden zuerst die Buckel herausgenommen (`fo`), dann ein Keil aufgesetzt. Beim Hip kommt ein Rücken nur dazu, wenn der Hang nicht schon selbst zur Seite abfällt. Bei unberührter Landung (`na`) endet das Gitter gleich hinter der Rampe (`s1`), das Ende der Landung steht in `z1`.
 6. Alles läuft an den Rändern in den Hang aus.
 
 | Form | Höhe | Tempo an der Kante |
@@ -47,9 +47,15 @@ Neue Formen kommen als Zeile in `FORM` dazu.
 
 Kein Schub, kein Absprungimpuls, keine neue Sprungmechanik. Geändert ist eine Bedingung: `T.spass || T.rennen` heißt jetzt `scharf` und gilt zusätzlich auf der Rampe eines eigenen Kickers (`T.kante`). Damit hebt der Fahrer am Arlberg und am Loser nach derselben Regel ab wie am freien Berg, nämlich erst, wenn der Boden wirklich weg ist.
 
+## Bäume und Latschen
+
+`imWeg(G)` sucht heraus, was wirklich stört, und nur das wird gefällt: was in der gefahrenen Spur steht (`spur`: Anfahrt, Fuß der Rampe, Landung, 21 m Auslauf), was bis in die Flugbahn ragt und was im geschaufelten Schnee hängen bliebe. Was daneben steht oder unter dem Flug bleibt, bleibt stehen. Mehr als 14 Bäume lehnt `pruefe` ab, die Platzsuche zieht Stellen ohne Fällen vor.
+
+Im Entwurf sind sie orange markiert, beim Bauen fallen sie zur Seite. Nicht gespeichert wird, was gefällt ist: es ergibt sich beim Laden wieder aus dem Kicker, sobald man näher als 600 m kommt. Wird ein Kicker gelöscht, stehen seine Bäume wieder da. Technisch trägt ein Baum `weg`, `HOLZ` in `gelaende.js` merkt sich den Ort, damit das auch nach dem Nachladen eines Geländestücks gilt. `Raster.nah` überspringt solche Bäume, die Bilder nah und fern werden auf null gesetzt.
+
 ## Wo gebaut werden darf
 
-`pruefe` lehnt ab: Piste, Straße, Wasser, Bäume, Latschen, Felsen, Häuser, Lifttrassen, Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Bäume im Auslauf (21 m hinter der Landung). Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+`pruefe` lehnt ab: Piste, Straße, Wasser, dichter Wald, Felsen, Häuser, Lifttrassen, Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
 
 ## Bedienung
 
@@ -70,7 +76,8 @@ Kein Schub, kein Absprungimpuls, keine neue Sprungmechanik. Geändert ist eine B
 
 - 36 Fahrten mit fester Eingabe (drei Berge, Freeride-Ski, Slalomski, Snowboard, je ohne Kicker und mit einem Kicker im Gebiet): Ort, Tempo, Lage, Druck, Punkte und Stürze bitgleich mit dem Stand davor.
 - Bild ohne Kicker: sechs Szenen, höchstens 12 von 360 000 Bildpunkten anders.
-- 168 Kicker (alle Formen, drei Größen, 26 Orte auf drei Bergen) mit der echten Fahrphysik auf Ski übersprungen: jeder hebt ab, kein Sturz. Tempo an der Kante im Mittel 0,5 km/h neben der Vorausrechnung, höchstens 7,9. Weite im Mittel 0,4 m daneben, höchstens 5,8 m.
+- 234 Kicker (alle Formen, drei Größen, 26 Orte auf drei Bergen) mit der echten Fahrphysik übersprungen, Ski und Snowboard: jeder hebt auf Ski ab, kein Sturz. 190 davon landen im unberührten Gelände. Tempo an der Kante im Mittel 0,5 km/h neben der Vorausrechnung, höchstens 9,1. Weite im Mittel 0,3 m daneben, höchstens 8,1 m. Aufprall höchstens 10,9 m/s.
+- 80 Kicker mitten im Wald und in den Latschen: alles Gefällte ist weg, für Bild und Kollision, und nach dem Löschen wieder da. Kein Sturz.
 - Alle vier Formen an drei Orten im laufenden Spiel mit normaler Lenkung angefahren, Ski und Snowboard: 24 von 24 getroffen und gelandet.
 - Rechenzeit beim Schieben: 4 ms je Bild am Rechner, 16 ms bei vierfach gedrosseltem Prozessor.
 
