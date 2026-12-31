@@ -27,5 +27,21 @@ const V={art:'lang',lang:false,gel:false,an:null};
 const BEWEG=[['gerade','Gerade'],['lang','Lang'],['kurz','Kurz'],['carv','Carven'],['sprung','Sprung'],['steh','Stehen']];
 /* Carven: Schraeglage -1 gemaessigt, 0 normal, 1 liegt er ganz drin. Hand 0 am Koerper bis 1 am Schnee. Mit Rennski zaehlt die normale Haltung */
 const carv=k=>{if(k!='fr')return[0,.3];const h=(RENN.w?.st?.ch??50)/100;return[w('ca'),h<.5?h*.6:.3+(h-.5)*1.4]};
-return{V,BEWEG,carv,REGLER,K,NEU,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
+/* ---------- Fahrstil am Snowboard ----------
+   Eigene Regler, eigene Vorlagen. Gespeichert beim Board (BRETT.w.fs), wieder nur, was von 50 abweicht. pose aendert die 35 Zahlen aus bretthaltung.js, bevor sich der Koerper in den Schwung legt */
+const SB=(()=>{const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Handabstand','eng','weit'],['av','Hände nach vorne','neben dem Körper','vor dem Körper'],['hh','Hintere Hand','hinter dem Körper','vor dem Körper'],['ae','Ellbogen','angelegt','ausgestellt']]],
+ ['Körper',[['kn','Knie','aufrecht','tief'],['ob','Oberkörper','aufrecht','vorgebeugt']]],
+ ['Drehung zum Board',[['sd','Schultern','längs zum Board','nach vorne offen'],['hd','Hüfte','längs zum Board','nach vorne offen']]],
+ ['Im Schwung',[['le','Oberkörper','bleibt aufrecht','legt sich hinein'],['ch','Hände','ruhig oben','zum Schnee']]]],K=REGLER.flatMap(g=>g[1].map(r=>r[0])),
+ VORLAGEN=[['Standard',{}],['Locker',{ah:30,aw:58,av:40,hh:42,ae:44,kn:40,ob:34,sd:56,le:42,ch:44}],['Sportlich',{ah:46,aw:44,av:64,hh:70,ae:60,kn:74,ob:66,sd:78,hd:70,le:66,ch:66}],['Freestyle',{ah:44,aw:70,av:42,hh:36,ae:68,kn:70,ob:30,sd:24,hd:30,le:40,ch:40}],['Surfer',{ah:76,aw:88,av:34,hh:24,ae:74,kn:84,ob:58,sd:66,hd:60,le:78,ch:84}]];
+ const sauber=s=>{const o={};if(s&&typeof s=='object')for(const k of K){const x=s[k];if(Number.isFinite(x)&&Math.round(x)!=50)o[k]=Math.round(cl(x,0,100))}return Object.keys(o).length?o:null},w=k=>((BRETT.w?.fs?.[k]??50)-50)/50;
+ /* g Koerper, a Arme: wie stark. m 0 normal, 1 Switch. t Lage zur Zehenseite, dann -t zur Fersenseite */
+ function pose(P,g,a,m,t){if(!BRETT.w?.fs)return;const kn=w('kn'),ob=w('ob'),d=1-2*m;P[2]-=(kn>0?.12:.055)*kn*g;P[4]+=(7*Math.max(0,kn)+5*ob)*g;P[8]+=(6*Math.max(0,kn)+15*ob)*g;P[12]-=4*ob*g;P[1]+=0;P[33]+=.05*Math.max(0,kn)*g;P[34]-=.05*Math.max(0,kn)*g;
+  P[7]-=30*w('sd')*d*g;P[3]-=22*w('hd')*d*g;P[11]-=4*w('sd')*d*g;
+  const ah=w('ah'),aw=w('aw'),av=w('av'),hh=w('hh'),ae=w('ae'),ch=w('ch'),c=sm(.18,.75,Math.abs(t));for(const s of[-1,1]){const j=s<0?15:18,hin=s<0?m:1-m;let x=P[j]*s+(aw>0?.09:.13)*aw*a,y=P[j+1]+(.15*av+(hh>0?.18:.20)*hh*hin)*a,z=P[j+2]+(ah>0?.17:.15)*ah*a;x-=(.09*Math.max(0,hh)*hin+.05*Math.max(0,av))*a;
+   /* im Schwung sucht die Hand den Schnee: auf der Zehenseite vor der Brust hinunter, auf der Fersenseite greift die vordere nach hinten */
+   if(ch>0){const q=ch*c*a;if(t>0){y=mix(y,.34,.75*q);z=mix(z,-.40,.85*q);x=mix(x,.16,.45*q)}else{const n=hin?.35:1;y=mix(y,-.02,.8*q*n);z=mix(z,-.45,.85*q*n);x=mix(x,.24,.4*q*n)}}else z-=.07*ch*c*a;
+   x=Math.max(x,.06);const l=Math.hypot(x,y,z),M=(KP.LUA+KP.LFA)*.93,f=l>M?M/l:1;P[j]=s*x*f;P[j+1]=y*f;P[j+2]=z*f;const e=s<0?21:24;P[e]+=s*(ae>0?.75:.38)*ae*a;P[e+1]+=.12*ae*a;P[e+2]+=(ae>0?.42:.10)*ae*a}}
+ return{REGLER,K,VORLAGEN,sauber,w,pose,lage:()=>w('le'),passt:([,v])=>JSON.stringify(sauber(v))==JSON.stringify(sauber(BRETT.w.fs))}})();
+return{V,SB,BEWEG,carv,REGLER,K,NEU,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
  passt:([,v,b])=>RENN.w.br==b&&JSON.stringify(sauber(v))==JSON.stringify(sauber(RENN.w.st))}})();

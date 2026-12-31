@@ -20,6 +20,7 @@ const pruef=w=>{const o=JSON.parse(JSON.stringify(STD));if(!w||typeof w!='object
  for(const k of['goofy','hilfe','harsch'])if(w[k]===0||w[k]===1)o[k]=w[k];for(const[k,n]of[['fell',3],['bind',3],['stock',2]])if(Number.isInteger(w[k])&&w[k]>=0&&w[k]<n)o[k]=w[k];
  if(Array.isArray(w.kauf))o.kauf=[...new Set(['b0',...w.kauf.filter(x=>typeof x=='string'&&/^[a-z]+\d{1,3}$/.test(x))])].slice(0,200);
  if(w.m&&typeof w.m=='object')for(const i in w.m){const q=w.m[i],B=BRETTER.L[i];if(!B||!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of BRETTER.REGLER)if(Number.isFinite(q[k]))z[k]=cl(Math.round(q[k]),a,b);o.m[i]=z}
+ {const s=STIL.SB.sauber(w.fs);if(s)o.fs=s}
  if(w.f&&typeof w.f=='object')for(const i in w.f){const q=w.f[i];if(BRETTER.L[i]&&Array.isArray(q)&&q.length==3&&q.every(x=>/^#[0-9a-f]{6}$/i.test(x)))o.f[i]=q}return o};
 /* Fahrwerte aus Board, Stil, Einstellungen und Gewicht des Fahrers. Dieselben Zahlen zeigt das Datenblatt */
 function werte(w,kg=78){const B=BRETTER.mitM(w.b,w.m?.[w.b]),F=BRETTER.form(B),s=STILE[w.stil],fl=B.fl/10,hart=B.k=='rc',br=B.b/1000,
