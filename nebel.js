@@ -25,6 +25,12 @@ const R={kreis:(a,b,m)=>kreis(...fk(a,b),m/MP/G),stand:()=>stand,anteil:()=>ante
  hebe(K,t=5){welle={K,t:0,d:t}},
  fertig(){if(!welle)return;for(const[a,b,m]of welle.K)R.kreis(a,b,m);welle=null;speichere()},
  leer(){A.fill(0);kreis(...fk(326,353),9);orte_.clear();speich.setz('nebelorte',[]);speichere();stand++;neu=true;platz()},
+ /* fuer den Spielstand als Text: jede Zeile gegen die darueber, dann nur die Laengen gleicher Stuecke, je ein halbes Byte. 15 heisst laenger, dann folgen Stellen zu 8 */
+ pack(){const H=[];let s='',v=0,n=0;const f=()=>{let x=n;if(x<15){H.push(x);return}H.push(15);x-=15;while(x>7){H.push(x&7|8);x>>=3}H.push(x)};for(let i=0;i<N*N;i++){const q=(A[i]?1:0)^(i>=N&&A[i-N]?1:0);if(q==v)n++;else{f();v=q;n=1}}f();for(let i=0;i<H.length;i+=2)s+=String.fromCharCode(H[i]|(H[i+1]||0)<<4);return{k:btoa(s),o:[...orte_]}},
+ /* dazulegen: was hier schon offen ist, bleibt offen */
+ dazu(d){if(!d||typeof d!='object')return;if(Array.isArray(d.o)){for(const n of d.o.slice(0,600))if(typeof n=='string'&&n&&n.length<60)orte_.add(n);speich.setz('nebelorte',[...orte_])}
+  if(typeof d.k!='string'||d.k.length>6e4)return;let s;try{s=atob(d.k)}catch(e){return}const X=new Uint8Array(N*N);let i=0,v=0,n=0,h=-1;for(let k=0;k<s.length*2&&i<N*N;k++){const b=s.charCodeAt(k>>1)>>(k&1?4:0)&15;if(h<0&&b==15){n=15;h=0;continue}if(h<0)n=b;else{n+=(b&7)<<h;h+=3;if(b>7){if(h>18)return;continue}}if(i+n>N*N)return;if(v)X.fill(1,i,i+n);i+=n;v^=1;h=-1}if(i!=N*N)return;
+  let z=0;for(let i=0;i<N*N;i++){if(i>=N)X[i]^=X[i-N];if(X[i]&&!A[i]){A[i]=1;z++}}if(z){speichere();stand++;neu=true}platz()},
  /* auf die flache Karte beim Aussetzen legen */
  male(g){if(!an()||AUS.d<0)return;const m=T.raster[4],x=T.wx(-OA),y=T.wy(-OA),b=N*G*m/AUS.m;g.imageSmoothingQuality='high';g.drawImage(B,AUS.sx(x),AUS.sy(y),b,b)},
  takt(dt){if(SP.berg!='arl'||!SP.T?.raster){U.nebA.value=0;return}if(T!=SP.T)bau();
