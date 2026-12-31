@@ -256,3 +256,12 @@ Drittes Gebiet neben Arlberg und Riesenberg.
 - Kulm: geglättetes Profil und `flug` für die Tragkraft, Weiten um 150 bis 200 m.
 - Nachweis: Höhen, Belag, Lifte, Hütten, Häuser, Starts, Karte und acht Fahrten am Arlberg sind bitgleich mit 41935ec.
 - Vereinfacht: Sandling-Jet gerade statt mit Kurve, Pistennummern zum Teil angenommen.
+
+### Loser und Tauplitz: genauere Daten, 31. Dezember 2026
+
+- `loserdaten.js` hat zusätzlich `q` (Deckung der Piste je 6,4-m-Feld, 0 bis 240), `t` (41.600 einzelne Bäume nach den Wipfeln im Laserscan), `n` (Gegend, in der nur diese Bäume stehen), `zieh` (Ziehwege), `platz` und `parken`. Fehlen sie, baut das Spiel wie bisher. Der Arlberg hat sie nicht und bleibt bitgleich.
+- Pisten: Mittellinie nach der Karte, Breite nach dem echten Waldrand. Ziehwege 8 bis 11 m breit und als ebenes Band in den Hang geschnitten (`ziehForm` in `wege.js`), Walzspuren laufen dem Weg entlang.
+- Straßen, Augstbach, Altausseer Traun, Bäche und Brücken neu. Schmale Flüsse und Parkplätze tragen ihre halbe Breite in `hb`.
+- Häuser unter 66 m² sind Heustadel, Hütten oder Garagen (`klein` in `loser.js`), die anderen haben die Höhe aus dem Scan.
+- Parkreihen: ab 110 m (Handy) oder 170 m ein schlichtes Auto (`FX` in `leben.js`).
+- Holzbrücke der Piste über die Blaastraße mit Höhen aus dem Scan (`SKIBR`).
