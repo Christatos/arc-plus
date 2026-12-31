@@ -39,3 +39,15 @@ function kette(cx,cy,z0,r,hoch){const N=grob?300:440,R=grob?15:22,G=new THREE.Gr
 const S0=p=>p;
 /* ================= Freier Berg: erfunden, ohne Tore ================= */
 /* Drei Taeler nebeneinander, getrennt durch zwei Grate, die unten in einem Tal zusammenlaufen. Sechs Startpunkte */
+/* Abstand zum Pistenrand in Metern, innen plus, aussen minus, im Raster von zwei mal zwei Feldern: 128 ist genau der Rand, eine Stufe sind 12,5 cm, bei 16 m ist Schluss.
+   So bleibt der Rand im Bild eine scharfe Linie, obwohl das Raster nur 13 m fein ist. PW: Deckung 0 bis 240, genau: die Deckung ist schon gemessen und wird nicht mehr geglaettet */
+function*pistenAbstand_(PW,NX,NY,mp,genau,LV=.55*240){const U=NX>>1,V=NY>>1,A=new Uint8Array(U*V),m2=16/mp,
+ S=k=>genau?PW[k]:(PW[k]*4+2*(PW[k-1]+PW[k+1]+PW[k-NX]+PW[k+NX])+PW[k-NX-1]+PW[k-NX+1]+PW[k+NX-1]+PW[k+NX+1])*.0625;
+ /* erst nur die Seite */for(let j=0;j<V;j++){if(!(j&63))yield;for(let i=0;i<U;i++){const k=j*2*NX+i*2,a=PW[k],b=PW[k+1],c=PW[k+NX],d=PW[k+NX+1];if(!(a|b|c|d))continue;if(a>235&&b>235&&c>235&&d>235){A[j*U+i]=255;continue}if(j<1||i<1||j>V-2||i>U-2)continue;if((S(k)+S(k+1)+S(k+NX)+S(k+NX+1))/4>LV)A[j*U+i]=255}}
+ /* dann jedes Stueck der Grenze: es zieht die Punkte in seiner Umgebung heran */const P=new Float64Array(8);
+ for(let i=2;i<NY-3;i++){if(!(i&31))yield;let b=PW[i*NX+2],d=PW[i*NX+NX+2];for(let j=2,k=i*NX+2;j<NX-3;j++,k++){const a=b,c=d;b=PW[k+1];d=PW[k+NX+1];if(!(a|b|c|d)||a>235&&b>235&&c>235&&d>235)continue;const p=S(k)-LV,q=S(k+1)-LV,r=S(k+NX)-LV,s=S(k+NX+1)-LV;if(p>0==q>0&&q>0==r>0&&r>0==s>0)continue;let n=0;
+  if(p>0!=q>0){P[n++]=j+p/(p-q);P[n++]=i}if(q>0!=s>0){P[n++]=j+1;P[n++]=i+q/(q-s)}if(s>0!=r>0){P[n++]=j+r/(r-s);P[n++]=i+1}if(r>0!=p>0){P[n++]=j;P[n++]=i+p/(p-r)}
+  for(let e=0;e+3<n;e+=4){const x0=P[e],y0=P[e+1],dx=P[e+2]-x0,dy=P[e+3]-y0,l=dx*dx+dy*dy||1e-9,u0=Math.max(0,Math.ceil((j-.5-m2)/2)),u1=Math.min(U-1,Math.floor((j+.5+m2)/2)),v0=Math.max(0,Math.ceil((i-.5-m2)/2)),v1=Math.min(V-1,Math.floor((i+.5+m2)/2));
+   for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){const X=u*2+.5-x0,Y=v*2+.5-y0,t=cl((X*dx+Y*dy)/l,0,1),w=Math.hypot(X-dx*t,Y-dy*t)*mp*8,o=v*U+u,z=A[o];if(z>127){const n_=128.5+w;if(n_<z)A[o]=n_}else{const n_=128.5-w;if(n_>z)A[o]=n_}}}}}
+ return A}
+

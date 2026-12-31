@@ -301,3 +301,18 @@ Neue Frisuren und Bärte weiter hinten anfügen, die Nummern sind gespeichert. E
 
 Nachweis: zwei Fahrten mit je 2400 Bildern bitgleich mit dem Stand davor. Beim Fahren gleich viele Zeichenaufrufe (435), 700 Dreiecke weniger, Rechenzeit am Rechner gleich. Editor auf der einfachen Stufe −10 bis +5 %. Ziehen am Regler rund 35 ms statt 45 bis 60 ms je Schritt.
 Noch offen: echtes Handy.
+
+## Pistenrand und Spuren auf der Piste, 1. Jänner 2027
+
+| Was | Wo | Wie |
+|---|---|---|
+| Rand als scharfe Linie | `pistenAbstand_` in `gelaende.js`, `sha.b` in `arlberg.js` | Statt der Deckung steht im Bild jetzt der Abstand zum Pistenrand in Metern (128 ist der Rand, eine Stufe 12,5 cm, bis 16 m). Kein zusätzliches Bild. Nur `schnee.js` liest den Wert |
+| Form des Randes | `KANTE_` in `schnee.js` (`kaS_`, `kaA_`, `kaH_`) | Lockerer Wall in wechselnder Höhe, dahinter liegt der Schnee ein Stück höher und läuft in 5 m aus. Im feinen Netz wirklich angehoben (`spk_`), sonst nur Neigung und Schatten. `KAN` schaltet das ab, wenn kein Rand in der Nähe ist |
+| Letzte Bahn | Rillen in `schnee.js` | Die äußersten 5,4 m laufen genau am Rand entlang |
+| Farbton | `schnee.js`, bei `spS_*=ks_` | Wechselt an der Kante statt über 13 m |
+| Schnitt beim Carven | `praegen` in `spiel.js` | Alle Stellen der Kante rücken auf die Linie der Bindung: außen senkrechte Wand, innen schräge Fläche. Je mehr der Ski quer rutscht (`sk_`, `g_`), desto breiter und flacher wird die Fläche |
+| Spur im Bild | `kl_` in `schnee.js`, Blau in der Spurkarte | Wo die Kante geschnitten hat, sind die Rillen ganz weg, der Schnee ist körnig |
+| Alte Spuren und Film | `bleibspur.js`, `film.js` | Auf der Piste derselbe schmale Schnitt |
+
+Netz und Zeichnung müssen denselben Rand rechnen (`kaS_`) und die Zeichnung die unverschobene Lage `vU_` nehmen, sonst laufen die Rillen über den Wall.
+Gefahren wird wie vorher: Der Wall ist nur Zeichnung, die Schneetiefe am Rand ist unverändert.
