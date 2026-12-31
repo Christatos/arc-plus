@@ -18,7 +18,7 @@ const stellWelt=async w=>{if(!w||!BERGE.includes(w.berg))return;const nr=++gen;i
  if(zahl(w.neu,0,100)){speich.setz('neuschnee',w.neu)}if(wB!=w.berg){wB=w.berg;speich.setz('berg',wB);orte()}
  if(Number.isInteger(w.ort)&&w.ort>=0&&w.ort<ORTE[wB].length){wT=w.ort;speich.setz(wB=='frei'?'start':'start-'+wB,wT)}
  vorschau();await LADER.bis();if(nr!=gen)return;
- if(zahl(w.neu,0,100)){const e=$('neu_');if(+e.value!=w.neu){e.value=w.neu;e.oninput()}}if(zahl(w.uhr,7.5,17.5)&&Math.abs(UHR-w.uhr)>.01){$('uhr').value=w.uhr;$('uhr').oninput()}
+ if(zahl(w.neu,0,100)){const e=$('neu_');if(+e.value!=w.neu){e.value=w.neu;e.oninput()}}if(zahl(w.uhr,0,30)&&Math.abs(UHR-w.uhr)>.01){$('uhr').value=w.uhr;$('uhr').oninput()}
  const f=w.frei;SP.T.waehl?.(wT);if(f&&Array.isArray(f.p)&&f.p.length==3&&f.p.every(x=>zahl(x,-1e5,1e5))&&zahl(f.psi,-50,50))setzStart(f.p,f.psi);neustart();wahl()};
 const setzStart=(p,psi)=>{const T=SP.T,s=T.ort(p);T.start={p:[p[0],p[1],T.hoehe(p[0],p[1])],psi,frei:true,s,tor:T.tore.filter(t=>t.s<=s).length}};
 /* ---- Verbindung ---- */

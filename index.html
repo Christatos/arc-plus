@@ -64,7 +64,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <div id="fort"><i></i></div>
  <div class="lo"><b id="zeit">0:00,0</b><span id="ort"></span><span id="pisN" hidden></span><br><span id="rest"></span></div>
  <div class="ob"><button id="bK" aria-label="Perspektive wechseln, halten zum Einstellen"><svg viewBox="0 0 24 24"><path d="M3 7.5h11v9H3zM14 11l7-3.5v9L14 13"/></svg></button><button id="bV" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="vAuf" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path id="vZu" style="display:none" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="bT" aria-label="Ton"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="tonan" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button><button id="bR" aria-label="Neu starten"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/></svg></button><button id="bP" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
- <div id="tagz"><span id="tagT"></span><input type="range" id="tagR" min="7.5" max="17.5" step="0.05" aria-label="Uhrzeit für den Sonnenstand"></div>
+ <div id="tagz"><span id="tagT"></span><input type="range" id="tagR" min="7.5" max="17.5" step="0.05" aria-label="Uhrzeit"></div>
  <button id="bS" aria-label="Uhrzeit ändern"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></button>
  <canvas id="karte" role="button" aria-label="Karte vergrößern" hidden></canvas><div id="ruf" role="status"></div><div id="hub"><i></i></div>
  <div id="tempo"><b id="kmh" class="zahl">0</b>km/h</div>
@@ -138,7 +138,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
  <div class="wahl berg" id="berge" role="group" aria-label="Berg"><button data-b="arl" aria-pressed="false">Arlberg</button><button data-b="loser" aria-pressed="false">Loser Tauplitz</button><button data-b="frei" aria-pressed="true">Freier Berg</button></div>
  <div id="chips"><button data-auf="start"><span><small>Startplatz</small><b id="cS"></b></span></button><button data-auf="ski"><span><small>Ski</small><b id="cK"></b></span></button><button data-auf="wetter"><span><small>Wetter</small><b id="cW"></b></span></button><button id="kleid"><span id="kleidB" aria-hidden="true"></span><span><small>Ausrüstung</small><b id="kleidT"></b></span></button></div>
  <div id="startwahl"><h2>Start</h2><div class="wahl berg" id="orte"></div></div>
- <div id="wetter"><h2>Sonnenstand</h2><div id="sonne"><input type="range" id="uhr" min="7.5" max="17.5" step="0.25" aria-label="Uhrzeit für den Sonnenstand"><span id="uhrT"></span></div>
+ <div id="wetter"><h2>Uhrzeit</h2><div id="sonne"><input type="range" id="uhr" min="7.5" max="17.5" step="0.25" aria-label="Uhrzeit"><span id="uhrT"></span></div>
  <h2 id="neuH">Neuschnee</h2><div id="neusch"><input type="range" id="neu_" min="0" max="100" step="5" aria-label="Neuschnee in Zentimetern"><span id="neuT"></span></div>
  <h2>Kontrast im Schnee</h2><div id="kontr"><input type="range" id="kon_" min="0" max="100" step="10" aria-label="Kontrast im Schnee, wie deutlich man Wellen und Mulden sieht"><span id="konT"></span></div>
  <h2>Glitzern</h2><div id="glitz" class="schieb"><input type="range" id="gli_" min="0" max="150" step="10" aria-label="Wie stark der Schnee in der Sonne glitzert"><span id="gliT"></span></div>

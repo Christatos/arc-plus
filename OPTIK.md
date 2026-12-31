@@ -265,3 +265,17 @@ Drittes Gebiet neben Arlberg und Riesenberg.
 - Häuser unter 66 m² sind Heustadel, Hütten oder Garagen (`klein` in `loser.js`), die anderen haben die Höhe aus dem Scan.
 - Parkreihen: ab 110 m (Handy) oder 170 m ein schlichtes Auto (`FX` in `leben.js`).
 - Holzbrücke der Piste über die Blaastraße mit Höhen aus dem Scan (`SKIBR`).
+
+## Uhrzeit in jeder Stimmung, 31. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Zeitfenster | `stimmung.js` (`FEN`, `VORGABE`, `uhren`) | Klar, Ziehende Wolken, Windig, Schneefall und Nebelmeer von 5 bis 24 Uhr mit einer gemeinsamen Uhr, Morgenrot 5:30 bis 8:45, Alpenglühen 16 bis 19, Vollmond 18:30 bis 5:30 (Stunden über 24 laufen weiter). Gespeichert unter `uhren` |
+| Licht zur Stunde | `BOGEN`, `stueck`, `stell`, `mische` | Zwei Lichter je Stunde, dazwischen wird gemischt: `klar`, `daem`, `frueh`, `mond` und die eigenen Farben von Morgenrot und Alpenglühen. Das stärkere gibt Richtung und Schatten vor. Jedes Wetter läuft darüber wie bisher (`paar`) |
+| Sonne und Mond | `hoch`, `richtung` | Die Sonnenscheibe sinkt wirklich hinter den Horizont, der Mond zieht von Ost nach West. Lampe, Sterne und Hüttenlichter folgen `STIMM.dunkel` |
+| Regler | `spiel.js` (`UHRF`, `TAGZ`) | Beide Regler reichen so weit wie das Fenster der Stimmung, der Zug am Sonnenknopf entsprechend |
+| Missionen | `stimmung.js` (`zurueck`) | Sie behalten ihr Licht und fahren bei Tag. Danach gilt wieder die Stunde von vorher |
+| Nebelmeer | `licht.js` | Dunst am Rand der Nebeldecke, vor allem bei Nacht |
+
+Nachweis: Klar, Wolken, Windig und Schneefall bei Tag ohne anderen Bildpunkt gegenüber 4aa8df7 (Arlberg Stufe 1, Freier Berg Stufe 2). Zwei Fahrten mit je 2400 Bildern bei Nacht im Nebelmeer bitgleich mit derselben Fahrt bei Tag. Rechenzeit am Rechner bei gleicher Uhrzeit gleich, Nacht +4 bis +11 % gegenüber klarem Tag.
+Noch offen: echtes Handy.
