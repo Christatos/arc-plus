@@ -49,13 +49,14 @@ Kein Schub, kein Absprungimpuls, keine neue Sprungmechanik. Geändert ist eine B
 
 ## Wo gebaut werden darf
 
-`pruefe` lehnt ab: Piste, Straße, Wasser, Bäume, Latschen, Felsen, Häuser, Lifttrassen, Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Bäume im Auslauf (21 m hinter der Landung). Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu.
+`pruefe` lehnt ab: Piste, Straße, Wasser, Bäume, Latschen, Felsen, Häuser, Lifttrassen, Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Bäume im Auslauf (21 m hinter der Landung). Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
 
 ## Bedienung
 
 | | PC | Handy | Controller |
 |---|---|---|---|
 | Öffnen, im Stand | B | Knopf Kicker | R1 |
+| Öffnen aus der Pause | Kicker bauen | Kicker bauen | Kicker bauen |
 | Schieben | ziehen oder WASD | ein Finger | linker Stick |
 | Ansicht | rechte Taste, Mausrad | zwei Finger | rechter Stick |
 | Drehen | Q, E | Regler | L2, R2 |
