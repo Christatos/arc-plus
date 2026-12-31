@@ -7,7 +7,7 @@
 const TWEG={
  HM:10,
  /* Hoehe ohne die kleinen Unebenheiten; am Arlberg direkt aus dem Raster */
- hoehe(T){if(!T.H)return T.hoehe;const H=T.H,mp=GEBIET.D.mp,NX=GEBIET.D.nx,NY=GEBIET.D.ny,ox=-T.wx(0)/mp-ARL.x0,oy=T.wy(0)/mp-ARL.y0;return(x,y)=>{const u=cl(x/mp+ox-.5,0,NX-1.001),v=cl(oy-y/mp-.5,0,NY-1.001),j=Math.floor(u),i=Math.floor(v),a=u-j,b=v-i,k=i*NX+j;return(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+NX]*(1-a)+H[k+NX+1]*a)*b}},
+ hoehe(T){if(!T.H)return T.hoehe;const H=T.H,mp=GEBIET.D.mp,NX=GEBIET.D.nx,NY=GEBIET.D.ny,ox=-T.wx(0)/mp-GEBIET.D.x0,oy=T.wy(0)/mp-GEBIET.D.y0;return(x,y)=>{const u=cl(x/mp+ox-.5,0,NX-1.001),v=cl(oy-y/mp-.5,0,NY-1.001),j=Math.floor(u),i=Math.floor(v),a=u-j,b=v-i,k=i*NX+j;return(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+NX]*(1-a)+H[k+NX+1]*a)*b}},
  steil(h,x,y,d=6){return Math.atan(Math.hypot(h(x+d,y)-h(x-d,y),h(x,y+d)-h(x,y-d))/2/d)/RAD},
  /* Aufschlag je Meter fuer die Hangneigung in Grad */
  hang(g){const K=[[26,0],[30,.4],[35,1.5],[38,3.2],[42,10],[45,25],[50,80],[90,150]];if(g<=26)return 0;for(let i=1;i<K.length;i++)if(g<=K[i][0]){const a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(g-a[0])/(b[0]-a[0])}return 150},
