@@ -2,7 +2,7 @@
 /* ---------- Snowboard: Einbau ins Spiel ----------
    Alle Stellen, an denen das Spiel vom Ski ausgeht, bekommen hier eine Weiche. Faehrt er Ski, laeuft ueberall unveraendert die alte Funktion.
    Geschichten, Aufgaben und Schule am Snowboard: brettaufgaben.js */
-BRETT.w=BRETT.pruef(speich.lies('brett',null));
+BRETT.w=BRETT.pruef(speich.lies('brett',null)||{fs:STIL.SB.NEU});
 /* faehrt er auf diesem Berg gerade Snowboard? */
 BRETT.an=(T=SP.T)=>BRETT.w.sport=='brett'&&!!T&&!T.rennen&&!BRETT.sperre;
 BRETT.merk=()=>speich.setz('brett',BRETT.w);

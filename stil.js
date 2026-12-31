@@ -8,7 +8,7 @@ const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Handabstand','eng
  ['Schulterachse und Hüftachse',[['sk','Schulter neigen','in den Schwung','parallel zum Hang'],['ta','Schulter drehen','mit den Ski','talwärts'],['hk','Hüfte neigen','in den Schwung','parallel zum Hang'],['hd','Hüfte drehen','mit den Ski','talwärts']]]];
 const K=REGLER.flatMap(g=>g[1].map(r=>r[0]));
 /* So faengt jeder an, der noch nie etwas eingestellt hat (spiel.js). Wer schon ein Profil hat, behaelt seine Haltung */
-const NEU={st:{ah:6,aw:80,av:56,ae:76,po:40,lo:60,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},br:42};
+const NEU={st:{ah:36,aw:80,av:56,ae:76,po:40,lo:46,kn:68,ob:38,hu:42,ca:48,sk:52,ta:45,hk:46,hd:48},br:42};
 const VORLAGEN=[['Standard',NEU.st,NEU.br],['Ausgewogen',{},50],['Locker',{ah:28,aw:62,av:42,ae:46,po:40,lo:92,kn:40,ob:36,hu:42,ca:36,ch:40,sk:42,ta:45},54],['Sportlich',{ah:62,aw:54,av:72,ae:58,po:48,lo:22,kn:70,ob:68,hu:78,ca:82,ch:70,sk:66,ta:74,hk:56,hd:62},60],['Freestyle',{ah:46,aw:86,av:44,ae:74,po:62,lo:78,kn:64,ob:26,hu:38,sk:36,ta:34},84],['Alte Schule',{ah:70,aw:30,av:60,ae:30,po:72,lo:16,kn:30,ob:32,hu:64,ca:0,ch:0,sk:70,ta:84,hd:30},8]];
 const sauber=s=>{const o={};if(s&&typeof s=='object')for(const k of K){const x=s[k];if(Number.isFinite(x)&&Math.round(x)!=50)o[k]=Math.round(cl(x,0,100))}return Object.keys(o).length?o:null};
 const w=k=>((RENN.w?.st?.[k]??50)-50)/50;
@@ -33,7 +33,7 @@ const SB=(()=>{const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Ha
  ['Körper',[['kn','Knie','aufrecht','tief'],['ob','Oberkörper','aufrecht','vorgebeugt']]],
  ['Drehung zum Board',[['sd','Schultern','längs zum Board','nach vorne offen'],['hd','Hüfte','längs zum Board','nach vorne offen']]],
  ['Im Schwung',[['le','Oberkörper','bleibt aufrecht','legt sich hinein'],['ch','Hände','ruhig oben','zum Schnee']]]],K=REGLER.flatMap(g=>g[1].map(r=>r[0])),
- VORLAGEN=[['Standard',{}],['Locker',{ah:30,aw:58,av:40,hh:42,ae:44,kn:40,ob:34,sd:56,le:42,ch:44}],['Sportlich',{ah:46,aw:44,av:64,hh:70,ae:60,kn:74,ob:66,sd:78,hd:70,le:66,ch:66}],['Freestyle',{ah:44,aw:70,av:42,hh:36,ae:68,kn:70,ob:30,sd:24,hd:30,le:40,ch:40}],['Surfer',{ah:76,aw:88,av:34,hh:24,ae:74,kn:84,ob:58,sd:66,hd:60,le:78,ch:84}]];
+ /* So faengt am Snowboard jeder an, der noch nie eines eingestellt hat (brettspiel.js) */NEU={ah:16,aw:34,av:42,hh:36,ae:32,kn:70,ob:30,hd:30,le:40,ch:40},VORLAGEN=[['Standard',NEU],['Ausgewogen',{}],['Locker',{ah:30,aw:58,av:40,hh:42,ae:44,kn:40,ob:34,sd:56,le:42,ch:44}],['Sportlich',{ah:46,aw:44,av:64,hh:70,ae:60,kn:74,ob:66,sd:78,hd:70,le:66,ch:66}],['Freestyle',{ah:44,aw:70,av:42,hh:36,ae:68,kn:70,ob:30,sd:24,hd:30,le:40,ch:40}],['Surfer',{ah:76,aw:88,av:34,hh:24,ae:74,kn:84,ob:58,sd:66,hd:60,le:78,ch:84}]];
  const sauber=s=>{const o={};if(s&&typeof s=='object')for(const k of K){const x=s[k];if(Number.isFinite(x)&&Math.round(x)!=50)o[k]=Math.round(cl(x,0,100))}return Object.keys(o).length?o:null},w=k=>((BRETT.w?.fs?.[k]??50)-50)/50;
  /* g Koerper, a Arme: wie stark. m 0 normal, 1 Switch. t Lage zur Zehenseite, dann -t zur Fersenseite */
  function pose(P,g,a,m,t){if(!BRETT.w?.fs)return;const kn=w('kn'),ob=w('ob'),d=1-2*m;P[2]-=(kn>0?.12:.055)*kn*g;P[4]+=(7*Math.max(0,kn)+5*ob)*g;P[8]+=(6*Math.max(0,kn)+15*ob)*g;P[12]-=4*ob*g;P[1]+=0;P[33]+=.05*Math.max(0,kn)*g;P[34]-=.05*Math.max(0,kn)*g;
@@ -42,6 +42,6 @@ const SB=(()=>{const REGLER=[['Arme',[['ah','Handhöhe','tief','hoch'],['aw','Ha
    /* im Schwung sucht die Hand den Schnee: auf der Zehenseite vor der Brust hinunter, auf der Fersenseite greift die vordere nach hinten */
    if(ch>0){const q=ch*c*a;if(t>0){y=mix(y,.34,.75*q);z=mix(z,-.40,.85*q);x=mix(x,.16,.45*q)}else{const n=hin?.35:1;y=mix(y,-.02,.8*q*n);z=mix(z,-.45,.85*q*n);x=mix(x,.24,.4*q*n)}}else z-=.07*ch*c*a;
    x=Math.max(x,.06);const l=Math.hypot(x,y,z),M=(KP.LUA+KP.LFA)*.93,f=l>M?M/l:1;P[j]=s*x*f;P[j+1]=y*f;P[j+2]=z*f;const e=s<0?21:24;P[e]+=s*(ae>0?.75:.38)*ae*a;P[e+1]+=.12*ae*a;P[e+2]+=(ae>0?.42:.10)*ae*a}}
- return{REGLER,K,VORLAGEN,sauber,w,pose,lage:()=>w('le'),passt:([,v])=>JSON.stringify(sauber(v))==JSON.stringify(sauber(BRETT.w.fs))}})();
+ return{REGLER,K,NEU,VORLAGEN,sauber,w,pose,lage:()=>w('le'),passt:([,v])=>JSON.stringify(sauber(v))==JSON.stringify(sauber(BRETT.w.fs))}})();
 return{V,SB,BEWEG,carv,REGLER,K,NEU,VORLAGEN,sauber,w,haltung,/* Armbewegung: 1 normal */locker:()=>{const x=w('lo');return x>0?1+.9*x:1+.8*x},
  passt:([,v,b])=>RENN.w.br==b&&JSON.stringify(sauber(v))==JSON.stringify(sauber(RENN.w.st))}})();
