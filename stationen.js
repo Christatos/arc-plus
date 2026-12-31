@@ -168,8 +168,8 @@ const ochsenboden=(M,arme)=>{/* arme: Richtungen in Weltkoordinaten, Mittelpunkt
  return{b,V,A,L,B}};
 /* ---------- Welche Bahn bekommt was ---------- */
 const TIR=new Set('Arlenmähderbahn,Valfagehrbahn,Tanzbödenbahn,Zammermoosbahn,Osthangbahn,St. Christophbahn,Gampenbahn,Kapallbahn,Fangbahn,Mattunbahn'.split(',')),
- kabine=l=>({funitel:'galzig',sessel:TIR.has(l.n)?'sesselb':'sessel',schlepp:'schlepp'}[l.art]||{'Vallugabahn I':'valluga','Vallugabahn II':'valluga2','Rüfikopfbahn I':'ruefi1','Rüfikopfbahn II':'ruefi2','Bergbahn Oberlech':'oberlech',Nassereinbahn:'nasserein',Rendlbahn:'hell','Albonabahn I':'hell'}[l.n]||'omega'),
- plan=(l,berg)=>{const n=l.n;if(n=='Galzigbahn')return berg?galzigBerg(l):galzigTal(l);if(n=='Vallugabahn I')return berg?vallugagrat(l):galzigBerg(l,1);if(n=='Vallugabahn II')return berg?vallugaGipfel(l):vallugagrat(l,1);
+ kabine=l=>GEBIET.P.kabine?.(l)||({funitel:'galzig',sessel:TIR.has(l.n)?'sesselb':'sessel',schlepp:'schlepp'}[l.art]||{'Vallugabahn I':'valluga','Vallugabahn II':'valluga2','Rüfikopfbahn I':'ruefi1','Rüfikopfbahn II':'ruefi2','Bergbahn Oberlech':'oberlech',Nassereinbahn:'nasserein',Rendlbahn:'hell','Albonabahn I':'hell'}[l.n]||'omega'),
+ plan=(l,berg)=>{const eig=GEBIET.P.station?.(l,berg);if(eig)return eig;const n=l.n;if(n=='Galzigbahn')return berg?galzigBerg(l):galzigTal(l);if(n=='Vallugabahn I')return berg?vallugagrat(l):galzigBerg(l,1);if(n=='Vallugabahn II')return berg?vallugaGipfel(l):vallugagrat(l,1);
   if(n=='Trittkopfbahn I'&&!berg)return trittkopfTal(l);if(n=='Trittkopfbahn II'&&berg)return trittkopfBerg(l);if(!berg&&(n=='Flexenbahn'||n=='Albonabahn II'||n=='Valfagehrbahn'))return rauz(l,n=='Flexenbahn');
   if(n.startsWith('Rüfikopfbahn'))return berg?ruefiBerg(l):ruefiTal(l,n.endsWith('II'));if(n=='Bergbahn Oberlech')return oberlech(l,berg);if(n=='Zugerbergbahn')return zugerberg(l,berg);if(n=='Madlochbahn')return madloch(l);
   if(n=='Schindlergratbahn')return haube(l,berg,{f:SW,s:SW,d:'#2a3038',o:'#2a3038',rahmen:'#9a9b97',beton:1,wind:berg,schild:1,haus:SW});if(n=='Nassereinbahn')return haube(l,berg,{f:BL,s:WE,d:'#16213a',o:BL,beton:!berg,schild:1,haus:'#c9cac6'});

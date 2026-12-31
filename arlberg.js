@@ -36,7 +36,7 @@ function*baueArlberg_(){
  yield;for(const l of LI){yield;if(l.n=='Vallugabahn II')l.A={...l.A,ab:1.7};if(l.art!='schlepp'){l.st=STATION.Bau.grob(()=>[STATION.plan(l,false),STATION.plan(l,true)])}}
  /* ebene Plaetze fuer Stationen und Huetten */
  let HANG=null;const PL=[],PR=new Map();const platz=(x,y,r)=>{const o={x,y,r,z:roh(x,y)};PL.push(o);const R=r*2.6;for(let i=Math.floor((x-R)/80);i<=Math.floor((x+R)/80);i++)for(let j=Math.floor((y-R)/80);j<=Math.floor((y+R)/80);j++){const k=i*100003+j;(PR.get(k)||PR.set(k,[]).get(k)).push(o)}return o};
- for(const l of LI){l.pt=platz(...l.t,l.art=='schlepp'?6:l.st[0].r||11);l.pg=platz(...l.g,l.art=='schlepp'?5:l.st[1].r||10)}
+ for(const[a,b,r]of GP.plaetze||[])platz(wx(a),wy(b),r);for(const l of LI){l.pt=platz(...l.t,l.art=='schlepp'?6:l.st[0].r||11);l.pg=platz(...l.g,l.art=='schlepp'?5:l.st[1].r||10)}
  /* Grundrisse der Stationen in Weltkoordinaten; f zeigt vom Seilende zur Strecke */
  const GR=[],OCHS=!ARLB?null:(()=>{const L=STATION.OX_.map(o=>{const[n,b]=o.split('|'),l=LI.find(l=>l.n==n),v=+b?-1:1;return{l,p:+b?l.g:l.t,f:[l.r[0]*v,l.r[1]*v]}}),m=[0,1].map(i=>L.reduce((s,o)=>s+o.p[i]/3,0)),o=STATION.ochsenboden(m,L.map(o=>o.f));o.m=m;for(const w of o.A){const c=[m[0]+Math.cos(w)*17,m[1]+Math.sin(w)*17];GR.push({x:c[0],y:c[1],w:15.5,d:28,psi:Math.PI/2-w,h:11})}GR.push({x:m[0],y:m[1],w:12,d:12,psi:0,h:9});return o})();
  for(const l of LI)if(l.st)for(const[p,v,o]of[[l.t,1,l.st[0]],[l.g,-1,l.st[1]]]){const f=[l.r[0]*v,l.r[1]*v];o.f=f;o.p=p;o.psi=Math.atan2(f[0],f[1]);for(const[x,y,w,d,h]of o.fest)GR.push({x:p[0]+f[1]*x+f[0]*y,y:p[1]-f[0]*x+f[1]*y,w,d,psi:o.psi,h})}
@@ -103,7 +103,7 @@ function*baueArlberg_(){
  for(const l of LI)if(l.art!='schlepp')l.S.slice(1,-1).forEach(s=>FEST.push({x:s.x,y:s.y,z:s.h,r:l.art=='pendel'?1.8:Math.max(.8,dick(l.art,s.z-s.h)*1.1),h:12,mast:true}));
  WG.fest(b=>FEST.push(b));
  {const h=HU.find(h=>h.o.lage=='bahn');if(h){h.welt=(u,v)=>[h.x+Math.cos(h.psi)*u+Math.sin(h.psi)*v,h.y-Math.sin(h.psi)*u+Math.cos(h.psi)*v];for(const[u,v]of SONNB.verbau()){const p=h.welt(u,v);FEST.push({x:p[0],y:p[1],z:hoehe(...p),r:.95,h:3.6,text:'Lawinenverbauung getroffen'})}}}
- const FR=new Raster([]);yield;for(const b of FEST){yield;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){/* grosse Kreise in alle beruehrten Felder */const a=Math.floor(b.x/8)+i,c=Math.floor(b.y/8)+j;if(Math.hypot(Math.max(0,Math.abs((a+.5)*8-b.x)-4),Math.max(0,Math.abs((c+.5)*8-b.y)-4))>b.r+1)continue;const k=a*100003+c;(FR.m.get(k)||FR.m.set(k,[]).get(k)).push(b)}}
+ GP.hindernisse?.({wx,wy,hoehe,FEST});const FR=new Raster([]);yield;for(const b of FEST){yield;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){/* grosse Kreise in alle beruehrten Felder */const a=Math.floor(b.x/8)+i,c=Math.floor(b.y/8)+j;if(Math.hypot(Math.max(0,Math.abs((a+.5)*8-b.x)-4),Math.max(0,Math.abs((c+.5)*8-b.y)-4))>b.r+1)continue;const k=a*100003+c;(FR.m.get(k)||FR.m.set(k,[]).get(k)).push(b)}}
  const festNah=(x,y,r)=>{for(const b of FR.m.get(Math.floor(x/8)*100003+Math.floor(y/8))||[])if((b.x-x)**2+(b.y-y)**2<(b.r+r)**2)return b;return null};
  const liftNah=(x,y,b)=>LI.some(l=>{const X=x-l.t[0],Y=y-l.t[1];return Math.abs(X*l.q[0]+Y*l.q[1])<b&&Math.abs(X*l.r[0]+Y*l.r[1]-l.len/2)<l.len/2+20});
  const Q=240,BL=new Map(),baeume=(a,b)=>BL.get(a*100003+b)||ganz_(baeumeH(a,b)),baeumeH=function*(a,b){const k=a*100003+b;let e=BL.get(k);if(e)return e;const B=[],frei=(x,y)=>!(pist(x,y)>.02||(ROUTEN.nah(x/mp+1664,1624-y/mp)?.[0]??9)<1.15||amHang(x,y)||!WG.frei(x,y,.6)||liftNah(x,y,9)||festNah(x,y,5)||PL.some(p=>Math.abs(x-p.x)<p.r+9&&Math.abs(y-p.y)<p.r+9));if(drin((a+.5)*Q,(b+.5)*Q,-400)){
@@ -135,7 +135,7 @@ function*baueArlberg_(){
   waehl(i){const s=STARTS[i]||STARTS[0];this.start={p:[s.x,s.y,hoehe(s.x,s.y)],psi:s.psi};this.nr=i;P0=this.start.p},tief:1,antauchen:true,hart:.72,licht:[-.62,-.5,.55],
   schnee(x,y){if(schanz(x,y)>.02)return 0;const p=pist(x,y);if(p>.95)return 0;const B_=T.belag(x,y),bf=1-Math.max(B_[0],B_[1]>0?1:0,B_[2]*.8,B_[3]*.85);if(bf<=0)return 0;const z=P0[2];/* in Mulden und im Lee (Wind aus Westen) liegt mehr, Grate sind abgeblasen */const m_=weitH(x,y),W_=weitH(x-28,y),E_=weitH(x+28,y),mu=(W_+E_+weitH(x,y-28)+weitH(x,y+28))/4-m_;let t=cl(.5+.05*mu+.42*cl((W_-E_)/56,-.8,.8)+.24*feld(x/24+4,y/29),.06,1.15)*(1-sm(.25,.9,p))*mix(.35,1,sm(GZ.tief[0],GZ.tief[1],z));const P=PR.get(Math.floor(x/80)*100003+Math.floor(y/80));if(P)for(const o of P)t*=sm(o.r,o.r*2.4,Math.hypot(x-o.x,y-o.y));return Math.max(0,t*bf)},
   tore:[],ort(p){P0=p;return 0},setz(){},
-  rueck(p){let[x,y]=rein(p[0],p[1],20);for(let i=0;i<60&&(hind(x,y,3.5)||WG.belag(x,y)[1]>.1);i++){const a=i*2.4;x+=Math.cos(a)*(1+i*.35);y+=Math.sin(a)*(1+i*.35)}return{p:[x,y,hoehe(x,y)],psi:fallPsi(x,y)}},
+  rueck(p){let[x,y]=rein(p[0],p[1],20);{const u=WG.ufer(x,y);if(u)[x,y]=u}for(let i=0;i<60&&(hind(x,y,3.5)||WG.belag(x,y)[1]>.1);i++){const a=i*2.4;x+=Math.cos(a)*(1+i*.35);y+=Math.sin(a)*(1+i*.35)}return{p:[x,y,hoehe(x,y)],psi:fallPsi(x,y)}},
   richtung:p=>fallPsi(p[0],p[1]),fertig:()=>false,rest:()=>0,fort:()=>cl((P0[2]-GZ.leiste[0])/GZ.leiste[1],0,1),
   ort_name(){let b=1e9,n='';for(const[m,x,y,r]of GEB){const d=Math.hypot(P0[0]-x,P0[1]-y)/r;if(d<b){b=d;n=m}}return b<2.4?n:T.name},
   /* Talstation in der Naehe und der naechste Lift */
@@ -204,7 +204,7 @@ function*baueArlberg_(){
     for(const[k,l]of J.entries()){if(!l.length||!BA[k].flach)continue;yield;const N=lege(new THREE.InstancedMesh(BA[k].n,bm,l.length),l,1);N.castShadow=true;const M=new THREE.InstancedMesh(BA[k].m,bm,l.length);M.instanceMatrix=N.instanceMatrix;M.instanceColor=N.instanceColor;M.boundingSphere=N.boundingSphere;FELS.sinkt(N,.55);FELS.sinkt(M,.55);FELS.deckt(N,l);FELS.deckt(M,l);n.add(N);m.add(M)}yield;
     const fl=L.filter(t=>BA[t.art].flach),ho=L.filter(t=>!BA[t.art].flach),F_=new THREE.Group(),E=new THREE.Group();if(fl.length){const I=lege(NAHWALD.tafel(fl.map(t=>t.art)),fl);FELS.sinkt(I,.55);FELS.deckt(I,fl);F_.add(I)}yield;if(ho.length)E.add(lege(NAHWALD.tafel(ho.map(t=>t.art)),ho,1));
     G.add(n,m,F_,E);return[n,m,F_,E]};
-   yield*WG.bauen(G,hoehe,felder,WEIT,dazu);
+   yield*WG.bauen(G,hoehe,felder,WEIT,dazu);if(GP.zusatz)yield*GP.zusatz({G,T,hoehe,wx,wy,WEIT,fein});
    /* rund um den Fahrer genaue Baeume, Latschen und Felsen, siehe naturnah.js */
    const umher=was=>(p,r,tu)=>{for(let a=Math.floor((p[0]-r)/Q);a<=Math.floor((p[0]+r)/Q);a++)for(let b=Math.floor((p[1]-r)/Q);b<=Math.floor((p[1]+r)/Q);b++){const s=STU.get(a*100003+b);if(!s||!s[was=='B'?'w':'f'])continue;for(const t of baeume(a,b)[was])if(!(t.deck<=NEUS.cm))tu(t)}},FG_=new THREE.Group();FELS.sinkt(FG_);G.add(FG_);const NAH_=[NAHWALD.baeume(G,umher('B')),NAHWALD.felsen(FG_,umher('F'))];
    /* Hoehe des Felsnetzes ueber einer Stelle: die Ski stehen auf dem Fels, den man sieht, nicht darunter */
