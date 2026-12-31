@@ -31,7 +31,7 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
  ganz(K){for(const g of K){if(!g.ganz)continue;const f=g.f;g.H.remove(f.g);f.g.traverse(q=>{q.geometry?.dispose();for(const m of[].concat(q.material||[]))m.dispose?.()});g.f=g.ganz;g.ganz=null;g.sicht_=null;g.f.g.visible=true;g.F.neuM=true}},
  /* ---- Aufstiege brauchen ein Splitboard. Wer keines faehrt, bekommt fuer die Aufgabe eines geliehen ---- */
  merk:null,sp(){const L=BRETTER.L,w=BRETT.w;if(L[w.b].k=='sp')return w.b;const i=L.findIndex((B,k)=>B.k=='sp'&&w.kauf.includes('b'+k));return i>=0?i:L.findIndex(B=>B.k=='sp')},
- braucht:m=>!!m.hin||m.tat=='tour'||m.tat=='teppich',
+ braucht:m=>!!m.hin?.spur||m.tat=='tour'||m.tat=='teppich',
  leih(m){if(!an()||!o.braucht(m)||o.merk!=null||BRETTER.L[BRETT.w.b].k=='sp')return;o.merk=BRETT.w.b;BRETT.w.b=o.sp();o.frisch();o.zeit=performance.now();o.sag=true},
  zurueck(){if(o.merk==null)return;BRETT.w.b=o.merk;o.merk=null;o.frisch()},
  frisch(){BRETT.neu();if(SP.F?.brett&&!LADER.an){ankleiden('fr');SP.F.hf=null}},
