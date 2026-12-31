@@ -227,6 +227,9 @@ Bearbeitet: neu gerastert, gerundet, Häuser und Wald abgeleitet. Das Orthofoto 
 Pisten, Lifte, Straßen: © OpenStreetMap-Mitwirkende, über OpenSnowMap
 Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
+Erzählstimmen am Loser und auf der Tauplitz (stimmenl1.js bis stimmenl8.js)
+Künstlich erzeugt mit apptor-tiny-tts-at 0.2 von apptor (https://huggingface.co/apptor/apptor-tiny-tts-at), Stimmen M2 und F2, im Aufbau von austrian-local-tts (https://github.com/matthias/austrian-local-tts). Beides Apache 2.0, https://www.apache.org/licenses/LICENSE-2.0. Die Stimmen gehören keinem echten Menschen, der österreichische Klang ist mit Aufnahmen aus Mozilla Common Voice (CC0) trainiert. Lautschrift mit eSpeak NG über das Paket piper-tts. Bearbeitet: Klangfilter Vocos (Gemelo AI, MIT, Fassung vocos-22khz-univ aus sherpa-onnx) und Hall. Texte: eigene Nacherzählung.
+
 Fernsicht: Terrain Tiles (Mapzen), Österreich: data.gv.at
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
