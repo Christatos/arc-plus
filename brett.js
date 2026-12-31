@@ -115,7 +115,7 @@ class Brett extends Fahrt{
   /* ---- Weiterfahren und dem Gelaende folgen, oder abheben ---- */
   const p=add(this.p,mul(v2,dt)),zg=T.hoehe(p[0],p[1]),n2=this.normal(p[0],p[1]),frei=x=>p[2]+v2[2]*x-.5*G_*x*x-T.hoehe(p[0]+v2[0]*x,p[1]+v2[1]*x),luft=Math.max(frei(.2),(T.spass||T.rennen)&&v>7?Math.max(frei(.06),frei(.13))-.2:-1),luft2=frei(.1);
   if(E.sprung&&!this.fertig){this.laden=true;this.lad=Math.min(1,Math.max(.32,this.lad)+dt/.5);/* Ausholen: der Oberkoerper dreht gegen die Drehrichtung auf */this.wind+=(cl(E.x,-1,1)-this.wind)*Math.min(1,dt*5)}
-  let los=false,warten=false;if(this.laden&&!E.sprung){let tk=9;for(let x=.05;x<.5;x+=.05)if(frei(x)>.06){tk=x;break}
+  /* langsam losgelassen: kein Sprung, er richtet sich ruhig auf */if(this.laden&&E.ab&&!E.sprung){this.laden=false;this.lad=this.wart=this.pop=0;this.auf_=.45}this.auf_=Math.max(0,(this.auf_||0)-dt);this.nach=E.sprung?E.nach??1:1;let los=false,warten=false;if(this.laden&&!E.sprung){let tk=9;for(let x=.05;x<.5;x+=.05)if(frei(x)>.06){tk=x;break}
    if(tk>.13&&tk<=.45&&v>5&&this.wart<.5){warten=true;this.wart+=dt}else if((this.pop=(this.pop||0)+dt)<.085&&tk>.09){/* zuerst biegt sich das Tail durch, dann schnellt es */warten=true}
    else{const gut=v>5&&(tk<=.2||this.wart>0);this.oll=E.y>.3?-1:E.y<-.3||!gut?1:0;const ol=this.oll?1.10:1,nv=this.normal(p[0]+v2[0]*.9,p[1]+v2[1]*.9),k=(1.75+2.15*this.lad)*(.82+.18*sm(1,9,v))*(gut?1.12:1)*ol*S.pop*(1-.42*sm(2.5,7,dot(v2,nv)))+(pf>.2?cl(-this.ve*.7,0,.4):0);v2=add(v2,mul(add(mul(n,.6),[0,0,.4]),k));los=true;this.art='aktiv';if(gut&&this.lad>.35)this.meld('kante',{});this.wart=0}}
   const weg_=E.sprung||warten?frei(.06)>.03:luft2>.012,tj=cl(.8/Math.max(v,1),.03,.1),jetzt=!(T.spass||T.rennen)||frei(tj)>-.002;
