@@ -22,8 +22,10 @@ die Lizenzen der jeweiligen Rechteinhaber:
   License (ODbL), teils über OpenSnowMap
   https://www.openstreetmap.org/copyright
 - Höhen am Arlberg: Terrain Tiles (Mapzen/AWS), für Österreich data.gv.at
-- Gesichter und Frisuren des Fahrers sowie Körper, Gesichter, Haare und Haut
-  der Gäste und des Personals: nach Daten von MakeHuman, CC0
+- koepfe.js, Kopfformen des Fahrers: nach GNM Head von Google, Apache License
+  2.0, verändert, Text in LIZENZEN.txt
+- Körper, Gesichter, Haare und Haut der Gäste und des Personals: nach Daten von
+  MakeHuman, CC0
 - Wald am Arlberg, mit Luftbildern abgeglichen: basemap.at, CC BY 4.0
 - peerjs.js: PeerJS, MIT-Lizenz, Text in LIZENZEN.txt
 - lied1.js: Musik „Black Diamond“ von Joth, CC0; lied2.js: Musik „Retroracing

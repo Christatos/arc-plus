@@ -67,7 +67,7 @@ function gelenkeB(h,o){const{M,c,S,tz}=o,Y=colm(M,1),V=tz>0?'L':'R',Rp=toM([h[3]
  const g=gelenke(h2,{feder:0,H:0,fuss,hs:o.hs,hm:o.hm,ho:o.ho||{L:1,R:1},frei:o.frei});g.hip=hip;g.leg={};for(const k of'LR'){const f=F[k];g.leg[k]={...f,kn:ik(hip[k],f.ank,KP.LTH,KP.LSH,f.po,.988)[0]}}return g}
 return{G,GR,P,mm,mp,rahmen,zuH,gelenkeB,fussB,D}})();
 {const D=Math.PI/180,G=BH.G,mp=BH.mp,ST={am:{pz:0,by:0,ar:0},fr:{pz:-.01,by:-3,ar:.5},fs:{pz:.012,by:6,ar:1},rc:{pz:0,by:0,ar:0}};
-const H_=(x,y,T)=>{try{return netzH(x,y)}catch(e){return T.hoehe(x,y)}};
+const H_=(x,y,T)=>{if(T.eben)return T.hoehe(x,y);try{return netzH(x,y)}catch(e){return T.hoehe(x,y)}};
 /* Die Haltung am Schnee aus der Fahrt: t Lage zur Zehenseite, ka Kante zur Zehenseite, ze Richtung der Fahrt gegen das Board, alles im Rahmen fuer Regular */
 Brett.prototype.pose=function(dt,Z){const S=this.S,tz=this.tz,v=this.tempo(),rc=S.hart?1:0,{t,ze,ly}=Z,b=this.bh,we=x=>1-Math.exp(-dt/x),a=Math.min(1,Math.abs(t)/.80),pf=this.pf,sst=ST[BRETT.w?.stil]||ST.am;
  /* Blick: ueber die Schulter, die vorausfaehrt. Quer auf der Fersenkante sieht er ins Tal, quer auf der Zehenkante ueber die vordere Schulter */
@@ -112,10 +112,11 @@ Brett.prototype.bild=function(dt=0){if(this.sturz>0&&this.pu)return this.bildS(d
    P=mp(P,Q,lu).slice();cen[2]+=.30*b.kn*lu}
   /* Griff */const g=air_&&this.fg&&this.fgG>.01?this.griffArt(this.fg):null;if(g)b.gr=g;const gz=g?this.fgG:0;b.gf+=(gz-b.gf)*we(g?.03:.07);if(b.gf<.004){b.gf=0;b.gr=null}}
  const GR=b.gr?BH.GR[b.gr]:null,gf=GR?sm(0,1,b.gf):0;if(GR){const zu=1,q=GR.b;P=mp(P,GR.h,gf).slice();const f_=gf*lu;kap=mix(kap,q[0]*zu*tz,f_);pi=mix(pi,q[1]*zu,f_);gi=mix(gi,q[2]*zu*tz,f_);cen=[mix(cen[0],q[3]*zu*tz,f_),mix(cen[1],q[4]*zu,f_),mix(cen[2],q[5],f_)]}
+ /* eigener Fahrstil, nur fuer den Spieler selbst. In der Hocke, beim Griff und beim Ausholen gilt die Haltung von dort */const eig=!this.S_,le_=eig?STIL.SB.lage():0;if(eig){const z=(1-gf)*(1-.9*this.H)*(1-.6*b.la)*(1-.5*Math.min(1,Math.abs(this.pr)));STIL.SB.pose(P,z*(1-.55*lu),z*(1-.35*lu)*(1-.6*sm(.05,.3,this.hopA||0))*mix(.4,1,Math.max(lu,sm(.6,4,v))),(1-b.s)/2,t*(1-lu))}
  /* Lage: Beine unter dem Koerper hinaus, Becken neigt mit, Brust weniger, der Kopf bleibt aufrecht */
  const kt=ka*tz,wb=S.B.b/2000,am=1-lu,ho0=wb*Math.abs(Math.sin(ka))*Math.tanh(Math.abs(ka)/.05)-.006*Math.min(1,Math.abs(ka)/.15)*(1-this.pf),tt=t;
  const hart=S.hart,lz=P[2],lx=P[0],ct=Math.cos(tt),st_=Math.sin(tt);P[0]=st_*lz+lx*ct*mix(.9,1,lu)+wb*.75*Math.tanh(kt/.12)*Math.cos(kt)*am;P[2]=ct*lz-lx*st_*.55+ho0*.6;cen[2]+=ho0;
- const tg=tt/BH.D;P[5]+=tg*(tt>0?.86:.78);P[9]+=tg*(hart?.80:tt>0?.68:.60);P[13]+=tg*(hart?.42:.30);
+ const tg=tt/BH.D;P[5]+=tg*(tt>0?.86:.78);P[9]+=tg*((hart?.80:tt>0?.68:.60)+.30*le_);P[13]+=tg*((hart?.42:.30)+.22*le_);
  /* am Stand und langsam steht er lotrecht, nicht senkrecht zum Hang */{const w=(1-sm(1.5,7,v))*am,al=Math.atan(cl(ly,-.6,.6))/BH.D*w;P[1]+=Math.sin(al*BH.D)*P[2]*.9;P[6]+=al*.9;P[10]+=al*.9;P[14]+=al*.8}
  /* ---- Am Schnee liegt die belastete Kante genau auf der gezeichneten Flaeche ---- */
  if(this.schiene){b.ho*=1-we(.05);b.fl*=1-we(.05);b.bg*=1-we(.05);b.pi*=1-we(.05);const pr=this.pr;pi=b.pi-pr*.20;cen[2]+=b.ho+Math.sin(Math.abs(pr)*.20)*L2*.95;P[2]+=b.ho;bg=Math.abs(pr)*.12}

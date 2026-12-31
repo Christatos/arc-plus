@@ -75,6 +75,8 @@ Nachweis wie oben: acht Fahrten am PC und als Handy bitgleich.
 
 ### Kopf und Gesicht neu
 
+Seit dem 31. Dezember 2026 ersetzt, siehe „Charakterkopf neu“ ganz unten.
+
 | Was | Wo | Wie |
 |---|---|---|
 | Köpfe | `koepfe.js` (`neu`), `kopf.js` (`grund`, `form`) | Zwölf Köpfe auf einem gemeinsamen Netz nach MakeHuman (CC0), nur die linke Hälfte gespeichert. Echter Hals, Hinterhaupt bei allen gleich, damit Helm und Frisuren passen. Ohne Helm einmal feiner geteilt |
@@ -265,3 +267,37 @@ Drittes Gebiet neben Arlberg und Riesenberg.
 - Häuser unter 66 m² sind Heustadel, Hütten oder Garagen (`klein` in `loser.js`), die anderen haben die Höhe aus dem Scan.
 - Parkreihen: ab 110 m (Handy) oder 170 m ein schlichtes Auto (`FX` in `leben.js`).
 - Holzbrücke der Piste über die Blaastraße mit Höhen aus dem Scan (`SKIBR`).
+
+## Uhrzeit in jeder Stimmung, 31. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Zeitfenster | `stimmung.js` (`FEN`, `VORGABE`, `uhren`) | Klar, Ziehende Wolken, Windig, Schneefall und Nebelmeer von 5 bis 24 Uhr mit einer gemeinsamen Uhr, Morgenrot 5:30 bis 8:45, Alpenglühen 16 bis 19, Vollmond 18:30 bis 5:30 (Stunden über 24 laufen weiter). Gespeichert unter `uhren` |
+| Licht zur Stunde | `BOGEN`, `stueck`, `stell`, `mische` | Zwei Lichter je Stunde, dazwischen wird gemischt: `klar`, `daem`, `frueh`, `mond` und die eigenen Farben von Morgenrot und Alpenglühen. Das stärkere gibt Richtung und Schatten vor. Jedes Wetter läuft darüber wie bisher (`paar`) |
+| Sonne und Mond | `hoch`, `richtung` | Die Sonnenscheibe sinkt wirklich hinter den Horizont, der Mond zieht von Ost nach West. Lampe, Sterne und Hüttenlichter folgen `STIMM.dunkel` |
+| Regler | `spiel.js` (`UHRF`, `TAGZ`) | Beide Regler reichen so weit wie das Fenster der Stimmung, der Zug am Sonnenknopf entsprechend |
+| Missionen | `stimmung.js` (`zurueck`) | Sie behalten ihr Licht und fahren bei Tag. Danach gilt wieder die Stunde von vorher |
+| Nebelmeer | `licht.js` | Dunst am Rand der Nebeldecke, vor allem bei Nacht |
+
+Nachweis: Klar, Wolken, Windig und Schneefall bei Tag ohne anderen Bildpunkt gegenüber 4aa8df7 (Arlberg Stufe 1, Freier Berg Stufe 2). Zwei Fahrten mit je 2400 Bildern bei Nacht im Nebelmeer bitgleich mit derselben Fahrt bei Tag. Rechenzeit am Rechner bei gleicher Uhrzeit gleich, Nacht +4 bis +11 % gegenüber klarem Tag.
+Noch offen: echtes Handy.
+
+## Charakterkopf neu, 31. Dezember 2026
+
+| Was | Wo | Wie |
+|---|---|---|
+| Köpfe | `koepfe.js`, `kopf.js` (`ganz`, `form`, `haut`) | Zwölf Gesichter nach GNM Head 3.0 (Google, Apache 2.0): rechte Hälfte gespeichert, links gespiegelt und leicht verzogen (`schief`). Namen, Reihenfolge und alle 16 Regler wie vorher, gespeicherte Figuren passen weiter. Editor rund 23.000 Dreiecke, unter dem Helm 4.800 |
+| Augen | `augeGeo`, `augeMat`, `lebe` | Augapfel mit gewölbter Hornhaut, die Iris liegt dahinter und wird gebrochen gezeichnet. Lider aus dem Kopfnetz, Zwinkern und Blick laufen über `LEBT` (nur ohne Helm) |
+| Haut | `hautMat`, `HAUTLICHT` | Weiche, warme Schattengrenze, Durchlicht nur an den Ohren, zwei Glanzanteile, eigene Rauheit je Bereich, Verschattung je Punkt gerechnet (`ma`, `mb`) |
+| Ansatz und Bartzonen | Attribut `hz` | Nur noch einmal vorhanden: Abstand zum Haaransatz, Schnauzer, Kinn, Wange je Hautpunkt |
+| Haare | `haare.js` (`kopfhaar`, `Netz.band`, `bild`) | Schmale Bänder mit gemalten Strähnen, die aus der Haut wachsen und der Wuchsrichtung folgen (Wirbel, Schläfen, Nacken). Zwei Durchgänge: dichter Kern, dann durchscheinender Rand. `di` dünnt am Ansatz Haar für Haar aus |
+| Geschoren, kurzer Vollbart | `geschoren` | Drei bis vier durchscheinende Schichten mit kurzen Strichen |
+| Bart | `barthaar`, `BART` in `aussehen.js` | Einzelne Bänder je Zone mit eigener Richtung, Länge und Dichte, darunter gefärbte Haut (`st` über 1 färbt voll) |
+| Haar bei Licht | `LICHT` in `haare.js` | Zwei Glanzstreifen quer zur Strähne, Streulicht von hinten |
+| Helm und Haube | `helmhaar`, `rand` | Haar kommt unter dem Saum heraus und liegt vorne auf der Jacke |
+| Ziehen am Regler | `wachse`, `HAARBAU.zieht`, `profil.js` | Beim Ziehen wandert jedes Haar mit seiner Wurzel, beim Loslassen wächst die Frisur neu |
+
+Neue Frisuren und Bärte weiter hinten anfügen, die Nummern sind gespeichert. Eigene Zufallsreihen (`reihe`), `Math.random` bleibt unberührt.
+
+Nachweis: zwei Fahrten mit je 2400 Bildern bitgleich mit dem Stand davor. Beim Fahren gleich viele Zeichenaufrufe (435), 700 Dreiecke weniger, Rechenzeit am Rechner gleich. Editor auf der einfachen Stufe −10 bis +5 %. Ziehen am Regler rund 35 ms statt 45 bis 60 ms je Schritt.
+Noch offen: echtes Handy.

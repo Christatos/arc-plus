@@ -1,112 +1,158 @@
-/* ---------- Kopf: Gesicht, Haut, Augen, Haare und Bart ----------
-   Alle Koepfe teilen ein Netz nach den freien Daten von MakeHuman (CC0). Gespeichert ist nur die linke Haelfte, die rechte ist gespiegelt.
-   p0 ist die Lage am Durchschnittskopf: daran haengen Lippen, Brauen, Haaransatz und Bart, darum wandern sie mit jeder Form mit.
-   Kurzes Haar und Bart sind viele duenne Schichten uebereinander, in jeder sind die Haare etwas duenner. Das Hinterhaupt ist bei allen gleich, damit Helm und Frisuren passen */
+/* ---------- Kopf: Form, Haut und Augen ----------
+   Alle Koepfe teilen ein Netz nach Googles freiem Kopfmodell GNM Head (Apache 2.0, siehe LIZENZEN.txt). Gespeichert ist nur die rechte Haelfte, die linke ist gespiegelt.
+   p0 ist die Lage am Durchschnittskopf: daran haengen Brauen, Haaransatz und Bart, darum wandern sie mit jeder Form mit.
+   Die ersten K.m Punkte bilden das grobe Netz fuer die Fahrt unter dem Helm, alle zusammen das feine fuer Editor und Huette */
 const KOPFBAU=(()=>{
-const K=KOEPFE.neu,NG=K.n,NW=K.nw;
-let GR=null;const grund=()=>GR||=(()=>{const q=auspack(K.p,Uint16Array),A=new Float32Array(NG*3);for(let i=0;i<NG*3;i++)A[i]=K.lo[i%3]+q[i]*K.s;const sp=new Int32Array(NG),ref=[];let N=NG;for(let i=0;i<NG;i++){ref.push(i);if(Math.abs(A[i*3])<2e-5)A[i*3]=0}for(let i=0;i<NG;i++)if(A[i*3]<0){sp[i]=N++;ref.push(i)}else sp[i]=i;
- const beide=t=>{const o=[...t];for(let i=0;i<t.length;i+=3)o.push(sp[t[i+1]],sp[t[i]],sp[t[i+2]]);return o},T=beide(auspack(K.t,Uint16Array)),WT=beide(auspack(K.wt,Uint16Array)),l=auspack(K.l,Uint8Array),wu=auspack(K.wu,Uint8Array),ao=new Float32Array(N),W=new Float32Array(N*3);for(let i=0;i<N;i++){ao[i]=l[ref[i]]/255;const j=ref[i]-K.nv;if(j>=0&&ref[i]<NW){W[i*3]=wu[j*3]/255;W[i*3+1]=wu[j*3+1]/255;W[i*3+2]=wu[j*3+2]}}
- return{A,N,ref,T,WT,ao,W,teil:teilung(T,N)}})();
-/* gespiegelt auf beide Seiten */
-const ganz=Q=>{const{N,ref}=grund(),P=new Float32Array(N*3);P.set(Q);for(let i=NG;i<N;i++){const r=ref[i]*3;P[i*3]=-Q[r];P[i*3+1]=Q[r+1];P[i*3+2]=Q[r+2]}return P};
-/* einmal feiner teilen und dabei runden (Loop). Ergebnis: neue Dreiecke und die Vorschrift, nach der Werte gemischt werden */
-function teilung(T,N){const E=new Map(),nb=Array.from({length:N},()=>new Set()),rand=Array.from({length:N},()=>[]);const kk=(a,b)=>a<b?a*65536+b:b*65536+a;for(let i=0;i<T.length;i+=3)for(let j=0;j<3;j++){const a=T[i+j],b=T[i+(j+1)%3],c=T[i+(j+2)%3],k=kk(a,b);let e=E.get(k);if(!e)E.set(k,e={i:0,a,b,o:[]});e.o.push(c);nb[a].add(b);nb[b].add(a)}
- let M=N;for(const e of E.values()){e.i=M++;if(e.o.length<2){rand[e.a].push(e.b);rand[e.b].push(e.a)}}const st=[0],ix=[],w=[],z=L=>{for(const[i,g]of L){ix.push(i);w.push(g)}st.push(ix.length)};
- for(let i=0;i<N;i++){const r=rand[i],n=nb[i].size;if(!n)z([[i,1]]);else if(r.length>=2)z([[i,.75],[r[0],.125],[r[1],.125]]);else{const b=n==3?3/16:3/(8*n);z([[i,1-n*b],...[...nb[i]].map(j=>[j,b])])}}
- for(const e of E.values())z(e.o.length<2?[[e.a,.5],[e.b,.5]]:[[e.a,.375],[e.b,.375],[e.o[0],.125],[e.o[1],.125]]);
- const T2=[];for(let i=0;i<T.length;i+=3){const a=T[i],b=T[i+1],c=T[i+2],x=E.get(kk(a,b)).i,y=E.get(kk(b,c)).i,v=E.get(kk(c,a)).i;T2.push(a,x,v,x,b,y,v,y,c,x,y,v)}
- return{N:M,T:T2,auf(P,d){const o=new Float32Array(M*d);for(let i=0;i<M;i++)for(let q=st[i];q<st[i+1];q++)for(let j=0;j<d;j++)o[i*d+j]+=P[ix[q]*d+j]*w[q];return o}}}
+const K=KOEPFE.neu,S=K.s,by=s=>auspack(s,Uint8Array);
+/* gespeichert sind Unterschiede von Punkt zu Punkt, je Spalte; bei 16 Bit untere und obere Bytes getrennt */
+const e16=(s,k,vz=1)=>{const b=by(s),n=b.length/2,z=n/k,o=new Int32Array(n);for(let c=0;c<k;c++){let v=0;for(let i=0;i<z;i++){const q=c*z+i;v=v+(b[q]|b[n+q]<<8)&65535;o[i*k+c]=vz?v<<16>>16:v}}return o},
+ e8=(s,k,vz=1)=>{const b=by(s),z=b.length/k,o=new Int32Array(b.length);for(let c=0;c<k;c++){let v=0;for(let i=0;i<z;i++){v=v+b[c*z+i]&255;o[i*k+c]=vz?v<<24>>24:v}}return o},
+ r8=(s,k)=>{const b=by(s),z=b.length/k,o=new Uint8Array(b.length);for(let c=0;c<k;c++)for(let i=0;i<z;i++)o[i*k+c]=b[c*z+i];return o};
+const dek={},hol=(k,f)=>dek[k]||=f();
+const B=()=>hol('B',()=>{const q=e16(K.p,3),H=new Float32Array(K.n*3);for(let i=0;i<H.length;i++)H[i]=q[i]*S*2;const mb=by(K.mi),mitte=new Uint8Array(K.n);for(let i=0;i<K.n;i++)mitte[i]=mb[i>>3]>>(7-(i&7))&1;
+ return{H,mitte,T:e16(K.t,3,0),TG:e16(K.tg,3,0),U:e16(K.u,2),bi:e16(K.bi,1,0),bw:r8(K.bw,2),ma:e8(K.ma,4,0),mb:e8(K.mb,4,0)}});
+/* Nachbarn im feinen Netz, zum Glaetten */
+const nachbarn=()=>hol('N',()=>{const N=Array.from({length:K.n},()=>new Set()),T=B().T;for(let i=0;i<T.length;i+=3)for(let j=0;j<3;j++){N[T[i+j]].add(T[i+(j+1)%3]);N[T[i+(j+1)%3]].add(T[i+j])}const st=new Int32Array(K.n+1),ix=[];N.forEach((s,i)=>{ix.push(...s);st[i+1]=ix.length});return{st,ix:Int32Array.from(ix)}});
+/* Werte vom groben auf das feine Netz: Lage im Dreieck, dann sechsmal geglaettet. frei: danach auch die groben Punkte mitglaetten */
+function fuell(C,frei=0){const{TG,bi,bw,mitte}=B(),{st,ix}=nachbarn(),n=K.n,m=K.m;let X=new Float32Array(n*3),Y=new Float32Array(n*3);X.set(C.subarray(0,m*3));
+ for(let i=m;i<n;i++){const t=bi[i-m]*3,a=TG[t]*3,b=TG[t+1]*3,c=TG[t+2]*3,u=bw[(i-m)*2]/255,v=bw[(i-m)*2+1]/255,w=1-u-v;for(let j=0;j<3;j++)X[i*3+j]=C[a+j]*u+C[b+j]*v+C[c+j]*w}
+ for(let q=0;q<6+frei;q++){const i0=q<6?m:0;if(i0)Y.set(X.subarray(0,m*3));for(let i=i0;i<n;i++){let x=0,y=0,z=0;const a=st[i],b=st[i+1],f=.5/(b-a);for(let k=a;k<b;k++){const o=ix[k]*3;x+=X[o];y+=X[o+1];z+=X[o+2]}Y[i*3]=mitte[i]?0:X[i*3]*.5+x*f;Y[i*3+1]=X[i*3+1]*.5+y*f;Y[i*3+2]=X[i*3+2]*.5+z*f}[X,Y]=[Y,X]}return X}
+/* beide Haelften: ref nennt zu jedem Punkt den der rechten Haelfte, sp zu jedem der rechten den gespiegelten */
+const ganz=fein=>hol('G'+fein,()=>{const b=B(),n=fein?K.n:K.m,T=fein?b.T:b.TG,sp=new Int32Array(n),ref=[];let N=n;for(let i=0;i<n;i++){ref.push(i);sp[i]=b.mitte[i]?i:-1}for(let i=0;i<n;i++)if(sp[i]<0){sp[i]=N++;ref.push(i)}
+ const I=new Uint16Array(T.length*2);I.set(T);for(let i=0;i<T.length;i+=3){I[T.length+i]=sp[T[i+1]];I[T.length+i+1]=sp[T[i]];I[T.length+i+2]=sp[T[i+2]]}
+ const P=new Float32Array(N*3),U=new Float32Array(N*2),A=new Uint8Array(N*4),M=new Uint8Array(N*4);for(let i=0;i<N;i++){const r=ref[i],s=i<n?1:-1;P[i*3]=b.H[r*3]*s;P[i*3+1]=b.H[r*3+1];P[i*3+2]=b.H[r*3+2];U[i*2]=b.U[r*2]/30000*s;U[i*2+1]=b.U[r*2+1]/30000;for(let j=0;j<4;j++){A[i*4+j]=b.ma[r*4+j];M[i*4+j]=b.mb[r*4+j]}}return{n,N,I,ref,sp,P,U,A,M}});
+const spiegel=(Q,G)=>{const P=new Float32Array(G.N*3);for(let i=0;i<G.N;i++){const r=G.ref[i]*3;P[i*3]=i<G.n?Q[r]:-Q[r];P[i*3+1]=Q[r+1];P[i*3+2]=Q[r+2]}return P};
 /* ---- Form: Kopf g und Regler r (0 bis 100, 50 ist unveraendert; Alter beginnt bei 0) ---- */
 const REGLER=K.r.map(r=>({k:r.k,n:r.n,alt:!r.m}));
-const dek={},hol=(k,f)=>dek[k]||=f();
-function form(g,r){const q=K.k[g],d=hol('k'+g,()=>auspack(q.d,Int16Array)),Q=grund().A.slice(0,NG*3),a=q.a.slice();for(let i=0;i<d.length;i++)Q[i]+=d[i]*K.s;
- for(const R of K.r){const v=r?.[R.k]??(R.m?50:0),f=R.m?(v-50)/50:v/100;if(Math.abs(f)<.01)continue;const S=f>0?R.p:R.m,h=Math.abs(f),I=hol(R.k+(f>0),()=>auspack(S.i,Uint16Array)),D=hol(R.k+(f>0)+'d',()=>auspack(S.d,Int8Array));for(let i=0;i<I.length;i++)for(let j=0;j<3;j++)Q[I[i]*3+j]+=D[i*3+j]*S.s*h;for(let j=0;j<3;j++)a[j]+=S.a[j]*h}
- for(let i=0;i<NG;i++)if(grund().A[i*3]==0)Q[i*3]=0;return{Q,a}}
-/* ---- Wo Haare wachsen, am Durchschnittskopf. Dasselbe steht unten noch einmal fuer die Grafikkarte ---- */
-const ansatz=(x,y,z,mann)=>{const a=Math.abs(x);let H;if(y>.050)H=mix(.046,.066,sm(.050,.096,y))+(mann?.009*sm(.016,.040,a)*sm(.055,.078,y):0);else{const o=-.004+Math.sqrt(Math.max(0,.00102-(y+.003)**2));if(y>.012)H=mix(mix(o,-.017+.5*Math.abs(y-.0235),sm(.014,.0185,y)),.046,sm(.029,.050,y));else if(y>-.036)H=mix(-.050,o,sm(-.037,-.030,y));else H=mix(-.078,-.050,sm(-.062,-.036,y))}return z-H};
-const lOben=a=>mix(-.0466,-.0536,Math.min(1,a/.0268)**2.2),lUnten=a=>mix(-.0605,-.0541,Math.min(1,a/.0268)**2.4);
-/* Bartzonen: Schnauzer, Kinn, Wangen */
-const zonen=(x,y,z)=>{const a=Math.abs(x);if(y<.004||z>.004)return[0,0,0];const li=sm(-.0006,.0008,lOben(a)-z)*sm(-.0006,.0008,z-lUnten(a))*sm(.0275,.0255,a),fr=1-li;
- const s=sm(0,.003,-.0385-.60*Math.max(0,a-.010)-z)*(a<.0255?sm(-.0006,.0010,z-lOben(a)):1)*sm(.0365,.026,a)*sm(-.0615,-.053,z)*sm(.066,.074,y),
- k=Math.max(sm(0,.003,lUnten(a)-mix(.0005,.004,sm(.003,.008,a))-z)*sm(.036,.027,a),sm(.0265,.029,a)*sm(.040,.034,a)*sm(-.046,-.052,z))*sm(.034,.056,y)*sm(-.112,-.100,z),
- b=sm(0,.006,mix(-.010,-.050,sm(.015,.088,y))-z)*sm(.008,.018,y)*sm(-.124,-.108,z)*sm(.024,.034,a);return[s*fr,k*fr,b*fr]};
+/* Grundausdruck: Mundwinkel und Wangen eine Spur gehoben, damit die Ruhe freundlich wirkt. Frauen: Augen etwas groesser, Kiefer, Nase und Mund schmaler */
+const nett=(Q,H,n,a,mann)=>{if(!mann){const r=a[3];a[3]=r*1.07;a[1]-=r*.07}for(let i=0;i<n;i++){const k=i*3,x=H[k],y=H[k+1],z=H[k+2];if(y<-.01||z>.05||z<-.105)continue;const v=sm(.045,.065,y),m=v*Math.exp(-(((x-.0255)/.0085)**2)-(((z+.0500)/.0080)**2)),w=v*Math.exp(-(((x-.036)/.013)**2)-(((z+.030)/.013)**2));Q[k]+=.0005*m;Q[k+1]+=.0007*w-.0002*m;Q[k+2]+=.0017*m+.0009*w;
+ if(!mann){const d=Math.hypot(x-.0277,z-.01245),e=.075*sm(.026,.013,d)*sm(.045,.055,y);Q[k]+=(Q[k]-a[0])*e;Q[k+2]+=(Q[k+2]-a[2])*e;const l=v*sm(.031,.022,x)*sm(-.066,-.058,z)*sm(-.036,-.043,z),na=sm(.024,.016,x)*sm(-.038,-.030,z)*sm(.004,-.008,z)*v;Q[k]*=1-.05*l-.06*na-.055*sm(-.036,-.074,z)*sm(-.01,.03,y)*(1-l)}}};
+function form(g,r,fein=true,mann=1){const q=K.k[g],n=fein?K.n:K.m,b=B(),Q=b.H.slice(0,n*3),a=q.a.slice(),c=hol('c'+g,()=>{const d=e16(q.c,3),f=new Float32Array(d.length);for(let i=0;i<f.length;i++)f[i]=d[i]*S;return f});
+ const V=fein?hol('v'+g,()=>{const X=fuell(c),R=e8(q.r,3);for(let i=0;i<R.length;i++)X[K.m*3+i]+=R[i]*2e-5;return X}):c;for(let i=0;i<n*3;i++)Q[i]+=V[i];
+ let M=null;for(const R of K.r){const v=r?.[R.k]??(R.m?50:0),f=R.m?(v-50)/50:v/100;if(Math.abs(f)<.01)continue;const z=f>0?R.p:R.m,h=Math.abs(f),D=hol(R.k+(f>0),()=>e8(z.d,3));M||=new Float32Array(K.m*3);for(let i=0;i<M.length;i++)M[i]+=D[i]*z.s*h;for(let j=0;j<3;j++)a[j]+=z.a[j]*h}
+ if(M){const X=fein?fuell(M,2):M;for(let i=0;i<n*3;i++)Q[i]+=X[i]}nett(Q,b.H,n,a,mann);for(let i=0;i<n;i++)if(b.mitte[i])Q[i*3]=0;
+ /* die Lider liegen auf dem Augapfel, auch wenn ein Regler sie verschiebt. Vorne steht die Hornhaut etwas vor */if(fein)for(const i of lidnah()){const x=Q[i*3]-a[0],y=Q[i*3+1]-a[1],z=Q[i*3+2]-a[2],d=Math.hypot(x,y,z),w=apfel(a[3],y/d)+.00028;if(d<w){const f=w/d;Q[i*3]=a[0]+x*f;Q[i*3+1]=a[1]+y*f;Q[i*3+2]=a[2]+z*f}}
+ return{Q,a}}
+/* Punkte der Lider aussen am Augapfel, ohne die Tasche dahinter */const lidnah=()=>hol('L',()=>{const H=B().H,a=K.k.reduce((s,k)=>s.map((v,j)=>v+k.a[j]/K.k.length),[0,0,0,0]),o=[];for(let i=0;i<K.n;i++){const x=H[i*3]-a[0],y=H[i*3+1]-a[1],z=H[i*3+2]-a[2],d=Math.hypot(x,y,z);if(d>a[3]*.997&&d<a[3]+.005&&y>.2*d)o.push(i)}return o});
+/* Augapfel mit Hornhaut: Abstand von der Mitte je nach Winkel zur Blickrichtung (c Kosinus) */
+const apfel=(r,c)=>r*(1+.112*sm(.885,.992,c)*(1-.25*sm(.97,1,c)));
+/* ---- Wo Haare wachsen, am Durchschnittskopf: Abstand zum Haaransatz in Metern, innen positiv ----
+   Der Ansatz ist ein Zug aus Punkten: Winkel um den Kopf (0 vorne, 180 hinten) und Hoehe. Stirn, Geheimratsecke, Schlaefe, Kotelette, um das Ohr herum, Nacken */
+const ZUG={m:[[0,.0765],[14,.0775],[27,.0815],[37,.0785],[44,.068],[49,.052],[52,.036],[55,.020],[58.5,.004],[60,-.014],[61.5,-.0215],[70.5,-.0215],[72,-.010],[73,.008],[77,.0195],[90,.0245],[100,.0205],[107,.008],[111,-.012],[116,-.034],[126,-.055],[142,-.069],[180,-.075]],
+ w:[[0,.0735],[14,.0735],[27,.0735],[37,.0675],[44,.057],[49,.044],[52,.030],[56,.016],[60,.004],[64,-.008],[68,-.0125],[71,-.009],[73,.006],[77,.0185],[90,.0235],[100,.0195],[107,.006],[111,-.012],[116,-.032],[126,-.050],[142,-.064],[180,-.070]]},RZ=.080;
+const winkel=(x,y)=>Math.atan2(Math.abs(x),y+.005)*180/Math.PI;
+const ansatz=(x,y,z,mann)=>{const L=ZUG[mann?'m':'w'],w=winkel(x,y),k=RZ*Math.PI/180*(z>.05?Math.max(.35,1-(z-.05)*11):1);let d=1,H=0;for(let i=1;i<L.length;i++){const[a,h]=L[i-1],[b,g]=L[i];if(w>=a&&w<=b)H=h+(g-h)*(w-a)/(b-a);const vx=(b-a)*k,vz=g-h,px=(w-a)*k,pz=z-h,t=cl((px*vx+pz*vz)/(vx*vx+vz*vz),0,1);d=Math.min(d,Math.hypot(px-vx*t,pz-vz*t))}return z>H?d:-d};
+/* Bartzonen am Durchschnittskopf: Schnauzer, Kinn, Wangen. li: Lippe an dieser Stelle (0 bis 1) */
+const zonen=(x,y,z,li=0)=>{const a=Math.abs(x);if(y<-.004||z>.006)return[0,0,0];const fr=1-sm(.25,.75,li),w=winkel(x,y);
+ /* Unterkante der Nase und Falte zur Wange begrenzen den Schnauzer */const s=sm(-.0335,-.0370,z+.42*Math.max(0,a-.010))*sm(.0335,.0255,a)*sm(-.0585,-.052,z)*sm(.058,.070,y),
+ k=sm(.0345,.026,a)*sm(-.0555,-.0605,z-.10*Math.max(0,a-.012))*sm(.012,.036,y),win=sm(.0235,.0262,a)*sm(.0365,.031,a)*sm(-.046,-.050,z)*sm(-.066,-.058,z)*sm(.05,.06,y),
+ /* Wange: die Linie laeuft in einem Bogen von der Kotelette zum Mundwinkel */ob=mix(-.0055,-.0415,sm(62,17,w)**.8),b=sm(.0055,-.0035,z-ob)*sm(.020,.029,a)*sm(74,69,w),
+ /* Hals: hoert ueber dem Kehlkopf weich auf */hu=sm(-.104,-.092,z+.10*sm(.055,.0,y)*0)*sm(78,64,w);return[s*fr,Math.max(k,win*.9)*fr*hu,b*fr*hu]};
 /* ---- Netze ---- */
 const LAGER=new Map(),merk=(k,f)=>{let g=LAGER.get(k);if(g){LAGER.delete(k);LAGER.set(k,g);return g}g=f();g.dispose=()=>{};LAGER.set(k,g);if(LAGER.size>26){const[a,b]=LAGER.entries().next().value;LAGER.delete(a);THREE.BufferGeometry.prototype.dispose.call(b)}return g};
 const geoVon=(P,T)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(P.length/3>65535?Uint32Array.from(T):Uint16Array.from(T),1));g.computeVertexNormals();return g};
-/* Haut. zopf: zurueckgebundenes Haar traegt etwas auf */
-function haut(g,r,helm,fein,zopf){return merk(['h',g,JSON.stringify(r||0),helm,fein,zopf].join(),()=>{const G=grund(),P=ganz(form(g,r).Q);
+/* kein Gesicht ist gleich auf beiden Seiten: Nase, Mund, Brauen und Kiefer sitzen um Bruchteile eines Millimeters schief, jeder Kopf anders */
+const schief=(P,Q,g)=>{const h=i=>{const x=Math.sin((g+1)*127.1+i*311.7)*43758.5453;return(x-Math.floor(x))*2-1},a=.0007*h(1),b=.0008*h(2),c=.0007*h(3),d=.0009*h(4),e=.0005*h(5);for(let i=0;i<P.length;i+=3){const x=Q[i],y=Q[i+1],z=Q[i+2];if(y<.01||z<-.10||z>.07)continue;const v=sm(.01,.06,y),t=x/.04;
+ P[i]+=v*(a*Math.exp(-(x*x+(z+.022)**2)/.0003)+b*sm(-.045,-.08,z)+e*Math.exp(-(((z+.05)/.012)**2)));P[i+2]+=v*t*(c*Math.exp(-(((z-.026)/.009)**2)-(t*t)*.3)+d*.7*Math.exp(-(((z+.051)/.010)**2)-(t*t)))}};
+/* Haut. fein: Editor und Huette, sonst das grobe Netz unter dem Helm */
+function haut(g,r,helm,fein,mann){return merk(['h',g,JSON.stringify(r||0),helm,fein,mann].join(),()=>{const G=ganz(!!fein),F=form(g,r,!!fein,mann),P=spiegel(F.Q,G),Z=G.P;schief(P,Z,g);
  for(let i=0;i<P.length;i+=3){let x=P[i],y=P[i+1],z=P[i+2];
   /* Hals: laeuft schlank in den Kragen, die Schultern gehoeren zur Jacke */const h=sm(-.098,-.132,z);if(h>0){const cy=mix(-.006,-.030,sm(-.10,-.17,z)),d=Math.hypot(x,(y-cy)*1.02)||1e-4,R=Math.min(d,.0505+.002*Math.sin(3*Math.atan2(x,y))),f=mix(1,R/d,h);x*=f;y=cy+(y-cy)*f}
-  if(helm){const s=sm(-.07,-.03,z);x=mix(x,Math.sign(x)*Math.min(Math.abs(x),.070+.1*Math.max(0,Math.abs(x)-.070)),s);if(y<-.02)y=mix(y,y*.93,s);/* die Nase bleibt hinter der Brille */const ny=mix(.1215,.1035,sm(-.031,-.013,z));if(y>ny-.004&&z>-.04)y=ny-.004+.004*Math.tanh((y-ny+.004)/.012)}P[i]=x;P[i+1]=y;P[i+2]=z}
- const p=fein?G.teil.auf(P,3):P,q=fein?hol('p0f',()=>G.teil.auf(ganz(G.A),3)):hol('p0',()=>ganz(G.A)),ao=fein?hol('aof',()=>G.teil.auf(G.ao,1)):G.ao,o=geoVon(p,fein?G.teil.T:G.T);
- if(zopf&&!helm){const N=o.attributes.normal;for(let i=0;i<p.length/3;i++){const d=.006*sm(-.002,.012,ansatz(q[i*3],q[i*3+1],q[i*3+2],0));p[i*3]+=N.getX(i)*d;p[i*3+1]+=N.getY(i)*d;p[i*3+2]+=N.getZ(i)*d}o.computeVertexNormals()}
- o.setAttribute('p0',new THREE.BufferAttribute(q,3));o.setAttribute('ao',new THREE.BufferAttribute(ao,1));return o})}
-/* Schichten aus Haaren ueber dem Netz h. laenge(p0) in m, kamm(p0,n) Richtung, in die es faellt, S Schichten, e Eigenheiten */
-function schichten(key,h,laenge,kamm,S,e={}){return merk('s'+key,()=>{let P=h.attributes.position.array,N=h.attributes.normal.array;const Q=h.attributes.p0.array,I=h.index.array,n=P.length/3;/* langer Bart: der Koerper des Barts haengt als Ganzes herunter, die Schichten machen nur die Oberflaeche */if(e.lang){P=P.slice();for(let i=0;i<n;i++){const x=Q[i*3],y=Q[i*3+1],z=Q[i*3+2],c=e.lang.m(x,y,z)*sm(.060,.014,Math.abs(x))*sm(-.058,-.094,z)*sm(.018,.062,y);if(c>0){P[i*3]*=1-.34*c;P[i*3+1]+=.020*c;P[i*3+2]-=e.lang.l*c*(1-.25*(x/.05)**2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(h.index);g.computeVertexNormals();N=g.attributes.normal.array}const L=new Float32Array(n),M=new Int32Array(n).fill(-1),nr=[];let max=0;for(let i=0;i<n;i++){L[i]=laenge(Q[i*3],Q[i*3+1],Q[i*3+2]);max=Math.max(max,L[i])}
- const T=[];for(let i=0;i<I.length;i+=3){const t=[I[i],I[i+1],I[i+2]];if(L[t[0]]>2e-4||L[t[1]]>2e-4||L[t[2]]>2e-4)T.push(t)}for(const t of T)for(const v of t)if(M[v]<0){M[v]=nr.length;nr.push(v)}
- const m=nr.length,p=new Float32Array(m*S*3),q=new Float32Array(m*S*3),nn=new Float32Array(m*S*3),la=new Float32Array(m*S*2),ix=[];
- const K_=nr.map(v=>kamm([Q[v*3],Q[v*3+1],Q[v*3+2]],[N[v*3],N[v*3+1],N[v*3+2]]));
- for(let s=0;s<S;s++){const t=s/(S-1);for(let a=0;a<m;a++){const v=nr[a],i=(s*m+a)*3,l=max*t,k=K_[a],st=e.steil??.75,c=t*t*(e.fall??.7);let x=P[v*3]+N[v*3]*l*st*(1-.35*t)+k[0]*l*c+N[v*3]*2e-4,y=P[v*3+1]+N[v*3+1]*l*st*(1-.35*t)+k[1]*l*c+N[v*3+1]*2e-4,z=P[v*3+2]+N[v*3+2]*l*st*(1-.35*t)+k[2]*l*c+N[v*3+2]*2e-4;if(e.spitz)x*=1-e.spitz*t*t;p[i]=x;p[i+1]=y;p[i+2]=z;for(let j=0;j<3;j++){q[i+j]=Q[v*3+j];nn[i+j]=N[v*3+j]}la[(s*m+a)*2]=t;la[(s*m+a)*2+1]=max}for(const t_ of T)ix.push(s*m+M[t_[0]],s*m+M[t_[1]],s*m+M[t_[2]])}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('p0',new THREE.BufferAttribute(q,3));g.setAttribute('la',new THREE.BufferAttribute(la,2));g.setIndex(m*S>65535?ix:new THREE.BufferAttribute(Uint16Array.from(ix),1));return g})}
-/* Haare von oben gesehen: r Naehe zur Mitte eines Haars, g Laenge, b Ton. 32 mal 32 Haare, nahtlos */
-let FT=null;const punkte=()=>FT||=(()=>{const n=32,z=8,s=n*z,D=new Uint8Array(s*s*4),H=(a,b,c)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)};for(let y=0;y<s;y++)for(let x=0;x<s;x++){const u=(x+.5)/z,v=(y+.5)/z;let d=9,g=0,b=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=((Math.floor(u)+i)%n+n)%n,c=((Math.floor(v)+j)%n+n)%n,e=Math.hypot(Math.floor(u)+i+.5+.7*(H(a,c,1)-.5)-u,Math.floor(v)+j+.5+.7*(H(a,c,2)-.5)-v);if(e<d){d=e;g=H(a,c,3);b=H(a,c,4)}}const k=(y*s+x)*4;D[k]=255*Math.max(0,1-d/.72);D[k+1]=255*g;D[k+2]=255*b;D[k+3]=255}const t=new THREE.DataTexture(D,s,s);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.dispose=()=>{};return t})();
+  if(helm){/* unter dem Helm sitzt bei allen derselbe Schaedel */const e=Math.max(sm(.022,.045,Z[i+2]),sm(.012,-.02,Z[i+1])*sm(-.07,-.045,Z[i+2]));x=mix(x,Z[i],e);y=mix(y,Z[i+1],e);z=mix(z,Z[i+2],e);
+   const s=sm(-.07,-.03,z);x=mix(x,Math.sign(x)*Math.min(Math.abs(x),.070+.1*Math.max(0,Math.abs(x)-.070)),s);if(y<-.02)y=mix(y,y*.93,s);/* die Nase bleibt hinter der Brille */const ny=mix(.1215,.1035,sm(-.031,-.013,z));if(y>ny-.004&&z>-.04)y=ny-.004+.004*Math.tanh((y-ny+.004)/.012)}P[i]=x;P[i+1]=y;P[i+2]=z}
+ const o=geoVon(P,G.I),N=G.N,hz=new Float32Array(N*4);for(let i=0;i<N;i++){const x=Z[i*3],y=Z[i*3+1],z=Z[i*3+2],b=zonen(x,y,z,G.A[i*4+2]/255);hz[i*4]=ansatz(x,y,z,mann);hz[i*4+1]=b[0];hz[i*4+2]=b[1];hz[i*4+3]=b[2]}
+ o.setAttribute('p0',new THREE.BufferAttribute(Z,3));o.setAttribute('gu',new THREE.BufferAttribute(G.U,2));o.setAttribute('ma',new THREE.BufferAttribute(G.A,4,true));o.setAttribute('mb',new THREE.BufferAttribute(G.M,4,true));o.setAttribute('hz',new THREE.BufferAttribute(hz,4));
+ if(fein){/* entspannter Blick: das Oberlid liegt ein Stueck ueber der Regenbogenhaut */const L=lidschluss(G,P,F.a),mi=K.lr.map(R=>R.reduce((s,i)=>Math.abs(P[i*3]-F.a[0])<Math.abs(P[s*3]-F.a[0])?i:s)),sp=P[mi[0]*3+2]-P[mi[1]*3+2],q=cl((sp-(mann?.0070:.0086))/sp,0,.20);for(let i=0;i<L.length;i++){P[i]+=L[i]*q;L[i]*=1-q}o.setAttribute('bl',new THREE.BufferAttribute(L,3));o.userData.lider=K.lr.map(L=>[1,-1].map(s=>L.map(i=>s>0?i:G.sp[i])))}o.userData.a=F.a;return o})}
+/* Lidschluss: wie weit jeder Punkt beim Zwinkern wandert, so bemessen, dass sich Ober- und Unterlid bei diesem Gesicht gerade treffen */
+function lidschluss(G,P,a){const L=K.li,ix=e16(L.i,1,0),D=e8(L.d,3),o=new Float32Array(G.N*3),[ob,un]=K.lr,m=q=>q.reduce((s,i)=>Math.abs(Math.abs(P[i*3])-a[0])<Math.abs(Math.abs(P[s*3])-a[0])?i:s),A=m(ob),U=m(un),z=i=>{for(let k=0;k<ix.length;k++)if(ix[k]==i)return D[k*3+2]*L.s;return 0},f=cl((P[A*3+2]-P[U*3+2]-.0002)/Math.max(.001,z(U)-z(A)),.4,1.9);
+ for(let k=0;k<ix.length;k++){const i=ix[k];for(const s of[1,-1]){const j=s>0?i:G.sp[i],q=[P[j*3]+D[k*3]*L.s*f*s,P[j*3+1]+D[k*3+1]*L.s*f,P[j*3+2]+D[k*3+2]*L.s*f],v=[q[0]-a[0]*s,q[1]-a[1],q[2]-a[2]],d=Math.hypot(...v),w=apfel(a[3],v[1]/d)+.0003;if(d<w&&v[1]>.2*d)for(let c=0;c<3;c++)q[c]=[a[0]*s,a[1],a[2]][c]+v[c]*w/d;for(let c=0;c<3;c++)o[j*3+c]=q[c]-P[j*3+c]}}return o}
+/* ---- Bilder ---- H: Zufall aus der Stelle, unabhaengig von Math.random */
+const H=(a,b,c=0)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)};
+/* Haut aus der Naehe, nahtlos: R Poren und feine Linien als Hoehe, G Flecken, B Stoppeln als kurze Striche, A Aederchen */
+let HT=null;const hautbild=()=>HT||=(()=>{const n=grob?256:512,D=new Uint8Array(n*n*4),f=n/256,h=new Float32Array(n*n).fill(.62),st=new Float32Array(n*n),W=(x)=>((x%n)+n)%n;
+ const tupf=(A,x,y,r,s,d)=>{const q=Math.ceil(r*2);for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){const e=(i*i+j*j*d)/(r*r);if(e<4){const k=W(Math.round(y)+j)*n+W(Math.round(x)+i);A[k]+=s*Math.exp(-e*1.6)}}};
+ const g=34;for(let j=0;j<g;j++)for(let i=0;i<g;i++){const x=(i+.5+.85*(H(i,j,1)-.5))*n/g,y=(j+.5+.85*(H(i,j,2)-.5))*n/g,s=H(i,j,3);tupf(h,x,y,(1.0+.9*s)*f,-(.16+.30*s),.75);/* von Pore zu Pore laufen feine Linien */for(const[a,b]of[[1,0],[0,1],[1,1]]){if(H(i,j,5+a*2+b)<.35)continue;const X=(i+a+.5+.85*(H((i+a)%g,(j+b)%g,1)-.5))*n/g,Y=(j+b+.5+.85*(H((i+a)%g,(j+b)%g,2)-.5))*n/g,m=Math.ceil(9*f);for(let k=1;k<m;k++)tupf(h,x+(X-x)*k/m,y+(Y-y)*k/m,.75*f,-.035,1)}}
+ /* Stoppeln wachsen nach unten, jede etwas anders */for(let k=0;k<620;k++){const x=H(k,1,9)*n,y=H(k,2,9)*n,w=(H(k,3,9)-.5)*1.3,l=(4+5*H(k,4,9))*f,s=.55+.45*H(k,5,9);for(let t=0;t<l;t+=.5)tupf(st,x+Math.sin(w)*t,y-Math.cos(w)*t,.62*f,s*.42*(1-.45*t/l),1)}
+ const R=(x,y,p,s)=>{const a=x/n*p,b=y/n*p,i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,U=u*u*(3-2*u),V=v*v*(3-2*v),z=(q,r)=>H((q+p)%p,(r+p)%p,s);return mix(mix(z(i,j),z(i+1,j),U),mix(z(i,j+1),z(i+1,j+1),U),V)};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,a=R(x,y,4,21)*.45+R(x,y,9,22)*.33+R(x,y,22,23)*.22,v=1-Math.abs(2*(R(x,y,5,31)*.6+R(x,y,12,32)*.4)-1);D[k*4]=255*cl(h[k]+.10*(R(x,y,64,24)-.5),0,1);D[k*4+1]=255*cl((a-.5)*1.7+.5,0,1);D[k*4+2]=255*cl(st[k],0,1);D[k*4+3]=255*sm(.86,.985,v)*R(x,y,7,33)}
+ const t=new THREE.DataTexture(D,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.dispose=()=>{};return t})();
 /* ---- Zeichnen ---- */
-const ZONEN=`
-float anz_(vec3 p,float mann){float a=abs(p.x),y=p.y,H;if(y>.050)H=mix(.046,.066,smoothstep(.050,.096,y))+mann*.009*smoothstep(.016,.040,a)*smoothstep(.055,.078,y);else{float o=-.004+sqrt(max(0.,.00102-(y+.003)*(y+.003)));if(y>.012)H=mix(mix(o,-.017+.5*abs(y-.0235),smoothstep(.014,.0185,y)),.046,smoothstep(.029,.050,y));else if(y>-.036)H=mix(-.050,o,smoothstep(-.037,-.030,y));else H=mix(-.078,-.050,smoothstep(-.062,-.036,y));}return p.z-H+.0045*(vn_(p*vec3(210.,210.,60.))-.5)+.004*(vn_(p*vec3(620.,620.,120.))-.5);}
-float lo_(float a){return mix(-.0466,-.0536,pow(min(1.,a/.0268),2.2))-.0006*exp(-dot(a/.0022,a/.0022));}
-float lu_(float a){return mix(-.0605,-.0541,pow(min(1.,a/.0268),2.4));}
-float lip_(vec3 p){float a=abs(p.x);return smoothstep(-.0005,.0007,lo_(a)-p.z)*smoothstep(-.0005,.0007,p.z-lu_(a))*smoothstep(.0275,.0255,a)*step(.072,p.y);}
-vec3 bz_(vec3 p){float a=abs(p.x),y=p.y,z=p.z;if(y<.004||z>.004)return vec3(0.);float fr=1.-lip_(p);
- float s=smoothstep(0.,.003,-.0385-.60*max(0.,a-.010)-z)*(a<.0255?smoothstep(-.0004,.0012,z-lo_(a)):1.)*smoothstep(.0365,.026,a)*smoothstep(-.0615,-.053,z)*smoothstep(.066,.074,y);
- float k=max(smoothstep(0.,.003,lu_(a)-mix(.0005,.004,smoothstep(.003,.008,a))-z)*smoothstep(.036,.027,a),smoothstep(.0265,.029,a)*smoothstep(.040,.034,a)*smoothstep(-.046,-.052,z))*smoothstep(.034,.056,y)*smoothstep(-.112,-.100,z);
- float b=smoothstep(0.,.006,mix(-.010,-.050,smoothstep(.015,.088,y))-z)*smoothstep(.008,.018,y)*smoothstep(-.124,-.108,z)*smoothstep(.024,.034,a);return vec3(s,k,b)*fr;}
-`;
 const F=x=>({value:new THREE.Color(x)});
-/* o: {ton, haar, bart, braue, glatt, zone, stoppel, helm, mann, alter, flecken, gebunden} */
-function hautMat(u,o){const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.5});if(o.gebunden)m.defines.GEBUNDEN=1;
- return AUSR.belegt(m,u,{art:'haut'+(o.gebunden?'z':''),dick:.35,vk:'attribute vec3 p0;attribute float ao;varying vec3 p0_;varying float ao_;\n',vm:'p0_=p0;ao_=ao;',u:{ht_:F(o.ton),hf_:F(o.haar),bf_:F(o.bart),br_:F(o.braue),bz_a:{value:new THREE.Vector3(...o.zone)},ar_:{value:new THREE.Vector4(o.glatt?1:0,o.stoppel,o.helm?1:0,o.mann?1:0)},as_:{value:new THREE.Vector3(o.alter,o.flecken,o.tiefer||0)}},
- fk:'varying vec3 p0_;varying float ao_;uniform vec3 ht_,hf_,bf_,br_,bz_a;uniform vec4 ar_;uniform vec3 as_;\n'+ZONEN,
- fm:`if(ar_.z>.5&&(vp_.z>.040||vp_.z<-.107||vp_.z<-.074&&vp_.y<.012||vp_.z<-.098&&vp_.y<.025))discard;
- {vec3 p=p0_,c=ht_;float a=abs(p.x),hell=clamp((c.r-.06)*2.2,0.,1.);
-  /* Haut: fleckig, an Wangen, Nase und Ohren roeter, unter den Augen und am Kiefer kuehler */
-  float n0=vn_(p*34.),n1=vn_(p*95.),n2=vn_(p*760.),n3=vn_(p*2100.);c*=.93+.09*n0+.05*n1;c*=.965+.07*n2;
-  float wa=exp(-(dot((a-.043)/.019,(a-.043)/.019)+dot((p.z+.026)/.018,(p.z+.026)/.018)))*step(.03,p.y)+.8*exp(-(dot(a/.013,a/.013)+dot((p.z+.026)/.012,(p.z+.026)/.012)))*step(.092,p.y)+.55*step(.068,a)*smoothstep(.030,.010,p.y);
-  c*=mix(vec3(1.),vec3(1.05,.76,.70),clamp(wa,0.,1.)*(ar_.z>.5?.75:.42)*(.4+.6*hell));
-  float au=exp(-(dot((a-.029)/.017,(a-.029)/.017)+dot((p.z-.000)/.006,(p.z-.000)/.006)))*step(.06,p.y);c*=mix(vec3(1.),vec3(.86,.80,.84),au*(.45+.4*as_.x));
-  /* Lippen */float li=lip_(p);vec3 lc=mix(c*vec3(.92,.60,.60),c*vec3(.80,.46,.42),hell*.5);c=mix(c,lc*(.92+.16*vn_(vec3(p.x*1500.,p.y*200.,p.z*260.))),li*.88);ro_=mix(.54+.10*n1,.36,li);
-  c*=mix(vec3(1.),vec3(.52,.36,.34),smoothstep(.0011,.0,abs(p.z+.0515+.0026*dot(a/.0268,a/.0268)))*smoothstep(.0285,.026,a)*step(.078,p.y));
-  /* in Falten und Mulden kommt weniger Licht */c*=mix(vec3(.30,.17,.14),vec3(1.),smoothstep(-.05,.80,ao_));
-  /* Poren und feine Linien */hh_+=.00006*n3+.00010*n2;hh_-=as_.x*.00055*smoothstep(.55,.95,1.-abs(2.*vn_(vec3(p.x*60.,p.y*60.,p.z*420.))-1.))*(smoothstep(.030,.050,p.z)+1.1*smoothstep(.034,.046,a)*smoothstep(.02,.0,abs(p.z-.008)))*step(.04,p.y);
-  /* Sommersprossen */if(as_.y>0.){float s=vn_(p*430.),s2=vn_(p*250.+9.);float f=smoothstep(.70,.80,s)*smoothstep(.35,.6,s2)*exp(-(dot((a-.022)/.030,(a-.022)/.030)+dot((p.z+.014)/.022,(p.z+.014)/.022)))*step(.05,p.y);c=mix(c,c*vec3(.62,.46,.36),f*as_.y);}
-  /* Augenbrauen aus einzelnen Haerchen: innen aufrecht, aussen liegend */
-  {float s=clamp((a-.0105)/.0385,0.,1.),zb=mix(.0245,.0300,smoothstep(0.,.62,s))-.0062*smoothstep(.62,1.05,s),d=p.z-zb,br=mix(.0042,.0014,smoothstep(.15,1.,s))*mix(.72,1.12,ar_.w);float w=mix(1.25,.18,smoothstep(0.,.45,s));vec2 q=vec2(a*cos(w)+d*sin(w),-a*sin(w)+d*cos(w));float h1=vn_(vec3(q.x*260.,q.y*2600.,3.)),h2=vn_(vec3(q.x*420.+7.,q.y*4200.,9.));float k=smoothstep(1.25,.35,abs(d)/br)*smoothstep(.0085,.0135,a)*smoothstep(.0515,.045,a)*step(.05,p.y);c=mix(c,br_*(.6+.5*h2),clamp(k*(.35+1.0*smoothstep(.30,.72,.55*h1+.45*h2)),0.,1.)*.92);hh_+=k*.00025*h1;}
-  /* Haaransatz und Haut unter dem Haar */
-  float an=anz_(p,ar_.w),kh=ar_.x*smoothstep(-.005,.006,an+as_.z+.008*(vn_(vec3(p.x*900.,p.y*900.,p.z*220.))-.5));
-#ifdef GEBUNDEN
-  {float g1=vn_(vec3(p.x*760.,p.y*40.,p.z*40.)),g2=vn_(vec3(p.x*240.,p.y*18.,p.z*18.)+5.);c=mix(c,hf_*(.34+.62*g1+.42*g2),smoothstep(.25,.6,kh+.2*(g1-.5)));hh_+=kh*.0006*g1;ro_=mix(ro_,.5,kh);}
-#else
-  c=mix(c,hf_*(.40+.35*n2),kh*.80);
+/* Zwinkern und Blick: z ist 0 offen bis 1 zu, x und y sind kleine Drehungen des Auges. Die Uhr laeuft mit der Bildzeit, der Zufall kommt aus eigener Reihe */
+const LEBT={value:new THREE.Vector3()};let lz=-1,naechst=1600,nr=0,blick=[0,0],bn=0;const lebe=()=>{const t=performance.now();if(t==lz)return;lz=t;nr=Math.floor(t/50);if(t>naechst+260){naechst=t+1800+4200*H(nr,1,77);if(H(nr,2,77)<.16)naechst=t+120}
+ const d=t-naechst,z=d<0?0:d<75?sm(0,75,d):d<110?1:1-sm(110,260,d);if(t>bn){bn=t+700+2600*H(nr,3,77);blick=H(nr,4,77)<.45?[0,0]:[(H(nr,5,77)-.5)*.15,(H(nr,6,77)-.5)*.07]}const v=LEBT.value,f=.35;v.x+=(blick[0]-v.x)*f;v.y+=(blick[1]-v.y)*f;v.z=z};
+/* Licht auf Haut: es dringt ein und tritt daneben wieder aus, rot am weitesten. Darum laeuft die Schattengrenze weich und warm aus, und duenne Stellen wie Ohren leuchten im Gegenlicht.
+   Der Glanz hat zwei Anteile, einen breiten matten und einen schmalen vom Fett der Haut */
+const HAUTLICHT=`
+void RE_Direct_Haut(const in IncidentLight l,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial m,inout ReflectedLight r){
+ float a=dot(nw_,l.direction),b=dot(gn,l.direction);vec3 w=mix(vec3(.30,.13,.08),vec3(.20,.12,.09),dunk_)*(.55+.9*durch_),nl=mix(vec3(a),vec3(b),vec3(.25,.6,.75)),d=clamp((nl+w)/((1.+w)*(1.+w)),0.,1.);
+ r.directDiffuse+=l.color*d*BRDF_Lambert(m.diffuseColor);
+ float t=durch_*(clamp(dot(-l.direction,gv)*.6+.4,0.,1.)*.75+.25)*clamp(.35-a*.9,0.,1.);r.directDiffuse+=l.color*t*vec3(.85,.16,.07)*(.25+m.diffuseColor)*.62;
+ vec3 ir=clamp(b,0.,1.)*l.color*ao_.x*hau_;PhysicalMaterial q=m;r.directSpecular+=ir*BRDF_GGX(l.direction,gv,gn,q)*.58;q.roughness=max(.2,m.roughness*.66);r.directSpecular+=ir*BRDF_GGX(l.direction,gv,gn,q)*.13;}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Haut
+`,HAUTENDE=`
+ {/* Mulden: wenig Licht vom Himmel, und was ankommt, ist von Haut zu Haut gesprungen und roetlich */vec3 k=pow(vec3(clamp(ao_.x,0.02,1.)),mix(vec3(.78,1.02,1.12),vec3(.92,1.,1.04),dunk_));reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=ao_.x*ao_.x*hau_;}
+`;
+const licht=(m,a,e)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+a).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+e)};return m};
+/* o: {ton, haar, bart, glatt: wie viel Haar auf dem Kopf (0 Glatze, 1 dicht), kurz: geschoren, zone, stoppel, helm, mann, alter, flecken, gebunden} */
+function hautMat(u,o){const m=licht(new THREE.MeshStandardMaterial({color:'#fff',roughness:.5}),HAUTLICHT,HAUTENDE),c=o.ton,l=.3*c.r+.6*c.g+.1*c.b;if(o.helm)m.defines.HELM=1;if(!o.helm)m.defines.LEBT=1;
+ return AUSR.belegt(m,u,{art:'haut'+(o.helm?'h':'b'),dick:.35,vk:`attribute vec3 p0,bl;attribute vec4 ma,mb,hz;attribute vec2 gu;varying vec3 p0_;varying vec4 ma_,mb_,hz_;varying vec2 gu_;uniform vec3 le_;\n`,vm:`p0_=p0;ma_=ma;mb_=mb;hz_=hz;gu_=gu;
+#ifdef LEBT
+transformed+=bl*le_.z;
 #endif
-  /* Bartschatten und Haut unter dem Bart */{vec3 z=bz_(p)*bz_a;float k=max(z.x,max(z.y,z.z));float s=vn_(p*1900.),t=vn_(p*vec3(1300.,1300.,900.)+3.);c=mix(c,min(bf_*.8,c*.55),k*(ar_.y*(.26+.74*smoothstep(.50,.70,.5*s+.5*t))));}
+`,u:{hb_:{value:hautbild()},le_:LEBT,ht_:F(c),hf_:F(o.haar),bf_:F(o.bart),bz_a:{value:new THREE.Vector3(...o.zone)},ar_:{value:new THREE.Vector4(o.glatt,o.stoppel,o.kurz||0,o.mann?1:0)},as_:{value:new THREE.Vector3(o.alter,o.flecken,sm(.32,.06,l))}},
+ fk:'varying vec3 p0_;varying vec4 ma_,mb_,hz_;varying vec2 gu_;uniform sampler2D hb_;uniform vec3 ht_,hf_,bf_,bz_a;uniform vec4 ar_;uniform vec3 as_;vec2 ao_=vec2(1.);float durch_=0.,dunk_=0.,hau_=1.;vec3 nw_;\n',
+ fm:`
+#ifdef HELM
+ if(vp_.z>.040||vp_.z<-.107||vp_.z<-.074&&vp_.y<.012||vp_.z<-.098&&vp_.y<.025)discard;
+#endif
+ {nw_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);vec3 p=p0_,c=ht_*mix(vec3(1.),vec3(.975,.905,.845),smoothstep(.34,.58,dot(ht_,vec3(.3,.6,.1))));float a=abs(p.x);dunk_=as_.z;
+  vec4 t1=texture2D(hb_,gu_*vec2(16.,15.)),t2=texture2D(hb_,gu_*vec2(4.,4.)+.37),t3=texture2D(hb_,gu_*vec2(29.,27.)+.11);
+  float ao=ma_.x,li=smoothstep(.30,.72,ma_.z+.10*(t1.y-.5)),bl=ma_.w,oel=mb_.w;/* nur die Ohren leuchten durch, Nasenfluegel ein wenig: in Mund und Augen steckt kein Licht */durch_=ma_.y*ma_.y*(1.-.75*dunk_)*mix(.10,.60,smoothstep(.054,.066,abs(p0_.x)));ao_=vec2(mix(ao,1.,.06),1.);
+  /* Farbe: Flecken, darunter Blut. Wangen, Nase und Ohren sind von der Kaelte rot, die Augenhoehlen kuehler und dunkler */
+  float fl=t2.y*.62+t1.y*.38;c*=mix(vec3(.86,.80,.77),vec3(1.10,1.13,1.15),fl);c*=mix(vec3(1.),vec3(1.02,.99,.90),smoothstep(.035,.06,p.z)*step(.02,p.y)*.6);
+  float rot=clamp(bl*(.72+.75*(t2.y-.35))+.10*t2.w*bl,0.,1.);c*=mix(vec3(1.),mix(vec3(1.07,.70,.64),vec3(1.10,.82,.76),dunk_),rot*.64);c*=mix(vec3(1.),vec3(1.05,.84,.80),t2.w*.20*(1.-dunk_)*smoothstep(.02,.05,p.y));
+  c*=mix(vec3(1.),mix(vec3(.84,.735,.75),vec3(.80,.76,.76),dunk_),mb_.x*(.62+.35*as_.x));c*=mix(vec3(1.),vec3(.90,.60,.56),mb_.y*.62);c*=1.-.07*mb_.z-.10*mb_.z*as_.x;
+  /* Kinn und Oberlippe des Mannes: unter der Haut scheint der Bartwuchs durch */float bw=max(hz_.y,max(hz_.z,hz_.w));c*=mix(vec3(1.),vec3(.90,.93,.965),bw*ar_.w*.95*(1.-dunk_));
+  /* Lippen: zur Mitte dunkler und feuchter, mit feinen Laengsfalten */{float fa=texture2D(hb_,vec2(p.x*46.,p.z*5.)).x;vec3 lc=c*mix(vec3(.80,.47,.485),vec3(.84,.64,.65),dunk_);float inn=smoothstep(.0045,.0,abs(p.z+.0505+.6*a*a));lc*=mix(1.,.70,inn);c=mix(c,lc*(.90+.20*fa),li*.94);hh_+=li*.00010*fa;}
+  /* in Falten und Loechern kommt fast nichts an */c*=mix(vec3(.42,.24,.20),vec3(1.),smoothstep(-.04,.42,ao));
+  /* Sommersprossen */if(as_.y>0.){float s=texture2D(hb_,gu_*vec2(9.,9.)+.5).x,q=texture2D(hb_,gu_*vec2(6.,7.)+.2).x;float f=smoothstep(.52,.36,min(s,q+.08))*exp(-(dot((a-.026)/.030,(a-.026)/.030)+dot((p.z+.014)/.022,(p.z+.014)/.022)))*step(.05,p.y);c=mix(c,c*vec3(.66,.49,.38),f*as_.y*.9);}
+  /* Poren, feine Linien, Falten */float po=.55+.7*oel+.5*bl;hh_+=(1.-li)*(.00019*po*t1.x+.00008*t3.x);
+  hh_-=as_.x*(.00060*smoothstep(.35,.85,1.-abs(2.*vn_(vec3(p.x*22.,p.y*22.,p.z*230.+2.*sin(p.x*70.)))-1.))*smoothstep(.030,.044,p.z)*smoothstep(.078,.066,p.z)*step(a,.05)+.00050*smoothstep(.4,.9,1.-abs(2.*vn_(vec3(a*70.,3.,(p.z-.009)*330.+(a-.04)*260.*sign(p.z-.009)))-1.))*smoothstep(.039,.044,a)*smoothstep(.058,.050,a)*smoothstep(.022,.010,abs(p.z-.009)))*step(.03,p.y);
+  /* Glanz je Bereich: Stirn, Nase und Kinn fettiger, Wangen matt, Lidrand feucht */
+  ro_=mix(.72,.54,oel)+.12*(t1.y-.5)+.08*(1.-t1.x);ro_=mix(ro_,.46,li);ro_=mix(ro_,.24,smoothstep(.55,.95,mb_.y));
+  /* Haaransatz: die Haare stehen erst einzeln, dann dicht. Darunter schimmert die Kopfhaut */
+  {float an=hz_.x,rau=(t2.y-.5)*.010+(t1.y-.5)*.006,st=texture2D(hb_,gu_*vec2(13.,12.)).z,st2=texture2D(hb_,gu_*vec2(19.,17.)+.31).z;
+   float d=smoothstep(-.003,.013,an+rau)*ar_.x;vec3 hc=hf_*mix(.30,.60,smoothstep(.30,.65,dot(hf_,vec3(.3,.6,.1))));float strich=clamp(st*.9+st2*.7,0.,1.);
+   /* geschoren: Stoppeln, die Haut bleibt sichtbar */float k1=d*mix(1.0,.95,ar_.z)*mix(1.,mix(.30,.86,ar_.z)+.5*strich,mix(1.-smoothstep(.2,1.,d),.75,ar_.z)*.9);c=mix(c,mix(c*hf_*.9,hc,mix(.75,.45,ar_.z)),clamp(k1,0.,.97));ro_=mix(ro_,.62,d);ao_.x*=mix(1.,.72,d*(1.-ar_.z));hau_=1.-.92*d*(1.-.65*ar_.z);
+   /* Glatze: glatter, wo nie Haare standen; wo sie einmal wuchsen, liegt ein Hauch Schatten */float gl=smoothstep(.0,.02,an)*(1.-min(1.,ar_.x*4.));ro_=mix(ro_,.40+.08*t2.y,gl);c*=mix(vec3(1.),vec3(.955,.955,.965),gl*(.6+.8*st)*(1.-dunk_*.5));
+   /* Schatten der Frisur auf der Haut davor */ao_.x*=mix(1.,.80,ar_.x*(1.-ar_.z)*smoothstep(-.012,-.001,an)*(1.-d));}
+  /* Bartschatten, Stoppeln und Haut unter dem Bart */{vec3 z=hz_.yzw*bz_a;float k=max(z.x,max(z.y,z.z)),rau=(t2.y-.5)*.5+(t1.y-.5)*.35;k=clamp(k*1.25+rau*k*(1.-k)*2.4,0.,1.);float s=texture2D(hb_,gu_*vec2(15.,13.)+.5).z,s2=texture2D(hb_,gu_*vec2(21.,19.)+.77).z,e=clamp(s+.8*s2,0.,1.);
+   vec3 bc=mix(min(bf_*.42,c*.5),bf_*.62,smoothstep(.30,.65,dot(bf_,vec3(.3,.6,.1))));c=mix(c,mix(c*vec3(.74,.76,.80),bc,.45),k*min(1.,ar_.y)*.50);c=mix(c,bc,k*min(1.,ar_.y)*e*.90);hh_+=k*min(1.,ar_.y)*e*.00012;ro_=mix(ro_,.62,k*min(1.,ar_.y)*.6);/* unterm Helm wachsen weniger Haare, die Haut traegt die Farbe des Barts */float vo=max(0.,ar_.y-1.);c=mix(c,bf_*(.52+.35*e),vo*smoothstep(.12,.75,k)*.92);}
   diffuseColor.rgb=c;}`})}
-/* Haarschichten. o.art 0 Kopfhaar, 1 Bart */
-function haarMat(u,o){const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.62,side:THREE.DoubleSide});m.defines.FELL=o.art;
- return AUSR.belegt(m,u,{art:'fell'+o.art,dick:.2,vk:'attribute vec3 p0;attribute vec2 la;varying vec3 p0_;varying vec2 la_;\n',vm:'p0_=p0;la_=la;',u:{ft_:{value:punkte()},hf_:F(o.farbe),bz_a:{value:new THREE.Vector3(...(o.zone||[0,0,0]))},fe_:{value:new THREE.Vector4(...(o.fell||[1,1,0,1]))},ze_:{value:new THREE.Vector4(o.zelle||.0011,o.helm?1:0,o.mann?1:0,o.kraus||0)}},
- fk:'varying vec3 p0_;varying vec2 la_;uniform sampler2D ft_;uniform vec3 hf_,bz_a;uniform vec4 fe_,ze_;\n'+ZONEN,
- fm:`{vec3 p=p0_,a=abs(vq_);
-#if FELL==1
-  vec3 z=bz_(p)*bz_a;float len=max(z.x,max(z.y,z.z));
-#else
-  float an=anz_(p,ze_.z),t=smoothstep(.030,.082,p.z+.12*max(0.,p.y-.02)),len=mix(mix(fe_.z,fe_.x,smoothstep(-.070,.034,p.z)),fe_.y,t)*smoothstep(-.003,.009,an);
-#endif
-  if(ze_.y>.5&&(vp_.z>.03||vp_.y>.062&&vp_.z>-.026))discard;
-  vec2 q=a.x>a.y&&a.x>a.z?p.yz:a.y>a.z?p.xz:p.xy;q/=ze_.x;q+=ze_.w*la_.x*vec2(sin(la_.x*9.+vn_(p*70.)*12.),cos(la_.x*9.+vn_(p*70.+5.)*12.));vec4 d=texture2D(ft_,q/32.);float f=max(length(dFdx(q)),length(dFdy(q)));
-  float bu=vn_(p*vec3(95.,60.,60.)),bv=vn_(p*vec3(230.,120.,120.)+4.);len*=(.60+.40*d.g)*(.62+.48*bu+.26*bv);float h=la_.x/max(len,1e-3);if(len<.02||h>1.)discard;float R=mix(d.r,.62,smoothstep(.45,1.1,f));if(la_.x>0.?R<.16+.70*h*h:len<.12+.25*d.r)discard;
-  vec3 c=hf_*mix(.22,1.15,pow(min(1.,la_.x/max(.2,len)),.9))*(.70+.45*d.b+.28*bv);diffuseColor.rgb=c;ro_=.74;hh_+=.0011*d.r+.0034*bv+.0040*bu;}`})}
-function augeMat(u,a,f){const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.1});return AUSR.belegt(m,u,{art:'auge',dick:0,u:{ac_:{value:new THREE.Vector3(...a)},if_:F(f)},fk:'uniform vec3 ac_,if_;\n',
- fm:`{float s=vp_.x<0.?-1.:1.;vec3 d=normalize(vp_-vec3(ac_.x*s,ac_.yz)),x=normalize(vec3(.015*s,1.,.055));float r=length(d-x*dot(d,x)),w=atan(d.z-x.z,d.x-x.x);vec3 we=mix(vec3(.66,.62,.58),vec3(.56,.32,.27),smoothstep(.55,.95,r)*.6);we*=1.-.10*smoothstep(.55,.8,vn_(d*vec3(9.,9.,40.)));
-  float fa=vn_(vec3(cos(w)*7.,sin(w)*7.,r*9.)),fb=vn_(vec3(cos(w)*26.,sin(w)*26.,r*5.));vec3 ir=if_*(.30+.42*fa)*(.70+.55*fb);ir=mix(ir,ir*1.35+vec3(.018,.011,.002),smoothstep(.25,.16,r));ir*=mix(1.,.22,smoothstep(.30,.40,r));ir=mix(vec3(.005),ir,smoothstep(.140,.165,r));vec3 c=mix(ir,we,smoothstep(.388,.412,r));
-  c*=mix(1.,.26,smoothstep(.04,.40,d.z));c*=mix(1.,.72,smoothstep(-.20,-.42,d.z));diffuseColor.rgb=c;ro_=mix(.06,.22,smoothstep(.38,.44,r));}`})}
-function wimperMat(u,f,frau){const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.7,side:THREE.DoubleSide});return AUSR.belegt(m,u,{art:'wimper',dick:0,vk:'attribute vec3 wu;varying vec3 wu_;\n',vm:'wu_=wu;',u:{hf_:F(f),wl_:{value:frau?1:.62}},fk:'varying vec3 wu_;uniform vec3 hf_;uniform float wl_;\n',
- fm:`{float un=step(.5,wu_.z),v=(un>.5?1.-wu_.y:wu_.y)/(wl_*mix(1.,.34,un));if(v>1.)discard;float n=mix(34.,18.,un),s=wu_.x*n+v*v*.9*(wu_.x-.5)*2.,f=fwidth(s),k=abs(fract(s)-.5)*2.;if(f<.8?k>mix(1.,.30,un)*(1.-.92*v):v>.45-.35*un||un>.5&&fract(wu_.x*9.)>.35)discard;diffuseColor.rgb=min(hf_*.35,vec3(.05));}`})}
-return{K,REGLER,grund,ganz,form,haut,schichten,ansatz,zonen,hautMat,haarMat,augeMat,wimperMat,geoVon,merk,koepfe:K.k}})();
+/* Augen: Kugel mit Hornhaut, beide in einem Netz. Die Regenbogenhaut liegt hinter der Hornhaut, der Blickstrahl wird dorthin gebrochen */
+const augeGeo=(key,a)=>merk('au'+key,()=>{const nr=26,nw=36,p=[],m=[],ix=[];for(const s of[1,-1]){const b=p.length/3;for(let i=0;i<=nr;i++){const w=(i/nr)**1.25*1.75,c=Math.cos(w),r=apfel(a[3],c);for(let j=0;j<=nw;j++){const v=j/nw*2*Math.PI;p.push(Math.sin(w)*Math.cos(v)*r,c*r,Math.sin(w)*Math.sin(v)*r);m.push(a[0]*s,a[1],a[2]);if(i&&j){const q=b+i*(nw+1)+j,o=q-nw-1;ix.push(o-1,q,q-1,o-1,o,q)}}}}
+ const g=geoVon(Float32Array.from(p),ix);g.setAttribute('em',new THREE.BufferAttribute(Float32Array.from(m),3));return g});
+const AUGLICHT=`
+void RE_Direct_Auge(const in IncidentLight l,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial m,inout ReflectedLight r){
+ float b=dot(gn,l.direction);vec3 w=mix(vec3(.26,.16,.13),vec3(.0),iris_),d=clamp((b+w)/((1.+w)*(1.+w)),0.,1.);
+ /* in der Regenbogenhaut sammelt sich das Licht auf der Seite gegenueber */d*=mix(1.,.55+1.5*clamp(dot(irn_,-l.direction+gn*dot(gn,l.direction)*1.0)*.9+.25,0.,1.),iris_);r.directDiffuse+=l.color*d*lid_*BRDF_Lambert(m.diffuseColor);
+ r.directSpecular+=clamp(b,0.,1.)*l.color*lid_*BRDF_GGX(l.direction,gv,gn,m);}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Auge
+`;
+function augeMat(u,a,f){const m=licht(new THREE.MeshStandardMaterial({color:'#fff',roughness:.1}),AUGLICHT,'\n reflectedLight.indirectDiffuse*=lid_*lid_;reflectedLight.indirectSpecular*=lid_*mix(.55,1.,iris_);\n {/* im feuchten Auge spiegelt sich ein Stueck heller Himmel, schraeg ueber der Pupille */vec3 o=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz),q=reflect(-geometryViewDir,geometryNormal),s=normalize(cross(o,geometryViewDir));float h=dot(q,o),k=dot(q,s),g=dot(reflectedLight.indirectDiffuse,vec3(.33))/max(.00002,dot(diffuseColor.rgb,vec3(.33))*lid_*lid_);reflectedLight.indirectSpecular+=vec3(.92,.97,1.)*g*mix(.6,1.,lid_)*(.50*smoothstep(-.12,-.04,h)*(1.-smoothstep(.28,.40,h))*smoothstep(-.50,-.42,k)*(1.-smoothstep(-.14,-.06,k))+.010*(1.-smoothstep(-.30,-.12,h)));}\n');
+ return AUSR.belegt(m,u,{art:'auge',dick:0,vk:'attribute vec3 em;varying vec3 ek_,ev_;varying float es_;uniform vec3 le_;\n',vm:`{vec3 q=position;vec2 w=vec2(le_.x+sign(em.x)*.045,le_.y-.01);vec3 X=normalize(vec3(cos(w.x),-sin(w.x),0.)),Y=normalize(vec3(sin(w.x)*cos(w.y),cos(w.x)*cos(w.y),sin(w.y))),Z=cross(X,Y);transformed=em+X*q.x+Y*q.y+Z*q.z;objectNormal=normalize(X*normal.x+Y*normal.y+Z*normal.z);ek_=q/length(q);vec3 cp=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-transformed;ev_=vec3(dot(cp,X),dot(cp,Y),dot(cp,Z));es_=(transformed.z-em.z)/length(q);vp_=transformed;vNormal=normalize(normalMatrix*objectNormal);}`,
+ u:{le_:LEBT,if_:F(f)},fk:'varying vec3 ek_,ev_;varying float es_;uniform vec3 if_,le_;float iris_=0.,lid_=1.;vec3 irn_;\n',
+ fm:`{vec3 d=normalize(ek_),v=normalize(ev_);
+  /* Blickstrahl an der Hornhaut brechen und bis zur Ebene der Regenbogenhaut verfolgen */vec3 rf=refract(-v,d,1./1.34);float t=(d.y*1.09-.905)/max(.12,-rf.y);vec3 q=d*1.09+rf*t;float r0=length(d.xz),r=mix(length(q.xz),r0,smoothstep(.40,.46,r0))/.392,w=atan(q.z,q.x);irn_=normalize(vNormal);
+  float lim=smoothstep(1.06,.90,r);iris_=lim;
+  /* Lederhaut: gebrochenes Weiss, zu den Winkeln roetlich, mit feinen Aederchen */float ad=texture2D(hb_e,vec2(w*1.6,r0*2.2)).w,au=smoothstep(.42,.95,r0);vec3 we=mix(vec3(.70,.665,.625),vec3(.56,.36,.31),au*.62);we=mix(we,vec3(.52,.20,.16),ad*smoothstep(.45,.8,r0)*.42);we*=mix(.80,1.,smoothstep(.98,1.32,r));
+  /* Regenbogenhaut: Fasern laufen zur Pupille, innen ein hellerer Kranz, aussen ein dunkler Ring */
+  float f1=vn_(vec3(cos(w)*9.,sin(w)*9.,r*3.)),f2=vn_(vec3(cos(w)*31.,sin(w)*31.,r*5.+4.)),f3=vn_(vec3(cos(w)*5.,sin(w)*5.,r*11.+9.)),kr=smoothstep(.62,.36,r);
+  vec3 ib=mix(vec3(dot(if_,vec3(.3,.5,.2))),if_,.72);vec3 ir=ib*(.26+.52*f1)*(.50+.80*f2);ir=mix(ir,ir*1.25+vec3(.030,.017,.004)*(.5+f2),kr*(.6+.4*f3));ir*=1.-.35*smoothstep(.55,.85,f3)*smoothstep(.3,.6,r);ir*=mix(1.,.22,smoothstep(.74,1.,r));ir=mix(vec3(.004),ir,smoothstep(.315,.365,r+.02*f2));
+  vec3 c=mix(we,ir,lim);
+  /* das Oberlid wirft Schatten, am staerksten knapp darunter; auch unten und in den Winkeln wird es dunkler */float ob=.41-le_.z*.6;lid_=mix(1.,.30,smoothstep(ob-.42,ob+.03,es_))*mix(1.,.62,smoothstep(-.24,-.47,es_))*mix(1.,.60,smoothstep(.62,.92,r0));
+  diffuseColor.rgb=c;ro_=mix(.17,.045,smoothstep(1.25,1.0,r));}`.replace('texture2D(hb_e,vec2(w*1.6,r0*2.2)).w','smoothstep(.62,.80,vn_(vec3(d.x*9.,d.z*26.+3.*vn_(d*7.),d.y*7.)))')})}
+return{K,REGLER,ganz,form,haut,ansatz,zonen,winkel,apfel,hautMat,hautbild,augeGeo,augeMat,licht,geoVon,merk,H,LEBT,lebe,koepfe:K.k}})();
