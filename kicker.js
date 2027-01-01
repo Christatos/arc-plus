@@ -21,6 +21,8 @@ const grund=k=>FORM[k.f]||FORM.m,/* Groesse 0 bis 1 auf die Hoehe */hoehe_=k=>{c
 /* steil: so stark faellt der Hang (tan). Dort richtet sich die Rampe weiter auf, sonst schaute sie noch immer bergab */
 const rampe=(k,steil=0)=>{const F=grund(k),h=hoehe_(k),st=F.st*(.94+.12*k.g)+.5*cl(steil-.38,0,.32),Lb=Math.max(1.6,2*(h/st-F.ge)),/* kleine, steile Rampe: das gerade Stueck wird kuerzer, damit sie bis zur Kante steigt */ge=Math.max(.2,h/st-Lb/2),L=Lb+ge;return{h,st,L,b:F.b*(.92+.16*k.g),r:s=>s<=-L?0:s<-ge?st*(s+L)**2/2/Lb:Math.min(h,st*Lb/2+st*(s+ge))}};
 const glatt=(A,sg)=>{const n=A.length,B=new Float64Array(n),R=Math.ceil(sg*2.6),K=[];for(let i=-R;i<=R;i++)K.push(Math.exp(-i*i/2/sg/sg));for(let i=0;i<n;i++){let a=0,w=0;for(let j=-R;j<=R;j++){const q=i+j;if(q<0||q>=n)continue;a+=A[q]*K[j+R];w+=K[j+R]}B[i]=a/w}return B};
+/* mehr als rund vier Meter Schnee bewegt keiner: an Abbruechen bleibt die Stufe, statt dass eine Wand entsteht. Bis drei Meter aendert sich nichts */
+const schaufel=d=>{const a=Math.abs(d);return a<=3?d:Math.sign(d)*(4-Math.exp(3-a))};
 /* ================= Form rechnen =================
    T Berg, roh Gelaendehoehe ohne diesen Kicker, k {f Form, g Groesse 0..1, x, y, w}. Ergebnis: Gitter und Kennzahlen. frei(s,q) sagt, was im Weg steht */
 function rechne(k,roh,weg){const F=grund(k),sw=Math.sin(k.w),cw=Math.cos(k.w),X=(s,q)=>k.x+s*sw+q*cw,Y=(s,q)=>k.y+s*cw-q*sw,
@@ -59,7 +61,7 @@ function rechne(k,roh,weg){const F=grund(k),sw=Math.sin(k.w),cw=Math.cos(k.w),X=
  reihe(S,s0,-R.L-1,.9);reihe(S,-R.L-1,0,.28);reihe(S,0,tr,.17);reihe(S,tr,tr+1.4,.35);reihe(S,tr+1.4,s1,.9);S.push(s1);
  const qb=R.b/2;reihe(Q,-B,-qf,.9);reihe(Q,-qf,-qb,.22);reihe(Q,-qb,qb,.45);reihe(Q,qb,qf,.22);reihe(Q,qf,B,.9);Q.push(B);
  const ns=S.length,nq=Q.length,Z=new Float64Array(ns*nq),N0=new Float32Array(ns*nq),KZ=new Float32Array(ns*nq);let ab=0,auf=0;
- for(let i=0;i<ns;i++){const s=S[i],g=grd(s),q0=qu(s),kl=keil(s,K);for(let j=0;j<nq;j++){const q=Q[j],w0=W(s,q),w=PI&&w0>0&&s<0?w0*(1-PI(s,q)):w0,h=roh(X(s,q),Y(s,q));N0[i*nq+j]=h;let z=h;if(w>0){const d=(g+q0*q-h)*FO(s);if(w>.9){ab=Math.min(ab,d);auf=Math.max(auf,d)}const u=(kl+hipZ(s,q))*w;z=h+d*w+u;KZ[i*nq+j]=u}const e=kz(s,q);KZ[i*nq+j]+=e;Z[i*nq+j]=z+e}}
+ for(let i=0;i<ns;i++){const s=S[i],g=grd(s),q0=qu(s),kl=keil(s,K);for(let j=0;j<nq;j++){const q=Q[j],w0=W(s,q),w=PI&&w0>0&&s<0?w0*(1-PI(s,q)):w0,h=roh(X(s,q),Y(s,q));N0[i*nq+j]=h;let z=h;if(w>0){const d=(g+q0*q-h)*FO(s);if(w>.9){ab=Math.min(ab,d);auf=Math.max(auf,d)}const u=(kl+hipZ(s,q))*w;z=h+schaufel(d)*w+u;KZ[i*nq+j]=u}const e=kz(s,q);KZ[i*nq+j]+=e;Z[i*nq+j]=z+e}}
  const G={k,x:k.x,y:k.y,sw,cw,S,Q,ns,nq,Z,N0,KZ,grd,vz,quer:s=>an(cg,s),s0,s1,B,R,La,v,Fl,wk,E,z1,na,fo,/* der Anlauf fuehrt ueber eine Piste */pi:!!PI,hart:w,tr,ab,auf,sperr,x_,LA,hb,K,hip,se,/* Teil, der ganz genau gezeichnet wird: Rampe und Kante */ks:-R.L-1.4,ke:tr+1.1,kb:qf+.9,r:Math.hypot(Math.max(-s0,s1),B)+1};
  /* Zeile und Spalte ohne Suchen finden */const tab=(L,a,b)=>{const n=Math.ceil((b-a)*20)+2,I=new Uint16Array(n);let j=0;for(let i=0;i<n;i++){const t=a+i/20;while(j<L.length-2&&L[j+1]<=t)j++;I[i]=j}return I};G.li=tab(S,s0,s1);G.lj=tab(Q,-B,B);
  return G}

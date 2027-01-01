@@ -49,13 +49,19 @@ Kein Schub, kein Absprungimpuls, keine neue Sprungmechanik. Geändert ist eine B
 
 ## Bäume und Latschen
 
-`imWeg(G)` sucht heraus, was wirklich stört, und nur das wird gefällt: was in der gefahrenen Spur steht (`spur`: Anfahrt, Fuß der Rampe, Landung, 21 m Auslauf), was bis in die Flugbahn ragt und was im geschaufelten Schnee hängen bliebe. Was daneben steht oder unter dem Flug bleibt, bleibt stehen. Mehr als 14 Bäume lehnt `pruefe` ab, die Platzsuche zieht Stellen ohne Fällen vor.
+`imWeg(G)` sucht heraus, was wirklich stört, und nur das wird gefällt: was in der gefahrenen Spur steht (`spur`: Anfahrt, Fuß der Rampe, Landung, 21 m Auslauf), was bis in die Flugbahn ragt und was im geschaufelten Schnee hängen bliebe. Was daneben steht oder unter dem Flug bleibt, bleibt stehen. Eine Höchstzahl gibt es nicht, sichtbar umfallen höchstens 24. Die Platzsuche zieht Stellen ohne Fällen vor.
 
 Im Entwurf sind sie orange markiert, beim Bauen fallen sie zur Seite. Nicht gespeichert wird, was gefällt ist: es ergibt sich beim Laden wieder aus dem Kicker, sobald man näher als 600 m kommt. Wird ein Kicker gelöscht, stehen seine Bäume wieder da. Technisch trägt ein Baum `weg`, `HOLZ` in `gelaende.js` merkt sich den Ort, damit das auch nach dem Nachladen eines Geländestücks gilt. `Raster.nah` überspringt solche Bäume, die Bilder nah und fern werden auf null gesetzt.
 
 ## Wo gebaut werden darf
 
-`pruefe` lehnt ab: Rampe, Flug und Landung auf der Piste, Wasser, dichter Wald, Felsen, Häuser, geparkte Autos, Lifttrassen (unter Gondeln und Sesseln darf der Anlauf durch), Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, Anlauf zu steil (über 41 Grad), zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+**Verboten ist nur, wo wirklich etwas steht oder wo Kicker nicht hingehören** (`pruefe`): Rampe, Flug und Landung auf der Piste, Wasser, ein Haus, ein geparktes Auto oder ein Felsblock an der Rampe, Lifttrassen (unter Gondeln und Sesseln darf der Anlauf durch), Startplätze, vorhandene Schanzen und Kanten, andere Kicker, Gebietsrand, kein Platz für den Anlauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+
+**Alles andere ist ein Hinweis** (`rat`, gelber Punkt, höchstens zwei zugleich): wenig Schwung, Felsblock im Anlauf, Anlauf über 41 Grad, unebenes Gelände, Landung im Fels, Fels, Haus oder Felsblock nach der Landung, harte Landung, schräger Anlauf. Gebaut werden darf trotzdem. Die Platzsuche nimmt solche Stellen nur, wenn es keine bessere gibt.
+
+An Abbrüchen bewegt niemand mehr als rund vier Meter Schnee (`schaufel` in `kicker.js`), dort bleibt die Stufe stehen. Bis drei Meter ändert sich nichts.
+
+Geprüft am 1. Jänner 2027: von 1200 zufälligen Plätzen im Gelände sind 1070 erlaubt, vorher 564. 600 davon gefahren mit Ski und Board: keine unbrauchbaren Zahlen, niemand unter dem Boden. An den 342 Plätzen ohne Hinweis hebt jeder ab, ein Sturz (Board, Baum). An Plätzen mit Hinweis wird gestürzt, meistens im Fels.
 
 **Nach dem Kicker gibt es keine Grenze für die Steilheit.** Bis 1. Jänner 2027 galten die 41 Grad auch für die Landung. Das war falsch: je steiler der Hang, desto weicher der Aufsprung (Mitte rund 6 m/s bei 36 bis 39 Grad, rund 4 m/s ab 51 Grad). Geprüft mit 144 Kickern über Landungen von 42 bis 60 Grad auf allen drei Bergen, Ski und Board: kein Sturz durch den Aufsprung, nur weiter unten durch Bäume, Fels oder Wasser, weil der Testfahrer nach der Landung nicht lenkt. Ab rund 57 Grad schaut fast überall Fels heraus, und der verbietet die Landung weiterhin. Liegt blanker Fels erst unterhalb der Landung in der Spur, steht das im Text (`felsAb_`), verboten ist es nicht.
 
