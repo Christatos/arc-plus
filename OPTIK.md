@@ -213,7 +213,7 @@ Schon vorher da: Ich-Ansicht, zwei Abstände von hinten, Regie, leichtes Mitneig
 
 | Was | Wo | Wie |
 |---|---|---|
-| Sechs Ansichten | `kamera.js` (`ARTEN`) | Standard, Tief, Helm, Front, Weit hinten, Regie. Kamerasymbol oder K schalten durch, 1 bis 6 wählen direkt. Die alten Kennungen (`nah`, `weit`, `ego`, `regie`) und gespeicherten Regler gelten weiter |
+| Sechs Ansichten | `kamera.js` (`ARTEN`, `SCHNELL`) | Seit 1. Jänner 2027: Kamerasymbol, K, Steuerkreuz und 1 bis 4 schalten nur noch durch vier, Hinten nah (`nah`, früher Standard), Hinten fern (`weit`), Ego (`ego`, früher Helm), Regie. Am Lift dieselben Namen und dieselbe Reihenfolge. Tief und Front gibt es nur noch in der Tafel (Symbol halten). Eine dort gewählte Ansicht bleibt gespeichert, der nächste Druck führt zu Hinten nah. Die alten Kennungen (`nah`, `weit`, `ego`, `regie`) und gespeicherten Regler gelten weiter |
 | Tief | `KAM.unten` | Rund 45 cm über dem Schnee, 2,4 bis 2,8 m hinter ihm. Im Schwung rückt sie nach innen, damit der Blick nach vorne frei bleibt. Vor einer Kante steigt sie eine Zehntelsekunde früher. Die Pulverwolke ist dichter (`pulverwolke.js`, `frei`), an der Kante trifft Schnee die Linse (`SCHLEIER.linse`) |
 | Helm | `KAM.auge`, `kopfWeg` | Sitzt oben auf dem Helm und schaut etwas tiefer: Ski- oder Boardspitze kommt unten ins Bild, die Hände verdecken weniger. Der Hals ist jetzt wie der Kopf ausgeblendet |
 | Front | `KAM.front`, `gefahr` | Höchstens 120° von hinten gemessen (Vorgabe 112°), damit nichts spiegelverkehrt wird. Er steht im hinteren Bildteil, davor sieht man, wohin es geht. Baum, Fels oder Kante in den nächsten 2,6 s: sie schwenkt nach hinten, danach zurück. Zu Fuß gilt die Ansicht von hinten, weil dort die Kamera die Richtung vorgibt |

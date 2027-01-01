@@ -1,9 +1,9 @@
 
 /* ---------- Kamerawerte am Lift: dieselbe Tafel wie bei der Abfahrt, aber eigene Werte ----------
-   Hinten und Weit hinten merken sich auch, was man mit Finger, Maus oder Stick dreht und zoomt */
+   Hinten nah und Hinten fern merken sich auch, was man mit Finger, Maus oder Stick dreht und zoomt */
 LIFT.sicht=(()=>{const R=(k,n,a,b,s,t)=>({k,n,a,b,s,t}),pz=x=>Math.round(x)+' %',gr=x=>(x>0?'+':'')+Math.round(x)+'°',HI=[R('dreh','Drehen',-180,180,5,x=>{x=Math.round(x);return Math.abs(x)<3?'von hinten':Math.abs(x)>177?'von vorne':Math.abs(x)+'° '+(x<0?'nach rechts':'nach links')}),R('hoch','Höhe',-35,65,1,gr),R('abst','Abstand',40,500,5,pz),R('fov','Sichtfeld',-25,25,1,gr)];
-const ARTEN={ego:{n:'Ego',t:'aus den eigenen Augen',w:{fov:0,blick:0},r:[R('fov','Sichtfeld',-25,25,1,gr),R('blick','Blick hinauf, hinunter',-30,30,1,gr)]},
- nah:{n:'Hinten',t:'nah dran, rundherum drehbar',w:{dreh:0,hoch:0,abst:100,fov:0},r:HI},weit:{n:'Weit hinten',t:'weiter weg, rundherum drehbar',w:{dreh:0,hoch:0,abst:100,fov:0},r:HI},
+/* Reihenfolge wie bei der Abfahrt */const ARTEN={nah:{n:'Hinten nah',t:'nah dran, rundherum drehbar',w:{dreh:0,hoch:0,abst:100,fov:0},r:HI},weit:{n:'Hinten fern',t:'weiter weg, rundherum drehbar',w:{dreh:0,hoch:0,abst:100,fov:0},r:HI},
+ ego:{n:'Ego',t:'aus den eigenen Augen',w:{fov:0,blick:0},r:[R('fov','Sichtfeld',-25,25,1,gr),R('blick','Blick hinauf, hinunter',-30,30,1,gr)]},
  regie:{n:'Regie',t:'wechselt von selbst, ziehen übernimmt die Kamera',w:{takt:11,nahe:100,wackel:30,pano:true,rand:true,drohne:true,neben:true,vorne:true},r:[R('takt','Schnitt alle',5,40,1,x=>x+' s'),R('nahe','Bildausschnitt',50,200,5,x=>x<80?'weit':x<130?'normal':x<165?'nah':'sehr nah'),R('wackel','Handkamera',0,100,5,x=>x?pz(x):'ruhig')],s:{n:'Kameras',l:[['pano','Panorama'],['rand','Vom Hang'],['drohne','Drohne'],['neben','Daneben'],['vorne','Von vorne']]}}};
 const K=Object.keys(ARTEN),a=speich.lies('liftkamera',null)||{},W={};for(const k of K){W[k]={...ARTEN[k].w};for(const r of ARTEN[k].r){const x=a[k]?.[r.k];if(Number.isFinite(x))W[k][r.k]=cl(x,r.a,r.b)}for(const[s]of ARTEN[k].s?.l||[])if(typeof a[k]?.[s]=='boolean')W[k][s]=a[k][s]}
 let t=0;return{ARTEN,K,W,get v(){return LIFT.v},merk(){clearTimeout(t);t=setTimeout(()=>speich.setz('liftkamera',W),300)},nimm(v,s){LIFT.nimm(v,s)}}})();
@@ -12,7 +12,7 @@ let t=0;return{ARTEN,K,W,get v(){return LIFT.v},merk(){clearTimeout(t);t=setTime
    Beim Einsteigen steht immer Regie, danach gilt wieder die Perspektive der Abfahrt. Am Lift umschalten aendert die Abfahrt nicht.
    Alle Sessel laufen mit dem eigenen mit (LIFT.lage), Wagen 0 ist der eigene. In geschlossenen Kabinen sieht man den Fahrer nicht */
 Object.assign(LIFT,{v:'regie',s:null,r:null,z:null,
- NAMEN:{ego:['Ego','aus den eigenen Augen'],nah:['Hinten','nah dran, ziehen dreht'],weit:['Weit hinten','weiter weg, ziehen dreht'],regie:['Regie','wechselt von selbst wie im Fernsehen']},
+ NAMEN:{ego:['Ego','aus den eigenen Augen'],nah:['Hinten nah','ziehen dreht'],weit:['Hinten fern','weiter weg, ziehen dreht'],regie:['Regie','wechselt von selbst wie im Fernsehen']},
  offen(){const a=this.l?.art;return a=='sessel'||a=='schlepp'},
  nimm(v,sag){if(!LIFT.sicht.K.includes(v))return;this.v=v;this.s=null;this.r=null;this.blick=this.hoch=0;this.fk=null;$('lReg').hidden=true;if(sag){const n=this.NAMEN[v];ruf(n[0],v=='ego'&&!this.offen()?'aus der Kabine':n[1])}},
  /* ziehen in der Regie uebernimmt die Kamera genau dort, wo das Bild gerade ist */
@@ -63,7 +63,7 @@ Object.assign(LIFT,{v:'regie',s:null,r:null,z:null,
   else if(v!='regie'){const w=this.sicht.W[v],bl=w.dreh*RAD,a=(v=='weit'?19:6.6)*g*w.abst/100,W=this.l.psi+bl,e=cl((v=='weit'?.3:.16)+w.hoch*RAD,-.5,1.45),q0=mul([...this.l.q,0],(v=='weit'?3.2:1.4)*g*Math.cos(bl)),q=add(m,add(q0,[-Math.sin(W)*Math.cos(e)*a,-Math.cos(W)*Math.cos(e)*a,Math.sin(e)*a]));/* leicht ueber ihn hinaus schauen, dann sieht man, wohin es geht */const vo=2.2*g*Math.cos(bl);this.stell(q,add(m,[Math.sin(this.l.psi)*vo,Math.cos(this.l.psi)*vo,.3]),(hoch?68:56)+w.fov,!this.r,dt)}
   KA.near=KAM.ego?.07:.15;KA.updateProjectionMatrix()}});
 {const w=SICHT.weiter,ein=LIFT.ein,aus=LIFT.aus,oben=LIFT.oben,weg=()=>{if(LIFT.bu)LIFT.bu.visible=false;for(const k in LIFT.se)LIFT.se[k].visible=false;LIFT.o=LIFT.lk=LIFT.st=null;KAM.ego=false;KA.near=.15;LIFT.fk=null;$('lReg').hidden=true;document.body.classList.remove('lift')};
-SICHT.weiter=function(d=1){if(!LIFT.l)return w.call(this,d);{const K=LIFT.sicht.K;LIFT.nimm(K[(K.indexOf(LIFT.v)+d+K.length)%K.length],true)}};
+SICHT.weiter=function(d=1,alle){if(!LIFT.l)return w.call(this,d,alle);{const K=LIFT.sicht.K;LIFT.nimm(K[(K.indexOf(LIFT.v)+d+K.length)%K.length],true)}};
 LIFT.ein=function(l){this.hin=0;this.o=this.lk=this.st=null;this.zu=0;this.nimm('regie');MAUS.x=MAUS.y=0;ein.call(this,l);document.body.classList.toggle('lift',!!this.l)};
 LIFT.aus=function(){const l=this.l;if(l)this.halt(l);aus.call(this);weg()};
 LIFT.oben=function(){this.halt(this.l);oben.call(this);weg()};
