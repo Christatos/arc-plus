@@ -330,7 +330,7 @@ const LEIST={oben:guete,unten:Math.min(guete,grob?1:.9),L:[],R:[],lang:0,gut:0,s
  bild(roh,grenze,weiter,rech=0){const jetzt=letzt;if(roh>190||roh<=0){this.L.length=this.R.length=0;this.sum=0;return}this.L.push(roh);this.R.push(rech);this.sum=(this.sum||0)+roh;
   /* bei wenig Bildern schneller reagieren */if(this.L.length<50&&(this.sum<1800||this.L.length<9))return;this.sum=0;const n=this.L.length,S=this.L.sort((a,b)=>a-b),m=S[n>>1],r=this.R.sort((a,b)=>a-b)[n>>1];this.L=[];this.R=[];
   /* solange noch Shader gebaut werden, sagt die Messung nichts aus */if(!SHADERDA())return;
-  const soll=this.halb||this.fest?33.4:16.7;grenze=Math.max(grenze,soll*1.12);const spaet=S.filter(x=>x>soll*1.5).length/n;this.s=spaet;this.m=m;this.r=r;
+  const soll=this.halb||this.fest?33.4:16.7;grenze=Math.max(grenze,soll*1.12);/* bei 120 Hz kommt ein verspaetetes Bild nach 25 ms, genau auf der alten Grenze von 1,5: jedes dritte zu spaet blieb unbemerkt */const spaet=S.filter(x=>x>soll*1.4).length/n;this.s=spaet;this.m=m;this.r=r;
   if(m>grenze||spaet>.14){this.gut=0;if(++this.lang<(m>45?1:m>32||spaet>.4?2:3))return;this.lang=0;/* war das Hochstellen zu viel, dauert der naechste Versuch laenger */if(this.versuch&&jetzt-this.versuch<15e3)this.warte=Math.min(6e5,this.warte*2.5);this.versuch=0;this.sperr=jetzt+this.warte;
    if(!this.stufen){this.m0=m;this.s0=spaet}if(grob&&++this.stufen==4&&m>this.m0*.92&&spaet>this.s0*.8){/* drei Stufen ohne Wirkung: an der Grafik liegt es nicht. Entweder laesst das Handy nur 30 Bilder zu, oder der Prozessor schafft nicht mehr */if(Math.abs(m-33.3)<1.5&&r<13)this.fest=1;else this.halb=true;this.setz(this.oben*.86);this.merk();return}
    this.runter(m,weiter,r,spaet);this.merk();return}

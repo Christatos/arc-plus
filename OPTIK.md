@@ -338,3 +338,21 @@ Auslöser: viele neue Effekte auf einmal, gemessen war am Handy zuletzt am 29. D
 Nachweis: Ort, Tempo, Lage, Kopf und Brust in jedem Bild bitgleich mit dem Stand davor, Fahrten zu 30 bis 40 Sekunden auf drei Bergen, Ski und Snowboard, Handy und PC. `fahrt.js` und `sturz.js` bekommen im Test eine eigene Zufallsreihe.
 Die Zeiten stammen vom Rechner ohne Grafikkarte. Der rechnet auch verdeckte Bildpunkte, der Gewinn beim Himmel ist dort nicht zu sehen.
 Noch offen: echtes Handy.
+
+## Fahrtton, 1. Jänner 2027
+
+Auslöser: Die Bilder wurden reicher, der Ton blieb bei zwei Rauschquellen und einem dumpfen Schlag. Alles steht in `klang.js`, es wird nichts geladen. Fahrverhalten unverändert.
+
+| Was | Wo | Wie |
+|---|---|---|
+| Fahrtwind | `setz`: `w1` bis `w3` | Wächst mit dem Quadrat des Tempos, wird heller und flattert. Böen aus `STIMM.wind` hört man auch im Stand |
+| Schnee | `p1` bis `p3`, `h1`, `s1`, `s2`, `f1` | Pulver rauscht weich und rieselt, harter Schnee zischt, die Rillen der gewalzten Piste surren beim flachen Ski, quer gestellt rattert die Kante, Fels kratzt. Im Schwung laut, dazwischen leise: so hört man den Rhythmus |
+| Einzelne Geräusche | `landung`, `absprung`, `faceshot`, `vorbei`, `zweige`, `baum`, `sturz` | Kommen mit ihrer Seite. Ausgelöst von `anzeige`, `wucht.js`, `windstoss.js`, `SCHLEIER.w` und `baumSchnee` |
+| Helmkamera | `N.helm` | Tiefpass bei 4300 Hz, bei Schnee vor der Brille geht kurz alles zu |
+| Film | `setz` | Dort gibt es keine Ereignisse, die Landung kommt aus der Flugzeit |
+| Erzähler | `N.erz` | Solange `#erz` Text zeigt, ist der Fahrtton leiser |
+| Schärferegelung | `spiel.js` (`LEIST.bild`) | Grenze für ein spätes Bild 1,4 statt 1,5: Bei 120 Hz kommt es nach 25 ms, genau auf der alten Grenze. Nachts und im Gegenlicht blieb deshalb jedes vierte späte Bild unbemerkt |
+
+Zwei Schleifen aus demselben Rauschen müssen weit auseinander beginnen (`nq`), sonst klingen sie hohl wie ein Rohr.
+`Math.random` bleibt unberührt, `klang.js` hat eine eigene Reihe (`z`).
+Nachweis: Ort, Tempo, Lage, Kopf und Brust in jedem Bild bitgleich, vier Fahrten mit Ski und eine mit Snowboard. Der Ton wurde ohne Echtzeit gerechnet und an Pegel und Klangbild geprüft, nicht gehört. Je Bild unter 0,2 ms am Rechner, der Aufbau einmal gut 0,1 s.

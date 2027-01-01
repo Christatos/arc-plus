@@ -13,7 +13,7 @@ const stups=(k,v)=>{FE[k][1]+=v},ruhig=()=>{for(const k in FE)FE[k][0]=FE[k][1]=
  knapp=(k,seite)=>{if(uhr-war<.45)return;war=uhr;nr++;/* weg vom Hindernis, das Bild kippt kurz mit */stups('seit',-seite*1.5*k);stups('roll',seite*.42*k);stups('weit',38*k);ru=Math.max(ru,.16*k);if(typeof rumpel=='function')rumpel(PJ,.22*k,55)},
  /* Absprung: Faecher nach hinten und oben, an beiden Skienden oder am Tail des Boards */
  absprung=F=>{const T=SP.T,v=F.tempo();if(v<4.5)return;const l=Math.hypot(F.v[0],F.v[1])||1,d=[F.v[0]/l,F.v[1]/l],q=[d[1],-d[0]],t=.35,/* so weit ist er gleich ueber dem Schnee: kleine Wellen zaehlen nicht */x=F.p[0]+F.v[0]*t,y=F.p[1]+F.v[1]*t,ab=F.p[2]+F.v[2]*t-.6-T.hoehe(x,y);if(!(ab>.22))return;
-  const k=cl(.30+.45*sm(5,22,v)+.35*sm(.3,1.8,ab)+.2*(F.gedr||F.absprung||0),0,1.1),tief=sm(.05,.5,pf),n=Math.round((grob?24:76)*k),h0=(F.gw&&Math.cos(F.gw)<0?-1:1),en=F.brett?[0]:[-.17,.17];nr++;
+  const k=cl(.30+.45*sm(5,22,v)+.35*sm(.3,1.8,ab)+.2*(F.gedr||F.absprung||0),0,1.1),tief=sm(.05,.5,pf),n=Math.round((grob?24:76)*k),h0=(F.gw&&Math.cos(F.gw)<0?-1:1),en=F.brett?[0]:[-.17,.17];nr++;window.KLANG?.absprung(cl(k,0,1),tief);
   eigen(()=>{const ort=()=>{const s=en[Math.floor(z()*en.length)]+(z()-.5)*.16,a=-.55-.45*z(),X=F.p[0]+d[0]*a+q[0]*s,Y=F.p[1]+d[1]*a+q[1]*s;return[X,Y,T.hoehe(X,Y)+.05+.08*z(),s]};
    for(let i=0;i<n;i++){const p=ort(),w=p.pop()*3.2+(z()-.5)*1.3,m=.42+.40*z(),u=(.9+2.2*z())*(.55+.55*k),r=-(.4+1.8*z()),V=[F.v[0]*m+d[0]*r+q[0]*w,F.v[1]*m+d[1]*r+q[1]*w,Math.max(0,F.v[2])*.35+u];
     /* wenige kleine Broeckchen: die Kamera faehrt gleich hindurch */if(z()<.20+.12*(1-tief))GI.brocken(p,V.map((x,j)=>j==2?x*.7:x),.007+.014*z()**2+.008*tief*z());else GI.neu(p,V,.55+.65*z(),.12+.22*z(),4.6,.50+.2*tief,1.5,0,1.5)}
