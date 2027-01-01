@@ -395,3 +395,23 @@ Auslöser: Gelände mit mehr Kontrast, und Eis soll sich auch anders fahren. Wie
 
 Aufgaben, Geschichten, Rennen und Skischule laufen ohne (`EIS.frei`), damit Zeiten und Medaillen gelten.
 Nachweis: windstill ab 15 cm bitgleich mit dem Stand davor (drei Fahrten Ski, eine Snowboard). Bild und Fahrt stimmen an 93 bis 95 % der geprüften Bodenpunkte überein, der Rest sind weiße Flecken auf dem Eis. Rechenzeit am Rechner ohne Grafikkarte +1,5 bis 3 %, mitten im Eis +5 bis 7 %.
+
+## Licht, Spuren aus der Ferne, Wolke und Gegenhang, 1. Jänner 2027
+
+Auslöser: zwei Handyvideos vom Gegenhang bei tiefer Sonne. Fahrverhalten unverändert.
+
+| Was | Wo | Wie |
+|---|---|---|
+| Tiefe Sonne | `spiel.js` (`sonne`, `flach`) | Unter 45° zählt die Sonne immer mehr gegen den Himmel, das Bild wird etwas dunkler belichtet. Ebener Schnee wird grau, nur was sich zur Sonne dreht, leuchtet. Zu Mittag fast wie vorher. Morgenrot, Alpenglühen, Schneefall und Nacht haben eigene Werte und bleiben |
+| Auge | `spiel.js` (`AUGE`), `licht.js` (`auge`) | Steht der Fahrer im Bergschatten, wird das Bild in gut einer Sekunde heller. Gelesen wird die Schattenkarte an fünf Stellen |
+| Kuppen und Mulden | `schnee.js` (`KU_`) | 25 bis 100 m weit, nur in der Normale. Fels (`Nz_`) und Piste bleiben. In `bleibspur.js` steht dieselbe Rechnung, wer eine ändert, muss die andere mitziehen |
+| Windmuster | `schnee.js` (`mis_`, `grs_`, `st_`) | Im Streiflicht und von weitem schwächer, sonst sah der Hang aus wie Holz |
+| Spuren in der Ferne | `bleibspur.js` | Die Wände werden mit dem Schnee daneben verglichen, samt Schatten in der Rinne. Daneben liegen Brocken (Muster 4). Gemischt wird doppelt multiplikativ, damit es auch heller werden kann. `dir` für Stufe 1 |
+| Brocken aus der Ferne | `schnee.js` (`brf_`, `wf_`) | Kleiner als ein Bildpunkt bleiben sie hell, weil sie in alle Richtungen stehen. Außen liegen sie bis 80 cm weit (`spurfeld.js`, `au`) |
+| Ende der Rinne | `schnee.js` (`ho_`) | Die echte Vertiefung um den Fahrer läuft über zwei Meter aus statt an einer Stufe |
+| Wolke | `pulverwolke.js` (`selbst`) | Raster quer zur Sonne, 64 × 64 zu 70 cm. Daraus: Selbstschatten, Dichte nach Umgebung (wenige Ballen allein bleiben dünn) und der Schatten auf dem Schnee (`WOLKS` in `schnee.js`). Die Ballen stehen nicht mehr in der Schattenkarte |
+| Umriss der Wolke | `pulverwolke.js` (`form`, `qa`, `qb`, `rs`) | Folgt dem Rauschen. Die Ebene des Rauschens steht quer zum Blick und dreht erst ab 42° mit, kurz vorher verblasst es |
+| Gegenhang | `kamera.js` (`REGIE.gegen`), `film.js` | Fester Platz 70 bis 190 m unterhalb mit freier Sicht, am liebsten mit seitlicher Sonne. Gibt es keinen Gegenhang, steht die Kamera in der Luft. In der Regie abschaltbar |
+
+Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte 0 bis 4 % schneller (die Ballen fallen aus der Schattenkarte), Rechnen je Bild plus etwa 0,1 ms.
+Noch offen: echtes Handy. Felswände und Schneekegel sind weiterhin kantig.

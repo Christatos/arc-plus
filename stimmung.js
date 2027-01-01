@@ -69,7 +69,7 @@ const anwenden=m=>{const T=SP.T,V=HU.vorn.value;/* zuruecksetzen */WETT.w.w=0;WE
  an_=m;b_={si:SO.intensity,ho:HIM.intensity};if(!m||m===S.klar)return;m.gesetzt=true;
  const L=SP.licht,el=Math.asin(L.z)/RAD,t2=1-sm(4,14,el),spaet=m.stunde?1-.30*(1-sm(6,22,el)):1;
  if(m.oben){HU.oben.value.set(m.oben).multiplyScalar(spaet);HU.unten.value.set(m.unten).multiplyScalar(spaet);HU.warm.value.set(m.warm).multiplyScalar(m.w);HU.tief.value=m.tief;
-  SO.color.set(m.so);SO.intensity=m.si*spaet;HIM.color.set(m.hi);HIM.groundColor.set(m.hg);if(!m.nacht&&!m.stunde)HIM.groundColor.multiplyScalar(.75).add(SO.color.clone().multiplyScalar(SO.intensity*Math.max(.06,L.z)*.5/m.ho));HIM.intensity=m.ho*spaet;R3.toneMappingExposure=m.ex;
+  SO.color.set(m.so);SO.intensity=m.si*spaet;HIM.color.set(m.hi);HIM.groundColor.set(m.hg);if(!m.nacht&&!m.stunde)HIM.groundColor.multiplyScalar(.75).add(SO.color.clone().multiplyScalar(SO.intensity*Math.max(.06,L.z)*.5/m.ho));HIM.intensity=m.ho*spaet;R3.toneMappingExposure=m.ex;AUGE.k=0;
   if(m.ne)SZ.fog.color.set(m.ne);if(m.du)DUNST.value.set(m.du);if(m.kt)kulisse(F(m.kt));
   {const c=SO.color;STAUB.so.value.copy(c).multiplyScalar(m.nacht?.42:m.stunde?.8*spaet:1.05);STAUB.sch.value.copy(HIM.color).lerp(F('#ffffff'),m.nacht?0:.3).multiplyScalar(m.nacht?.20:.72)}}
  if(m.wo!=null)HU.wo.value=m.wo;if(m.scheibe!=null)HU.scheibe.value=m.scheibe;if(m.sf)SO.intensity*=m.sf;if(m.hf)HIM.intensity*=m.hf;if(m.gra!=null)BILD.nebel.gra.value=m.gra;
@@ -84,7 +84,7 @@ if(m.fern)WETT_V.value=m.fern;
 /* Berge der Kulisse, die ohne Licht gemalt sind */const kulisse=c=>{for(const m of KULISSE())m.color.copy(c)},
  sterne=k=>{const s=HK.children.find(o=>o.isPoints);if(s){s.visible=k>0;s.material.opacity=k}};
 /* alles, was eine Stimmung an Farben und Zahlen setzt, auf einmal ablesen */
-let bl=null,pk='',pT=null,pZ='',uq='';const FB=()=>[HU.oben.value,HU.unten.value,HU.warm.value,SO.color,HIM.color,HIM.groundColor,SZ.fog.color,DUNST.value,STAUB.so.value,STAUB.sch.value,HU.kuf.value],ZB=[[HU.tief,'value'],[HU.wo,'value'],[HU.scheibe,'value'],[R3,'toneMappingExposure'],[BILD.nebel.gra,'value'],[WETT_V,'value']],
+let bl=null,pk='',pT=null,pZ='',uq='';const FB=()=>[HU.oben.value,HU.unten.value,HU.warm.value,SO.color,HIM.color,HIM.groundColor,SZ.fog.color,DUNST.value,STAUB.so.value,STAUB.sch.value,HU.kuf.value],ZB=[[HU.tief,'value'],[HU.wo,'value'],[HU.scheibe,'value'],[R3,'toneMappingExposure'],[AUGE,'k'],[BILD.nebel.gra,'value'],[WETT_V,'value']],
  lies_=()=>({v:HU.vorn.value.clone(),c:FB().map(c=>c.clone()),z:ZB.map(([o,k])=>o[k]),si:b_.si,ho:b_.ho}),
  /* die Sonne steht still: weder Bergschatten noch Schattenbild noch Spiegelungen sofort neu */leise=f=>{const T=SP.T,t=T.sonne,u=UMGEB.bald,n=BILD.neuSchatten;T.sonne=null;UMGEB.bald=BILD.neuSchatten=()=>{};try{f()}finally{T.sonne=t;UMGEB.bald=u;BILD.neuSchatten=n}};
 /* wie finster es ist (0 bis 1), wie weit die Daemmerung, und was eine Mission an der Uhr verstellt hat */
