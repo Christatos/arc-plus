@@ -42,7 +42,7 @@ ${a}
 const SO2=new THREE.DirectionalLight('#fff',1);SO2.visible=true;SO2.castShadow=true;{const r=grob?230:330,k=SO2.shadow.camera;k.left=k.bottom=-r;k.right=k.top=r;k.near=1;k.far=1500;SO2.shadow.mapSize.set(grob?2048:3072,grob?2048:3072);SO2.shadow.bias=-.00055;SO2.shadow.normalBias=.55;SO2.shadow.radius=1;SO2.shadow.autoUpdate=false;SO2.r=r}SZ.add(SO2,SO2.target);
 /* ---------- Himmel: Verlauf nach Sonnenstand, Sonnenscheibe, Schleierwolken ---------- */
 {const alt=HK.material.uniforms;alt.rn=RAUSCH;alt.zeit={value:0};alt.wo={value:.8};alt.boden={value:new THREE.Color(0,0,0)};alt.scheibe={value:1};/* fuer die Stimmungen: Haufenwolken (Schwelle, Zug, Weichheit, Staerke), Mond (Richtung, Groesse), Nebel vor dem Himmel (Farbe, Staerke), Hochnebel unter dem Horizont */alt.kum={value:new THREE.Vector4(.5,0,.1,0)};alt.kuf={value:new THREE.Color(1,1,1)};alt.mon={value:new THREE.Vector4(0,0,1,0)};alt.vorn={value:new THREE.Vector4(1,1,1,0)};alt.meer={value:0};/* Eiskristalle in der Luft: Ring um die Sonne, siehe stimmung.js */alt.hal={value:0};alt.stW={value:WETT.w};alt.stN={value:WETT.n};HK.material.dispose();
-HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+HK.material=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:alt,/* ganz hinten: so darf er nach dem Gelaende kommen, siehe renderOrder */vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',
 fragmentShader:WETT_GL+`varying vec3 d;uniform vec3 so,oben,unten,warm,boden;uniform float tief,zeit,wo,scheibe,meer,hal;uniform vec4 kum,mon,vorn;uniform vec3 kuf;uniform sampler2D rn;
 float w_(vec2 p){return texture2D(rn,p).r*.5+texture2D(rn,p*2.13+.31).r*.27+texture2D(rn,p*4.7+.7).r*.15+texture2D(rn,p*10.3).r*.08;}
 void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0.),a=dot(normalize(e.xy+1e-5),normalize(so.xy+1e-5))*.5+.5;
@@ -68,7 +68,8 @@ void main(){vec3 e=normalize(d);float h=clamp(e.z,0.,1.);float s=max(dot(e,so),0
  if(e.z<0.)c=mix(c,boden,smoothstep(0.,-.05,e.z)*step(.0001,boden.r));gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
-}`})}
+}`});
+/* Der Himmel kommt nach allem Undurchsichtigen. Vorher wurde er zuerst ueber das ganze Bild gerechnet und dann zu zwei Dritteln vom Gelaende zugedeckt */HK.renderOrder=60}
 /* ---------- Spiegelung der Umgebung auf Helm, Brille, Ski und Stoff ---------- */
 const UMGEB=(()=>{const P=new THREE.PMREMGenerator(R3),S=new THREE.Scene(),m=HK.material.clone();m.uniforms={...HK.material.uniforms,boden:{value:new THREE.Color()},scheibe:{value:0}};const k=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),m);S.add(k);let rt=null,w=0;
  return{/* dasselbe fuer eine andere Szene, siehe stilstudio.js */bild:Z=>P.fromScene(Z,.02,.1,100),/* Shader dafuer als erstes: kaemen sie erst hinter denen des Bergs dran, stuende das Bild so lange */vor(){if(rt||w)return;w=1;P.fromScene(S,.02,.1,100).dispose()},neu(){const L=SP.licht;if(!L)return;/* Schnee unter und neben ihm wirft das meiste Licht zurueck */const b=m.uniforms.boden.value;b.copy(SO.color).multiplyScalar(SO.intensity/Math.PI*.8*Math.max(.12,L.z)).add(new THREE.Color().copy(HIM.color).multiplyScalar(HIM.intensity*.22));const n=P.fromScene(S,.02,.1,100);SZ.environment=n.texture;rt?.dispose();rt=n},bald(){clearTimeout(w);w=setTimeout(()=>this.neu(),SZ.environment?160:0)}}})();
@@ -149,6 +150,8 @@ const BILD=(()=>{const ok=R3.extensions.has('EXT_color_buffer_float')||R3.extens
  /* Gleiches Material: erst die einzelnen Netze, dann die vielfachen, sonst wechselt die Shaderfassung staendig hin und her */
  const art=o=>o.isInstancedMesh?o.instanceColor?2:1:0;
  R3.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.material.id-b.material.id||art(a.object)-art(b.object)||a.z-b.z||a.id-b.id);
+ /* Aufrufe, bei denen nichts herauskommt, gar nicht erst absetzen: Netze ohne Stueck (leere Baumarten in der Naehe) und Stoffe ohne Farbe und Tiefe. Die gibt es nur fuer den Schatten, oder es ist der Kopf in der Helmkamera.
+   Ausnahme ist, wer trotzdem zaehlt: die Sonnenprobe in linse.js */{const z=R3.renderBufferDirect;R3.renderBufferDirect=function(C,S,g,m,o,G){if(o.isInstancedMesh&&!o.count||m.colorWrite===false&&m.depthWrite===false&&!o.userData.zaehlt)return;return z.call(this,C,S,g,m,o,G)}}
  /* Shaderprotokolle holt nur der Test ab */R3.debug.checkShaderErrors=new URLSearchParams(location.search).has('test')}
 /* Leistung am Handy merken und beim Start wieder nehmen */
 window.SCHATTEN_NEU=(x,y)=>BILD.schattenBei(x,y);

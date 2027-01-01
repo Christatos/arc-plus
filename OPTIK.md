@@ -316,3 +316,25 @@ Noch offen: echtes Handy.
 
 Netz und Zeichnung müssen denselben Rand rechnen (`kaS_`) und die Zeichnung die unverschobene Lage `vU_` nehmen, sonst laufen die Rillen über den Wall.
 Gefahren wird wie vorher: Der Wall ist nur Zeichnung, die Schneetiefe am Rand ist unverändert.
+
+## Gesamtprüfung und Feinschliff, 1. Jänner 2027
+
+Auslöser: viele neue Effekte auf einmal, gemessen war am Handy zuletzt am 29. Dezember. Fahrverhalten unverändert.
+
+| Was | Wo | Wie |
+|---|---|---|
+| Unsichtbarer Staub | `spiel.js` (`staubNetz`) | Verflogene Teilchen von `GI` blieben in voller Größe liegen und jeder ihrer Bildpunkte wurde gerechnet und verworfen. Nach einem Neustart am selben Hang lagen sie genau vor der Kamera: 6 bis 19 volle Bildflächen umsonst. Jetzt fallen sie im Vertex-Shader weg, zarte Schwaden werden nur so groß gezeichnet, wie man sie sieht (`ma`) |
+| Himmel zuletzt | `licht.js` (`HK.renderOrder`, `gl_Position.z`) | Er liegt auf der hintersten Tiefe und kommt nach dem Gelände. Wer einen undurchsichtigen Stoff ohne Tiefe baut, der vor dem Himmel stehen soll, braucht `renderOrder` über 60 |
+| Aufrufe ohne Ergebnis | `licht.js` (`R3.renderBufferDirect`) | Leere Instanznetze und Stoffe ohne Farbe und Tiefe werden übersprungen. Ausnahme mit `userData.zaehlt` (Sonnenprobe in `linse.js`) |
+| Helmkamera | `duenn.js` (`bild`, `ab`, `viel`) | Auch hier wirft der Fahrer den einfachen Schatten. Im Bild bleibt er ganz |
+| Schneeshader | `schnee.js` (`bl0_`, `gs0_`, `ns0_`) | Blickrichtung und Sonnenwinkel einmal statt bis zu fünfmal |
+| Drehungen in der Helmkamera | `kamera.js` (`auge`) | Ab gut 60° Drehung geht die Kamera zunehmend ganz mit. Vorher wechselte bei 180° der kürzere Weg die Seite, das Bild sprang um bis zu 50° |
+| Faceshots | `bugwelle.js` (`SCHLEIER`: `zu`, `gk`) | In Helm und Tief reißt dichter Schnee nach gut einer halben Sekunde auf, um den Horizont bleibt er dünner, nach harten Landungen kommt weniger |
+| Tropfen | `linse.js` | In der Helmkamera halb so viele, am Handy wird das Spiegelbild seltener geholt |
+| Erschütterung | `wucht.js` | Das ältere Zittern (`KAM.ruck`) ist gedeckelt und folgt jetzt dem Regler, auch bei „aus“ |
+| Stirnlampe | `wolken.js` (`lampe_`) | Nah nicht mehr überstrahlt, in der Ferne gleich weit |
+| Messfahrt | `mess.js` (`EFF`) | Dazu je acht Sekunden Tiefschnee, Helmkamera, Wind, Nacht und Gegenlicht. Bisher lief sie nur klar, windstill und ohne Linse |
+
+Nachweis: Ort, Tempo, Lage, Kopf und Brust in jedem Bild bitgleich mit dem Stand davor, Fahrten zu 30 bis 40 Sekunden auf drei Bergen, Ski und Snowboard, Handy und PC. `fahrt.js` und `sturz.js` bekommen im Test eine eigene Zufallsreihe.
+Die Zeiten stammen vom Rechner ohne Grafikkarte. Der rechnet auch verdeckte Bildpunkte, der Gewinn beim Himmel ist dort nicht zu sehen.
+Noch offen: echtes Handy.

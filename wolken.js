@@ -5,7 +5,7 @@
 const WETT={/* Schatten: Versatz x y, Schwelle, Staerke (0 aus) */w:{x:0,y:0,z:.5,w:0},/* Nebelmeer: Hoehe der Oberkante, 1 durch Weichheit, Dichte je Meter, an */n:{x:0,y:.03,z:.012,w:0},/* Triebschnee: Staerke, Weg laengs, Richtung x y */t:{x:0,y:0,z:1,w:0}};
 /* Stirnlampe, siehe stirnlampe.js: Ort und Richtung im Kamerasystem, p.w ist die Staerke (0 aus). Dieselbe Weitergabe wie beim Wetter */
 const LAMPE={p:{x:0,y:0,z:0,w:0},r:{x:0,y:0,z:-1,w:0},f:{x:13.6,y:12.6,z:10.9}},LAMPE_=()=>({lamP:{value:LAMPE.p},lamR:{value:LAMPE.r},lamF:{value:LAMPE.f}}),LAMPE_GL=`uniform vec4 lamP,lamR;uniform vec3 lamF;
-/* p im Kamerasystem: heller Kern von 10 Grad, weicher Hof bis 40 Grad */float lampe_(vec3 p){vec3 L=p-lamP.xyz;float d2=dot(L,L),d=sqrt(d2),c=dot(L,lamR.xyz)/max(d,.02);return lamP.w*(.72*smoothstep(.90,.988,c)+.28*smoothstep(.70,.95,c))*smoothstep(70.,14.,d)*smoothstep(.25,1.3,d)/(1.+d2*.0085);}
+/* p im Kamerasystem: heller Kern von 10 Grad, weicher Hof bis 40 Grad */float lampe_(vec3 p){vec3 L=p-lamP.xyz;float d2=dot(L,L),d=sqrt(d2),c=dot(L,lamR.xyz)/max(d,.02);return lamP.w*(.72*smoothstep(.90,.988,c)+.28*smoothstep(.70,.95,c))*smoothstep(70.,14.,d)*smoothstep(.25,1.3,d)*.48/(1.+d2*.0034);}
 `;
 /* Boeenfeld fuer den Triebschnee, ueberall dasselbe: breite Fronten, die mit dem Wind ueber die Haenge laufen, dazwischen ist Ruhe.
    p Ort in Windrichtung und quer dazu, w Weg des Windes, k Staerke 0 bis 1 */const BOE_GL=`float boef_(sampler2D r_,vec2 p,float w,float k){float a=textureLod(r_,vec2(p.x-w*2.1,p.y*.55)/260.,3.).r*.60+textureLod(r_,vec2(p.x-w*2.5+70.,p.y*.85)/88.,2.5).r*.40;/* leichter Wind: ein Zehntel der Haenge, Sturmboee: gut die Haelfte */float t=.535-.122*k;return smoothstep(t,t+.12,a)*smoothstep(0.,.25,k);}
