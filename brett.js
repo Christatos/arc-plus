@@ -43,7 +43,7 @@ class Brett extends Fahrt{
  constructor(T,w){super(T,'fr');this.brett=true}
  /* die Fahrwerte kommen immer vom Board. Wer hier Skiwerte hineinschreibt, aendert nichts */
  get S(){return this.S_||BRETT.s}set S(x){}
- neu(){super.neu();const s=this.T.start,tz=this.tz=BRETT.w?.goofy?-1:1;Object.assign(this,{yaw:s.psi-tz*Math.PI/2*(this.T.rennen?0:.92),kap:0,nei:0,dn:0,knick:0,d:1,omY:0,aI:0,ds:0,vo:.5,pr:0,prV:0,prA:0,prT:0,um_:null,wind:0,F_:0,rutsch:0,ve_:0,nd:0,fest:0,landT:9,hopA:0,hopP:0,hopT:0,hopN:0,tbA:0,halt_:false,ruhe_:false,tor_:0,wegT:0,oll:0,dieB:0,hub_:0,schiene:null,sT:0,hp:null,st9:null});
+ neu(){super.neu();const s=this.T.start,tz=this.tz=BRETT.w?.goofy?-1:1;Object.assign(this,{yaw:s.psi-tz*Math.PI/2*(this.T.rennen||s.quer<0?0:.92),kap:0,nei:0,dn:0,knick:0,d:1,omY:0,aI:0,ds:0,vo:.5,pr:0,prV:0,prA:0,prT:0,um_:null,wind:0,F_:0,rutsch:0,ve_:0,nd:0,fest:0,landT:9,hopA:0,hopP:0,hopT:0,hopN:0,tbA:0,halt_:false,ruhe_:false,tor_:0,wegT:0,oll:0,dieB:0,hub_:0,schiene:null,sT:0,hp:null,st9:null});
   /* der Einbau in spiel.js stellt Skispitzen im Tiefschnee auf, das Board macht das selbst */this.nick={get L(){return 0},set L(x){},get R(){return 0},set R(x){}};this.gw=wick(this.yaw-this.psi)}
  quer(){const l=Math.hypot(this.v[0],this.v[1]);if(l<1.5)return 0;const a=this.air?this.psi+this.gw+this.gierQ():this.yaw;return Math.min(1,Math.abs(Math.sin(a)*this.v[1]-Math.cos(a)*this.v[0])/l)}
  gierQ(){const q=this.q,x=2*(q[1]*q[2]-q[3]*q[0]),y=1-2*(q[1]*q[1]+q[3]*q[3]);return Math.atan2(x,y)}
