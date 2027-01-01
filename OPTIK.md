@@ -356,3 +356,22 @@ Auslöser: Die Bilder wurden reicher, der Ton blieb bei zwei Rauschquellen und e
 Zwei Schleifen aus demselben Rauschen müssen weit auseinander beginnen (`nq`), sonst klingen sie hohl wie ein Rohr.
 `Math.random` bleibt unberührt, `klang.js` hat eine eigene Reihe (`z`).
 Nachweis: Ort, Tempo, Lage, Kopf und Brust in jedem Bild bitgleich, vier Fahrten mit Ski und eine mit Snowboard. Der Ton wurde ohne Echtzeit gerechnet und an Pegel und Klangbild geprüft, nicht gehört. Je Bild unter 0,2 ms am Rechner, der Aufbau einmal gut 0,1 s.
+
+## Spray als Schleier, aufgeworfener Schnee aus Brocken, 1. Jänner 2027
+
+Auslöser: zwei Bilder aus dem Filmstudio am Handy. Im Spray standen einzelne gelbliche Wölkchen, der Haufen vor den Beinen und der Wall neben der Spur waren glatte Zacken. Fahrverhalten unverändert.
+
+| Was | Wo | Wie |
+|---|---|---|
+| Wolke ohne Ballen | `pulverwolke.js` (`ALPHA`, `GR`) | Jeder Ballen hatte eigenen Umriss, eigene Falten und eine helle Seite. Jetzt ist er ein weicher, dünner, größerer Fleck. Die Struktur kommt aus einem Rauschen, das im Raum liegt (`wp_`), Nachbarn teilen es sich und verschmelzen. Zwei statt drei Lesezugriffe. Farbe an die Schwaden von `GI` angeglichen. Gilt auch für alte Aufnahmen |
+| Weniger Schübe | `pulverwolke.js` (`takt`), `spiel.js` (`sb`) | Die Stärke schwankt nur noch rund halb so stark |
+| Fliegende Brocken | `spiel.js` (`staubNetz`) | Auch die abgewandte Seite bekommt Sonne, vorher sahen sie aus wie blaue Steine |
+| Muster 4 | `muster.js` | Loser Haufen aus kantigen Klumpen in drei Größen, Kachel 0,92 m. alpha ist eine Zufallszahl je Brocken, damit am Rand einzelne liegen bleiben |
+| Wall | `spurfeld.js` (`lo`, alpha der Karte) | In der Höhe steht nur noch ein weicher Haufen. So kleine Klumpen wurden im Netz (3,6 und 10 cm) zu Zacken. alpha sagt, wie dicht Brocken liegen |
+| Oberfläche | `schnee.js` (`br_`, `bo_`, `bs_`) | Zeichnet daraus Brocken mit Neigung, dunklen Lücken und kleinem Schlagschatten, in zwei Größen übereinander |
+| Einzelne Körper | `bugwelle.js` (`BROCK`) | Obenauf und daneben liegen echte kleine Klumpen, ein Zeichenaufruf. Wo einer liegt, hängt nur vom Ort ab: Fahrt, Film und Zurückkommen zeigen dasselbe. Höhe und ob er noch da ist, liest der Vertex-Shader aus der Spurkarte. Vor den Beinen rollen 130 (PC 280) mit |
+| Haufen vor den Beinen | `spiel.js` (`praegen`, `v`+k) | Beim Fahren fehlte er, nur der Film hatte ihn. Der Abdruck ist seichter als der vom Ski und ändert die Rinne nicht |
+| Stockspur | `spiel.js` (`praegen`) | Ein mitgeschleifter Stock zog jedes Bild einen eigenen Schlitz, daneben entstand eine Leiter |
+
+Nachweis: drei Fahrten zu 2000 bis 2400 Bildern auf zwei Bergen bitgleich mit dem Stand davor (`ae7d2ec`). Zeichnen im Tiefschnee am Rechner ohne Grafikkarte rund 2 % mehr, dazu etwa 0,8 ms Rechnen je Bild. Auf der Piste wird `BROCK` nicht gezeichnet.
+Noch offen: echtes Handy. Ganz nah an der Rinne zeigt der Schatten vom Spray wie bisher kleine Kästchen (Auflösung der Schattenkarte).
