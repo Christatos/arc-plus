@@ -55,7 +55,9 @@ Im Entwurf sind sie orange markiert, beim Bauen fallen sie zur Seite. Nicht gesp
 
 ## Wo gebaut werden darf
 
-`pruefe` lehnt ab: Rampe, Flug und Landung auf der Piste, Wasser, dichter Wald, Felsen, Häuser, geparkte Autos, Lifttrassen (unter Gondeln und Sesseln darf der Anlauf durch), Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, zu steil, zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+`pruefe` lehnt ab: Rampe, Flug und Landung auf der Piste, Wasser, dichter Wald, Felsen, Häuser, geparkte Autos, Lifttrassen (unter Gondeln und Sesseln darf der Anlauf durch), Startplätze, vorhandene Schanzen, andere Kicker, Gebietsrand, zu flach, Anlauf zu steil (über 41 Grad), zu uneben, zu schräg, zu harte Landung, Fels oder Haus im Auslauf. Höchstens 30 Kicker je Gebiet, höchstens 170 m vom Fahrer entfernt. In Aufgaben, auf Skitour, am Lift und zu Fuß ist der Modus zu. Der Knopf Kicker bleibt bei jeder freien Fahrt sichtbar, matt heißt: gerade nicht. Beim Antippen und in der Pause steht der Grund dabei (`warum`).
+
+**Nach dem Kicker gibt es keine Grenze für die Steilheit.** Bis 1. Jänner 2027 galten die 41 Grad auch für die Landung. Das war falsch: je steiler der Hang, desto weicher der Aufsprung (Mitte rund 6 m/s bei 36 bis 39 Grad, rund 4 m/s ab 51 Grad). Geprüft mit 144 Kickern über Landungen von 42 bis 60 Grad auf allen drei Bergen, Ski und Board: kein Sturz durch den Aufsprung, nur weiter unten durch Bäume, Fels oder Wasser, weil der Testfahrer nach der Landung nicht lenkt. Ab rund 57 Grad schaut fast überall Fels heraus, und der verbietet die Landung weiterhin. Liegt blanker Fels erst unterhalb der Landung in der Spur, steht das im Text (`felsAb_`), verboten ist es nicht.
 
 ### Straßen und Pisten
 
