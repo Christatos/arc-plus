@@ -98,7 +98,7 @@ const BOERSE={START:2500,get n(){const x=speich.lies('geld',this.START);return t
 /* Skistellung: breit steht er sicherer (Landung, Ruhe bei Tempo), dafuer braucht der Weg von Kante zu Kante laenger. Eng umgekehrt, 50 ist neutral */
 const fahrwerte=k=>{const S=k=='fr'?{...SKI.fr,...AUSR.skiWerte(KLEID)}:RENN.werte(SKI[k],RENN.w.k),x=((RENN.w.br??50)-50)/50;return{...S,wend:S.wend*(1-(x>0?.20:.13)*x),land:S.land*(1+.16*x),ruhe:S.ruhe*(1+.07*x),stand:x}};
 /* an: er hat die Ausruestung fuer k schon an */function ladeSki(k,an){if(SP.F&&SP.F.k==k&&SP.F.T==SP.T)return;if(!an)ankleiden(k);SP.ski=k;SP.F=new Fahrt(SP.T,k);SP.F.S=fahrwerte(k);neustart()}
-function neustart(){LIFT.aus();if(FUSS.an)FUSS.weg();SP.F.neu();for(const k in SP.fig.schnee)SP.fig.schnee[k].value=0;SP.fig.airbag(false);SP.lag=0;SP.rp=null;SPUR.leer();GRAB.leer();STICH.leer();FELD.leer();FELD.vor={};BLEIB.neu();KAM.neu();fleck(SP.F.p,true);SP.rufT=0;$('ruf').style.opacity=0;SP.tipp=SP.F.wartet?1:0;BOERSE.neu()}
+function neustart(){LIFT.aus();if(FUSS.an)FUSS.weg();SP.F.neu();for(const k in SP.fig.schnee)SP.fig.schnee[k].value=0;SP.fig.airbag(false);SP.lag=0;SP.rp=null;SPUR.leer();GRAB.leer();STICH.leer();FELD.leer();SACK.leer();FELD.vor={};BLEIB.neu();KAM.neu();fleck(SP.F.p,true);SP.rufT=0;$('ruf').style.opacity=0;SP.tipp=SP.F.wartet?1:0;BOERSE.neu()}
 /* ---------- Lifte: an der Talstation einsteigen, oben geht es weiter ---------- */
 const LIFT={l:null,nah:null,t:0,alt:false,sag:0,
  aus(){if(this.l){this.l=null;SP.fig.g.visible=true}this.nah=null},
@@ -121,6 +121,20 @@ const KAM={d:0,h:0,ruhe:9,pos:new THREE.Vector3(),ziel:new THREE.Vector3(),ri:[0
  dreh(dt){if(MAUS.x||MAUS.y){this.d+=MAUS.x*.006;/* hinauf wischen hebt die Kamera, hinunter senkt sie */this.h-=MAUS.y*.004;MAUS.x=MAUS.y=0;this.ruhe=0}if(EIN.kx||EIN.ky){this.d+=EIN.kx*2.4*dt;this.h+=EIN.ky*1.5*dt;this.ruhe=0}this.ruhe+=dt;this.h=cl(this.h,-.5,1)},
  mit(d){this.pos.x+=d[0];this.pos.y+=d[1];this.pos.z+=d[2];this.ziel.x+=d[0];this.ziel.y+=d[1];this.ziel.z+=d[2]}};
 /* ---------- Abdruecke: alles, was unter die Schneeoberflaeche kommt, verformt sie ---------- */
+/* Nachsacken: wo der Ski oder das Brett quer durch den tiefen Schnee schiebt, bleibt keine senkrechte Wand stehen. Nach einem Augenblick rutscht sie ab
+   und liegt dann als schraege, unruhige Boeschung da. Eine gezogene Spur haelt, dort ist der Schnee zusammengedrueckt. q_: wie quer, 0 bis 1 */
+const SACK={L:[],l:{},t:0,leer(){this.L.length=0;this.l={}},boesch:q=>mix(1.75,.72,sm(.14,.55,q)),
+ merk(neu,V,F){const t=F.t;if(t<this.t)this.leer();this.t=t;if(F.air||F.sturz||F.tiefe<.14){this.l={};return}
+  for(const k of'LR'){const Q=neu['s'+k],a=V['s'+k];if(!Q)continue;const m=i=>[(Q[i][0][0]+Q[i][1][0])/2,(Q[i][0][1]+Q[i][1][1])/2,(Q[i][0][2]+Q[i][1][2])/2],h=m(1),v=m(7),c=m(4),d=Math.max(h[2],c[2]);if(d<.10){this.l[k]=null;continue}
+   const l=this.l[k]||(this.l[k]={q:0,c:null,w:0}),w=Math.atan2(v[0]-h[0],v[1]-h[1]);if(a){const dx=c[0]-(a[4][0][0]+a[4][1][0])/2,dy=c[1]-(a[4][0][1]+a[4][1][1])/2,s=Math.hypot(dx,dy);if(s>3){l.c=null}else if(s>.008)l.q+=(Math.abs(dx*Math.cos(w)-dy*Math.sin(w))/s-l.q)*.35}
+   if(l.q<.16)continue;const s=l.c?Math.hypot(c[0]-l.c[0],c[1]-l.c[1]):9;if(s>.24||s>.05&&F.tempo()<.5||Math.abs(Math.sin(w-l.w))>.16){l.c=c;l.w=w;const z=zuf(Math.round(c[0]*7)*1.37+Math.round(c[1]*7)*2.11);this.L.push({h,v:[v[0],v[1],Math.min(v[2],d)],f:0,t:t+.06+.22*z,q:l.q,n:0,z});if(this.L.length>240)this.L.shift()}}},
+ /* Zwei Dinge geschehen zugleich: die Wand legt sich flacher, und was herunterkommt, fuellt die Mulde von unten wieder ein Stueck auf. Steht er darin, liegt der Schnee auch ueber den Ski */
+ takt(F){const N=6,ruht=F.tempo()<.6&&!F.us&&!F.st9;let w=0;for(const e of this.L){const u=(F.t-e.t)/.95,n=Math.max(0,Math.min(N,Math.floor(u*N))),D=Math.max(e.h[2],e.v[2]);
+   if(n>e.n){e.n=n;const s=n/N,k=mix(1.75,this.boesch(e.q)*(.86+.32*e.z),s*(2-s)),x=.95;this.still=1;FELD.druck(e.h,e.h[2]*x,e.v,e.v[2]*x,.07+.05*s,k,n==N?.045:.0075);this.still=0}
+   const nah=Math.hypot((e.h[0]+e.v[0])/2-F.p[0],(e.h[1]+e.v[1])/2-F.p[1])<1.6,f=cl((F.t-e.t-.22)/.9,0,1);
+   /* solange er darin steht, drueckt der Ski in jedem Bild neu: dann wird auch in jedem Bild wieder zugeschuettet */
+   if(f>0&&D>.15&&(ruht&&nah||!nah&&!(e.f>=f))){const g=(.13+.12*sm(.3,.8,D))*(.85+.3*e.z)*sm(.16,.45,e.q)*f*(2-f);FELD.fuell(e.h,Math.max(e.h[2],D*.9)*(1-g),e.v,Math.max(e.v[2],D*.9)*(1-g),.30+.25*D,sm(.05,.6,f));e.f=f}
+   if(e.n<N||!(e.f>=1)||nah)this.L[w++]=e}this.L.length=w}};
 function praegen(b,W){const F=SP.F,T=SP.T,V=FELD.vor||(FELD.vor={}),v=F.tempo(),nB=F.nB||[0,0,1],nz=nB[2],hat=Math.max(.02,F.tiefe),
  /* Tiefe unter der Oberflaeche, gemessen senkrecht zum Hang, dazu der Punkt der Oberflaeche genau darueber: dort muss der Abdruck hin */
  lot=q=>{let d=(netzH(q[0],q[1])-q[2])*nz,x=q[0]+nB[0]*d,y=q[1]+nB[1]*d;d=(netzH(x,y)-q[2]-nB[2]*d)*nz+d;return[q[0]+nB[0]*d,q[1]+nB[1]*d,d]},t=q=>lot(q)[2],gr=x=>Math.min(x,hat+.04),o=b.o,neu={};
@@ -152,7 +166,7 @@ function praegen(b,W){const F=SP.F,T=SP.T,V=FELD.vor||(FELD.vor={}),v=F.tempo(),
  /* vor den Schienbeinen schiebt sich der Schnee zu einem Haufen auf, seitlich bleibt er als Wall liegen. Die Rinne selbst aendert das nicht: dieser Abdruck ist seichter als der vom Ski */if(fest_&&!hart&&v>2){const a=.5*(.03+.2*F.pf*cl(F.e,0,.7))*(.75+.55*Math.abs(au))*sm(2,7,v),fx=F.v[0]/v,fy=F.v[1]/v;for(const k of'LR'){const c=lot(W(o.leg[k].cen)),d=gr(c[2])-.05,q=V['v'+k];neu['v'+k]=[c,d];if(d>.03){const n=q&&q[1]>.03&&Math.hypot(q[0][0]-c[0],q[0][1]-c[1])<3;FELD.druck(n?q[0]:c,n?q[1]:d,c,d,.05,1.9,a,fx*.92,fy*.92)}}}
  if(F.sturz||hat>.4){zug('b',W(o.P),.15,4.5,.06);if(F.sturz){zug('n',W(o.neck),.15,4.5,.05);zug('c',W(o.head),.11,5,.04)}}
  if(F.krater){/* harte Landung: Krater mit Wall */const k=F.krater,r=.13+.018*k,D=Math.min(hat*.8,.03*k),f=b.basis[1];FELD.druck(add(F.p,mul(f,-.55)),D*.9,add(F.p,mul(f,.35)),D,r,3,.05+.016*k*Math.min(1,hat/.4));F.krater=0}
- FELD.vor=neu;const w=[KA.position.x-F.p[0],KA.position.y-F.p[1]],l=Math.hypot(...w)||1,q=Math.min(2.6,l*.5);FELD.zeig(F.p,SP.lauf?[w[0]/l*q,w[1]/l*q]:[0,0])}
+ if(MUA.value){SACK.merk(neu,V,F);SACK.takt(F)}FELD.vor=neu;const w=[KA.position.x-F.p[0],KA.position.y-F.p[1]],l=Math.hypot(...w)||1,q=Math.min(2.6,l*.5);FELD.zeig(F.p,SP.lauf?[w[0]/l*q,w[1]/l*q]:[0,0])}
 const mix3=(a,b,f)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*f);
 /* ---------- Schnee am Fahrer ----------
    Beim Sturz bleibt er dort haften, wo der Koerper den Schnee beruehrt; im Tiefschnee an Ski, Schuhen und Beinen, bei viel Staub auch weiter oben.
