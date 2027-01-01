@@ -96,12 +96,12 @@ const locker=(G,s,q)=>{const w=1-sm(G.hb(s)-.2,G.hb(s)+2,Math.abs(q)),l=sm(-G.La
 function flicke(G){const n=G.n,a=G.pos;let da=false;const x0=a[0],y0=a[1],x1=a[(n*n-1)*3],y1=a[(n*n-1)*3+1],t=new Set();for(let i=Math.floor(x0/RA);i<=Math.floor(x1/RA);i++)for(let j=Math.floor(y0/RA);j<=Math.floor(y1/RA);j++)for(const e of F_.get(schl(i,j))||[])t.add(e.G);if(!t.size)return;
  for(let k=0;k<n*n;k++){const x=a[k*3],y=a[k*3+1];for(const g of t){const[s,q]=lage(g,x,y),z=dort(g,s,q);if(z==null)continue;const r=Math.min(s-g.s0,g.s1-s,q+g.B,g.B-q),f=r<.8?mix(a[k*3+2],z,r/.8):z;a[k*3+2]=f;const i=Math.min(s-g.ks,g.ke-s,g.kb-Math.abs(q));G.ft[(k)*4]=f;if(i>1.15)a[k*3+2]=f-.6*Math.min(1,(i-1.15)/.5);da=true}}
  if(!da)return;const N=G.g.attributes.normal,h=(i,j)=>G.ft[(cl(i,0,n-1)*n+cl(j,0,n-1))*4];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=i*n+j,dx=(h(i,j+1)-h(i,j-1))/(j&&j<n-1?2:1),dy=(h(i+1,j)-h(i-1,j))/(i&&i<n-1?2:1),l=1/Math.sqrt(dx*dx+dy*dy+1);N.array[k*3]=-dx*l;N.array[k*3+1]=-dy*l;N.array[k*3+2]=l;G.ft[k*4+1]=-dx*l;G.ft[k*4+2]=-dy*l}}
-function haenge(T){if(T.kante){roh=T.ohneK;return}const a=roh=T.ohneK=T.hoehe,sn=T.schnee,fe=T.fels;T.hoehe=(x,y)=>{const z=hoch(x,y);return z==null?a(x,y):z};
+function haenge(T){if(T.ohneK){roh=T.ohneK;return}const a=roh=T.ohneK=T.hoehe,sn=T.schnee,fe=T.fels;T.hoehe=(x,y)=>{const z=hoch(x,y);return z==null?a(x,y):z};
  if(sn)T.schnee=function(x,y){const z=sn.call(this,x,y);if(!F_.size||!z)return z;const e=bei(x,y);return e?z*locker(...e):z};
  if(fe)T.fels=function(x,y){return F_.size&&bei(x,y)?0:fe.call(this,x,y)};
  /* feines Stueck um den Fahrer (1-m-Gitter): im bearbeiteten Schnee dieselbe Hoehe. Unter der Rampe liegt es tiefer, dort ist es ausgeschnitten und soll keinen Schatten werfen */const fl=T.fleck;T.fleck=function(p,G){const r=fl.call(this,p,G);if(F_.size)flicke(G);return r};
  T.netzK=(x,y)=>{if(!F_.size)return null;const e=bei(x,y);return e&&e[1]>e[0].ks&&e[1]<e[0].ke&&Math.abs(e[2])<e[0].kb?dort(...e):null};
- /* Abheben wie am freien Berg: erst wenn der Boden wirklich weg ist. Siehe scharf in fahrt.js */T.kante=p=>{if(!F_.size)return false;const e=bei(p[0],p[1]);return!!e&&e[1]>-e[0].R.L-1&&e[1]<3.2&&Math.abs(e[2])<e[0].R.b/2+1.6}}
+ /* Abheben wie am freien Berg: erst wenn der Boden wirklich weg ist. Siehe scharf in fahrt.js */const kG=T.kante;T.kante=p=>{if(kG?.(p))return true;if(!F_.size)return false;const e=bei(p[0],p[1]);return!!e&&e[1]>-e[0].R.L-1&&e[1]<3.2&&Math.abs(e[2])<e[0].R.b/2+1.6}}
 const R_={flugZ,spur,mitte,stoert,imWeg,faellen,LAUS,FORM,REIHE,rechne,dort,lage,welt,rampe,hoehe_,tempo_,hoch,bei,form,ordne,haenge,get L(){return L},set L(x){L=x},get roh(){return roh},get glatt(){return glattR},get T(){return T_},
  auf(T){T_=T;L=[];faellen();roh=null;F_=new Map();haenge(T)}};
 return R_})();window.KICKER=KICKER;

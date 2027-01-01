@@ -29,7 +29,7 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
   aus(t,p){const e=.18,n=[0,1,2].map(i=>{const a=p.slice(),b=p.slice();a[i]-=e;b[i]+=e;return this.tief(t,a)-this.tief(t,b)}),l=Math.hypot(...n);return l>1e-5?n.map(v=>v/l):[0,0,1]},
   /* tiefster Treffer eines Punkts mit Halbmesser r: [Tiefe, Block] */
   stich(T,p,r){const L=T.fb(p[0],p[1]);let b=null,m=0;if(L)for(const t of L){const d=this.tief(t,p)+r;if(d>m){m=d;b=t}}return b&&[m,b]},
-  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON,gebK:GEBK});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef WAND
  vF_=fe;
  #endif
@@ -38,14 +38,14 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
  #ifdef USE_INSTANCING
  vN2_=mat3(instanceMatrix)*normal;
  #endif
- #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;uniform vec4 gebK[8];\nvec3 gk_(vec2 p_){vec3 r_=vec3(0.);if(gebK[0].w>.5)for(int i=0;i<8;i++){vec4 g_=gebK[i];if(g_.z<1.)continue;float q_=1.-smoothstep(.72,1.05,distance(p_,g_.xy)/g_.z);if(g_.w>1.5)r_.y=max(r_.y,q_);else r_.x=max(r_.x,q_);}return r_;}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {/* Flaechennormale aus der Lage im Raum: scharfe Kanten ohne eigene Eckpunkte */fn_=normalize(cross(dFdx(vP_),dFdy(vP_)));if(dot(fn_,cameraPosition-vP_)<0.)fn_=-fn_;float ds_=distance(cameraPosition,vP_),na_=1.-smoothstep(14.,70.,ds_);
   vec3 an_=abs(fn_);an_/=an_.x+an_.y+an_.z;
   #define FR(S) (texture2D(rn,vP_.yz/S)*an_.x+texture2D(rn,vP_.xz/S)*an_.y+texture2D(rn,vP_.xy/S)*an_.z)
   vec4 a_=FR(6.3),b_=FR(1.7),d_=FR(.52);float zz=vP_.z+vP_.x*.23-vP_.y*.15+(a_.r-.5)*1.4;vec4 t_=texture2D(rn,vec2(zz/5.2,.3));
   float v_=clamp(.5+(a_.r-.5)*1.2+(t_.r-.5)*.8+(b_.r-.5)*.7+(d_.r-.5)*.6*na_,0.,1.);
   float kalk=clamp(smoothstep(.36,.64,texture2D(rn,vP_.xy/5900.+.21).r)*.5+sart*smoothstep(-900.,4200.,vP_.y)*.62+(1.-sart)*.2,0.,1.);
-  vec3 fa=mix(mix(vec3(.10,.096,.10),vec3(.29,.265,.24),v_),mix(vec3(.21,.20,.19),vec3(.50,.465,.415),v_),kalk);
+  vec3 fa=mix(mix(vec3(.10,.096,.10),vec3(.29,.265,.24),v_),mix(vec3(.21,.20,.19),vec3(.50,.465,.415),v_),kalk);{/* Gebiete mit eigenem Gestein: rötlicher Dolomit, blaues Gletschereis (gebK, siehe welt.js) */vec3 gk=gk_(vP_.xy);fa=mix(fa,mix(vec3(.25,.175,.135),vec3(.62,.455,.36),v_),gk.x*.85);fa=mix(fa,mix(vec3(.05,.24,.38),vec3(.55,.80,.90),v_),gk.y*.92);}
   fa*=1.-.55*(1.-smoothstep(0.,.045,abs(b_.r-.5)))*(.4+.6*na_);fa*=1.-.35*(1.-smoothstep(0.,.07,abs(d_.r-.5)))*na_;fa*=1.-.3*smoothstep(.42,.34,t_.r);
   #ifdef FEIN
   float nn_=1.-smoothstep(5.,26.,ds_);vec4 e_=FR(.19),g_=FR(.067);float zf=vP_.z*1.9+vP_.x*.5-vP_.y*.3+(b_.r-.5)*.9;vec4 u_=texture2D(rn,vec2(zf/1.4,.7));
