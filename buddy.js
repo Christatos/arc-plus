@@ -12,13 +12,13 @@ const L=new Map(),/* Leitungen: beim Wirt nach Nummer, beim Gast nur 0 */C=new M
 /* ---- Aussehen und Welt ---- */
 const farbSaub=f=>{const o={};if(f&&typeof f=='object')for(const k of Object.keys(f).slice(0,80)){if(!/^[a-z_]{1,14}\d{1,3}$/i.test(k)||!f[k]||typeof f[k]!='object')continue;const q={};for(const z of Object.keys(f[k]).slice(0,16))if(/^\w{1,6}$/.test(z)&&z!='__proto__'&&AUSR.FARB.test(f[k][z]))q[z]=f[k][z];o[k]=q}return o};
 const bin=()=>({a:'da',n:name(),k:SP.fig?.kn_||wS,kl:KLEID,re:RENN.w,fa:farbSaub(FARBEN),au:AUSSEHEN.w});
-const welt=()=>{const s=SP.berg==wB&&SP.T?.start;return{berg:wB,ort:wT,uhr:UHR,neu:+speich.lies('neuschnee',30),frei:s?.frei?{p:s.p.slice(0,3),psi:s.psi}:null}};
+const welt=()=>{const s=SP.berg==wB&&SP.T?.start;return{berg:wB,ort:wT,uhr:UHR,neu:+speich.lies('neuschnee',30),win:EIS.wind,frei:s?.frei?{p:s.p.slice(0,3),psi:s.psi}:null}};
 const zahl=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const stellWelt=async w=>{if(!w||!BERGE.includes(w.berg))return;const nr=++gen;if(HAUS.seite!='buddy'&&HAUS.seite)HAUS.auf('buddy');
  if(zahl(w.neu,0,100)){speich.setz('neuschnee',w.neu)}if(wB!=w.berg){wB=w.berg;speich.setz('berg',wB);orte()}
  if(Number.isInteger(w.ort)&&w.ort>=0&&w.ort<ORTE[wB].length){wT=w.ort;speich.setz(wB=='frei'?'start':'start-'+wB,wT)}
  vorschau();await LADER.bis();if(nr!=gen)return;
- if(zahl(w.neu,0,100)){const e=$('neu_');if(+e.value!=w.neu){e.value=w.neu;e.oninput()}}if(zahl(w.uhr,0,30)&&Math.abs(UHR-w.uhr)>.01){$('uhr').value=w.uhr;$('uhr').oninput()}
+ if(zahl(w.neu,0,100)){const e=$('neu_');if(+e.value!=w.neu){e.value=w.neu;e.oninput()}}if(zahl(w.win,0,100)){const e=$('vt_');if(+e.value!=w.win){e.value=w.win;e.oninput()}}if(zahl(w.uhr,0,30)&&Math.abs(UHR-w.uhr)>.01){$('uhr').value=w.uhr;$('uhr').oninput()}
  const f=w.frei;SP.T.waehl?.(wT);if(f&&Array.isArray(f.p)&&f.p.length==3&&f.p.every(x=>zahl(x,-1e5,1e5))&&zahl(f.psi,-50,50))setzStart(f.p,f.psi);neustart();wahl()};
 const setzStart=(p,psi)=>{const T=SP.T,s=T.ort(p);T.start={p:[p[0],p[1],T.hoehe(p[0],p[1])],psi,frei:true,s,tor:T.tore.filter(t=>t.s<=s).length}};
 /* ---- Verbindung ---- */

@@ -49,16 +49,17 @@ const K={get N(){return N},
   geh(N.w1.gain,da*((.13*q+.06*in_)*(1+.35*u2)*(e?1.5:1)),.09);geh(N.w1F.frequency,170+vw*9+90*b,.12);
   geh(N.w2.gain,da*((.20*q+.085*in_)*(1+.25*u)),.10);geh(N.w2F.frequency,(360+vw*27+260*in_)*(1+.16*u),.12);
   geh(N.w3.gain,da*(.034*q*Math.min(1,vw/24)*(1+.25*u2)),.10);geh(N.w3F.frequency,2200+vw*60,.15);
-  /* Schnee */let P1=0,P2=0,P3=0,H=0,S1=0,S2=0,FE=0,rt=0;const sg=sm(.4,14,v),be=cl(F?.beta||0,0,1.5),ph=Math.abs(F?.phi||0),dr=cl(F?.druck??1,0,2.4),tief=F?.brett?.82:1,fest=1-pf,fels=!luft&&F?.aufF>.45?sm(.45,.8,F.aufF):0;
+  /* Schnee */let P1=0,P2=0,P3=0,H=0,S1=0,S2=0,FE=0,rt=0;const ei=film?0:F?.eis||0,ri=film?0:F?.rip||0;const sg=sm(.4,14,v),be=cl(F?.beta||0,0,1.5),ph=Math.abs(F?.phi||0),dr=cl(F?.druck??1,0,2.4),tief=F?.brett?.82:1,fest=1-pf,fels=!luft&&F?.aufF>.45?sm(.45,.8,F.aufF):0;
   if(faehrt&&F&&!luft){const st=F.sturz>0,l=.62+.38*dr;
    P1=pf*sg*(.06+.50*sm(.25,.95,ph)**1.3+.42*cl(ve,0,1)+.34*sm(.15,.9,be))*l;P2=pf*sg*(.016+.17*sm(.3,1,ph)**1.3+.16*sm(.1,1,ve)+.11*sm(.15,.9,be))*l;P3=pf*sg*sg*(.05+.60*sm(.35,1,ph)*l);
    H=fest*sg*(.045+.26*sm(.25,1,ph)**1.3*l+.20*sm(.1,.7,be));const ra=sm(.16,.85,be)*sm(2.5,13,v)*fest;S1=.60*ra*l;S2=.34*ra*l;
-   /* gewalzte Piste: der flache Ski laeuft ueber die Rillen */let pi=0;if(fest>.6&&SP.berg!='frei'&&!film)try{pi=SP.T.schnee(F.p[0],F.p[1])<.03?1:0}catch(x){}rt=pi*(1-sm(.25,.8,ph))*sm(2,9,v)*.55;
+   /* Eis: die Kante kreischt schon beim kleinsten Rutschen, sonst wird es duenn und hart. Windrippel: schnelles Rattern */if(ei>.01||ri>.01){const k=ei*sm(.5,10,v)*(.10+.9*sm(.02,.30,be))*(.45+.55*sm(.1,.8,ph));S1=Math.max(S1,.50*k*l);S2=Math.max(S2,.46*k*l);H=H*(1-.45*ei)+ri*sg*(.11+.10*sm(.2,1,ph))*l}
+   /* gewalzte Piste: der flache Ski laeuft ueber die Rillen */let pi=0;if(fest>.6&&SP.berg!='frei'&&!film)try{pi=SP.T.schnee(F.p[0],F.p[1])<.03?1:0}catch(x){}rt=Math.max(pi*(1-sm(.25,.8,ph))*sm(2,9,v)*.55,ri*.62*sm(2,8,v));
    if(st){const r=sm(.5,9,v);P1=Math.max(P1,.42*r*(.4+.6*pf));P2=Math.max(P2,.14*r);H*=.6;S1*=.4;S2*=.3}
    if(fels){FE=fels*sm(.8,8,v)*cl(.15+1.5*Math.abs(f(31,4.7))*Math.abs(f(13,1.1))*2,0,1)*(st?.35:1);P1*=1-fels;P2*=1-fels;P3*=1-fels;H*=1-.8*fels;S1*=1-.6*fels;S2*=1-.6*fels}}
   const fl=1+.28*f(9.1,2.3),ab=luft?.025:.055;geh(N.p1.gain,P1*fl,ab);geh(N.p1F.frequency,(430+vw*15+260*sm(.2,1,ph))*tief*(1+.14*u),.09);geh(N.p2.gain,P2*fl,ab);geh(N.p2F.frequency,1900+vw*46,.1);geh(N.p3.gain,P3,ab);
-  geh(N.h1.gain,H*(1+.15*u2),ab);geh(N.h1F.frequency,(2100+vw*62+900*sm(.3,1,ph))*tief,.08);geh(N.rt.gain,rt,.06);geh(N.ro.frequency,38+vw*8.5,.08);
-  /* rutscht er quer, rattert die Kante */const ra=1+.55*f(23,5.9);geh(N.s1.gain,S1*ra,.022);geh(N.s1F.frequency,(980+vw*17)*tief*(1+.10*u2),.05);geh(N.s2.gain,S2*ra,.022);geh(N.s2F.frequency,(2900+vw*30)*tief*(1+.08*u),.05);geh(N.f1.gain,FE,.02);
+  geh(N.h1.gain,H*(1+.15*u2),ab);geh(N.h1F.frequency,(2100+vw*62+900*sm(.3,1,ph))*tief,.08);geh(N.rt.gain,rt,.06);geh(N.ro.frequency,mix(38+vw*8.5,5+vw*1.5,sm(.1,.5,ri)),.08);
+  /* rutscht er quer, rattert die Kante */const ra=1+.55*f(23,5.9);geh(N.s1.gain,S1*ra,.022);geh(N.s1F.frequency,(980+vw*17)*tief*(1+.10*u2)*(1+.55*ei),.05);geh(N.s2.gain,S2*ra,.022);geh(N.s2F.frequency,(2900+vw*30)*tief*(1+.08*u)*(1+.35*ei),.05);geh(N.f1.gain,FE,.02);
   /* die Seite, auf der die Kante greift; weiter weg leiser */geh((N.sei.pan||N.sei.gain),N.sei.pan?cl(-(F?.phi||0)*.30,-.3,.3):1,.12);const d=F?Math.hypot(KA.position.x-F.p[0],KA.position.y-F.p[1],KA.position.z-F.p[2]-1):4;geh(N.nah.gain,1.12/Math.sqrt(1+(Math.max(0,d-2)/8)**2),.12);
   /* Helm: hoehen Wind nimmt er weg, bei Schnee vor der Brille geht alles zu */const w=da&&typeof SCHLEIER!='undefined'&&!film?SCHLEIER.w:0;geh(N.helm.frequency,(e?4300:19000)*Math.pow(e?.24:.55,sm(.25,.9,w)),w>N.w?.05:.14);
   if(v>4&&w>.28&&w>N.w+.004&&jetzt-N.fsT>.42&&(N.fs<.12||w>N.fs+.22)){N.fsT=jetzt;K.faceshot(cl(.35+.75*w,0,1))}if(w<N.fs||jetzt-N.fsT<.05)N.fs=w;N.w=w;
