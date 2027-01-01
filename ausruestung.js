@@ -40,7 +40,9 @@ const outfit=[
  {n:'Nordkar Lavastrom',t:'Shell, oversized, Verlauf',j:3,p:750,wo:'Z',m:10,A:'#ff7a1c',B:'#2a0f14',P:'#17191d',C:'#ffd34d',T:'#0e0a0b',H:['#17191d','#ff7a1c'],F:['#2a0f14','#ff7a1c']},
  {n:'Nordkar Schnittkante',t:'Shell, boxy, Bruststreifen',j:4,p:670,wo:'Z',m:7,A:'#e9ebec',B:'#17191d',D:'#ff5a1c',P:'#17191d',C:'#ff5a1c',T:'#101215',H:['#17191d','#ff5a1c'],F:['#17191d','#e9ebec']},
  {n:'Nordkar Eisbruch',t:'Shell mit Kartendruck, oversized',j:3,p:760,wo:'Z',m:4,A:'#dfeef5',B:'#2f9fc4',P:'#1d3a4a',C:'#ff5a1c',T:'#14242e',H:['#1d3a4a','#2f9fc4'],F:['#ff5a1c','#dfeef5']},
- {n:'Nordkar Moosfels',t:'Anorak, Farbblöcke',p:630,wo:'Z',m:2,A:'#4a5238',B:'#a7adb3',D:'#d6ff3e',P:'#23272d',C:'#d6ff3e',T:'#15181c',H:['#23272d','#d6ff3e'],F:['#4a5238','#d6ff3e']}];
+ {n:'Nordkar Moosfels',t:'Anorak, Farbblöcke',p:630,wo:'Z',m:2,A:'#4a5238',B:'#a7adb3',D:'#d6ff3e',P:'#23272d',C:'#d6ff3e',T:'#15181c',H:['#23272d','#d6ff3e'],F:['#4a5238','#d6ff3e']},
+ /* Kostuem: satz bringt Kopf und Hufe mit, der Schweif haengt am Becken (EINHORN) */
+ {n:'Kostüm Einhorn',t:'Plüsch mit Schweif, samt Kopf und Hufen',satz:1,j:3,p:290,wo:'A',m:11,A:'#f4f1f2',B:'#f7b9d0',P:'#f4f1f2',C:'#e6b93f',T:'#f09cbd',H:['#ef8fb4','#f7c6d8'],F:['#f7b9d0','#ffffff']}];
 /* Handschuhe: b Bund (k Strick, s lange Stulpe), m 1 Faeustling, 2 Dreifinger, k Schutz auf den Knoecheln. Formen in ware.js. Der erste nimmt die Farben des Outfits */
 const handschuh=[{n:'Wie Outfit',t:'schlicht, in den Farben des Outfits',r:.8},
  {n:'Pratze Loden',t:'Fäustling, Wolle und Leder',p:79,wo:'A',b:'k',m:1,Ha:'#2f4a3a',Hb:'#ece6da',Hc:'#24382c',Hd:'#c9a35a',r:.95},
@@ -60,7 +62,8 @@ const handschuh=[{n:'Wie Outfit',t:'schlicht, in den Farben des Outfits',r:.8},
  {n:'Pratze Kante',t:'Finger, Schutz auf den Knöcheln',p:119,wo:'Z',k:1,Ha:'#17191d',Hb:'#3b4149',Hc:'#17191d',Hd:'#35d0c0',r:.7},
  {n:'Pratze Aufstieg',t:'dünn, für die Tour',p:59,wo:'Z',b:'k',Ha:'#5d6a74',Hb:'#17191d',Hc:'#17191d',Hd:'#17191d',r:.9},
  {n:'Pratze Lawinenhund',t:'Dreifinger, Strickbund',p:129,wo:'Z',b:'k',m:2,Ha:'#6f7a45',Hb:'#c9b878',Hc:'#23272d',Hd:'#23272d',r:.8},
- {n:'Pratze Neonrinne',t:'lange Stulpe mit Riemen',p:129,wo:'Z',b:'s',k:1,Ha:'#d6ff3e',Hb:'#17191d',Hc:'#17191d',Hd:'#ff5a1c',r:.65}];
+ {n:'Pratze Neonrinne',t:'lange Stulpe mit Riemen',p:129,wo:'Z',b:'s',k:1,Ha:'#d6ff3e',Hb:'#17191d',Hc:'#17191d',Hd:'#ff5a1c',r:.65},
+ {n:'Kostüm Hufe',t:'Fäustling, rosa mit Plüschbund',p:39,wo:'A',b:'k',m:1,kost:1,Ha:'#ef8fb4',Hb:'#f7c6d8',Hc:'#f8f5f5',Hd:'#e6b93f',r:.6}];
 const helm=[
  {n:'Gupf Grat, Kalk',t:'mit Schirm',f:'F',a:'#e9e4d8',o:'#1b1e23',r:.62},{n:'Gupf Grat, Moos',t:'mit Schirm, zweifarbig',f:'F',a:'#59643f',b:'#2e3424',o:'#1b1e23',r:.75},{n:'Gupf Grat, Rost',t:'mit Schirm und Kamera',f:'F',a:'#b5552b',b:'#e6d6bd',o:'#241a16',r:.6,cam:1},
  {n:'Gupf Schale, Schwarz',t:'glatt, matt',f:'R',a:'#1a1c20',o:'#2c2f35',r:.7},{n:'Gupf Schale, Eisblau',t:'glatt, glänzend',f:'R',a:'#8fb9d6',o:'#1f2a35',r:.22},{n:'Gupf Schale, Signal',t:'glatt, mit Kamera',f:'R',a:'#f26a1b',o:'#1b1e23',r:.4,cam:1},
@@ -89,7 +92,10 @@ const helm=[
  {n:'Gupf Rinne, Eisgrün',t:'Vollhelm mit Kinnbügel',p:379,wo:'Z',f:'E',a:'#7fc7b4',o:'#15181c',r:.5},
  {n:'Gupf Park, Beton',t:'rund und tief, runde Löcher',p:129,wo:'Z',f:'P',a:'#9aa0a6',o:'#1b1e23',r:.85},
  {n:'Gupf Park, Neon',t:'rund und tief, runde Löcher',p:129,wo:'Z',f:'P',a:'#d6ff3e',o:'#17191d',r:.6},
- {n:'Gupf Visier, Nordlicht',t:'viele Fenster, Visier in Grün',p:319,wo:'Z',f:'K',a:'#4a5145',o:'#15181c',r:.7,v:'#128a4a',v2:'#6ef0c0'}];
+ {n:'Gupf Visier, Nordlicht',t:'viele Fenster, Visier in Grün',p:319,wo:'Z',f:'K',a:'#4a5145',o:'#15181c',r:.7,v:'#128a4a',v2:'#6ef0c0'},
+ {n:'Kostüm Einhornkopf',t:'Plüsch über dem Helm, Horn und bunte Mähne',p:120,wo:'A',f:'U',kost:1,a:'#f6f3f4',o:'#f4b3cb',b:'#e6b93f',r:.95}];
+/* Was zu einem Kostuem dazugehoert. satz(W,vor): Kopf und Hufe anziehen, beim Wechsel auf ein anderes Outfit kommen die alten Teile zurueck */
+const SATZ={helm:helm.findIndex(x=>x.f=='U'),handschuh:handschuh.findIndex(x=>x.kost)},SALT={},satz=(W,vor)=>{const an=outfit[W.outfit].satz,war=outfit[vor]?.satz;for(const k in SATZ){if(an){if(W[k]!=SATZ[k]){SALT[k]=W[k];W[k]=SATZ[k]}}else if(war&&W[k]==SATZ[k])W[k]=SALT[k]??0}return W};
 const brille=[
  {n:'Föhnblick Feuer',t:'Rot verspiegelt',g:'#ff5a1f',g2:'#ffc23a',r:'#15181d',b:'#15181d',s:'#f4f1ea'},{n:'Föhnblick Eis',t:'Blau verspiegelt',g:'#1f7dff',g2:'#58e6e0',r:'#eef0f2',b:'#eef0f2',s:'#1d3f77'},
  {n:'Föhnblick Gold',t:'Gold, viel Sonne',g:'#e0a526',g2:'#fff0a0',r:'#15181d',b:'#4a3a18',s:'#ffd873'},{n:'Föhnblick Nordlicht',t:'Grün und Violett',g:'#1fd08a',g2:'#a05cff',r:'#22252b',b:'#5b2f8c',s:'#8ff0c4'},
@@ -134,7 +140,7 @@ const laenge=[{n:'S, 42 cm',k:.92},{n:'M, 46 cm',k:1},{n:'L, 50 cm',k:1.08}];
 /* Zweite Reihe je Bereich und die Teile, die man einzeln einfaerben kann */
 const tuch=[{n:'Unten, Gesicht frei'},{n:'Über Mund und Nase'}],/* Schnitt der Hose, die Form dazu steht in aussehen.js (hose) */hose=[{n:'Schmal'},{n:'Normal'},{n:'Baggy'}],/* Schnitt der Jacke, Formen in aussehen.js (JACKE). 0 nimmt den Schnitt, den das Modell mitbringt */jacke=[{n:'Wie Modell'},{n:'Tailliert'},{n:'Normal'},{n:'Oversized'},{n:'Boxy'},{n:'Anorak'}],ZUSATZ={outfit:{k:'jacke',n:'Jacke',l:jacke,mit:{k:'hose',n:'Hose',l:hose}},brille:{k:'tuch',n:'Halstuch',l:tuch},ski:{k:'dekor',n:'Deckblatt',l:dekor},rucksack:{k:'laenge',n:'Rückenlänge',l:laenge}};
 for(const o of outfit){[o.Ha,o.Hb]=o.H;[o.Fa,o.Fb]=o.F;o.D??=o.B}
-const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4,7,8,10].includes(x.m)?[['B',{2:'Bauch',4:'Linien',7:'Streifen',8:'Karo',10:'Verlauf'}[x.m]||'Schulter']]:[]),...(x.m==2||x.m==7?[['D',x.m==7?'Streifen 2':'Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...('FLB'.includes(x.f)?[['b','Oberteil']]:[]),['o','Polster'],...(x.v?[['v','Visier']]:[])],handschuh:x=>x.Ha?[['Ha','Handrücken'],['Hb','Handfläche'],...(x.b?[['Hc','Bund']]:[]),...(x.b=='s'||x.k?[['Hd',x.k?'Schutz':'Riemen']]:[])]:[],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
+const ZONEN={outfit:x=>[['A',x.m==6?'Hoody':'Jacke'],...([1,2,3,4,7,8,10,11].includes(x.m)?[['B',{11:'Bauch',2:'Bauch',4:'Linien',7:'Streifen',8:'Karo',10:'Verlauf'}[x.m]||'Schulter']]:[]),...(x.m==2||x.m==7?[['D',x.m==7?'Streifen 2':'Brust']]:[]),['P','Hose'],['C','Zipps'],['Ha','Handschuh'],['Hb','Handfläche'],['Fa','Halstuch'],['Fb','Muster']],helm:x=>[['a','Schale'],...('FLBU'.includes(x.f)?[['b',x.f=='U'?'Horn':'Oberteil']]:[]),['o','Polster'],...(x.v?[['v','Visier']]:[])],handschuh:x=>x.Ha?[['Ha','Handrücken'],['Hb','Handfläche'],...(x.b?[['Hc','Bund']]:[]),...(x.b=='s'||x.k?[['Hd',x.k?'Schutz':'Riemen']]:[])]:[],brille:()=>[['g','Glas'],['r','Rahmen'],['b','Band'],['s','Schrift']],rucksack:x=>x.l?[['a','Stoff'],['b','Gurte'],['c','Akzent']]:[],ski:()=>[['a','Deckblatt'],['b','Muster'],['c','Schrift'],['s1','Stock oben'],['s2','Stock unten']]};
 const TEILE={outfit,helm,brille,handschuh,rucksack,ski},STD={outfit:0,helm:0,brille:0,handschuh:0,rucksack:1,ski:1,dekor:0,laenge:1,tuch:0,hose:1,jacke:0},LISTE={...TEILE,dekor,laenge,tuch,hose,jacke};
 /* Schnitt eines Outfits: eigener Wunsch oder der des Modells */const jackeVon=w=>{const o=outfit[w.outfit];return o.m==6?2:w.jacke||o.j||{2:5,3:3,5:4,9:4}[o.m]||2},schnitt=w=>w.hose+10*jackeVon(w)+(rucksack[w.rucksack].l?100:0)+(outfit[w.outfit].m==6?1000:0);
 const pruef=w=>{const o={...STD};for(const k in STD){const x=w?.[k];if(Number.isInteger(x)&&x>=0&&x<LISTE[k].length)o[k]=x}for(let i=0;i<ski.length;i++){const q=w?.m?.[i];if(!q||typeof q!='object')continue;const z={};for(const[k,,a,b]of SKIREG)if(Number.isFinite(q[k]))z[k]=Math.max(a,Math.min(b,Math.round(q[k])));(o.m||={})[i]=z}return o};
@@ -265,6 +271,7 @@ float ka(vec2 p,vec2 m,vec2 h,float r){vec2 q=abs(p-m)-h+r;return length(max(q,0
 /* Zippverschluss: Band, Zaehne, kleine Erhebung */
 void zp(inout vec3 c,float d,float l,vec3 f){c=mix(c,kT,ln(d,.0085));c=mix(c,f*(.75+.25*step(.5,fract(l*170.))),ln(d,.0032));hh_+=.0014*ln(d,.0085)+.0012*ln(d,.003);}
 void naht(float d){hh_-=.0011*ln(d,.0018);}
+#define FELL(k) {float f1_=vn_(p*52.+1.5*vn_(p*23.)),f2_=vn_(p*vec3(190.,190.,90.));hh_+=.0052*f1_+.0020*f2_;k*=.84+.17*f1_+.07*f2_;ro_=.97;}
 float wrd(vec2 u,float a,float b){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;return texture2D(wm,vec2(mix(a,b,u.x),u.y)).r;}
 `;
 const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w),bei=step(.5,vb.w);
@@ -296,6 +303,8 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  /* Rauten gesteppt */{vec2 w=arm>.5?vec2(va.x,va.z):vec2(p.z,p.x),u=vec2(w.x+w.y,w.x-w.y)/.062,q=abs(fract(u)-.5)*2.;float e=max(q.x,q.y);hh_+=.0105*sqrt(max(0.,(1.-q.x*q.x)*(1.-q.y*q.y)))+.0016*vn_(p*60.);c*=mix(1.,.72,smoothstep(.90,1.,e));c=mix(c,kB,jo*.0);ro_=.42;}
  #elif MU==10
  /* Verlauf von der Schulter zum Saum */{float t=smoothstep(.12,-.24,arm>.5?.10-va.x*.62:zs);c=mix(kA,kB,t*t*(3.-2.*t));}
+ #elif MU==11
+ /* Plüsch, am Bauch ein rosa Fleck */{float e=length(vec2(p.x/.125,(zs+.105)/.19))-1.+.05*vn_(p*60.);c=mix(c,kB,(1.-arm)*vo*aa(-e*.1));FELL(c)}
  #elif MU==6
  {ro_=.96;float s=arm>.5?va.x:zs;hh_+=.0003*sin(s*1500.)*clamp(1.4-fwidth(s)*900.,0.,1.);hh_+=.002*vn_(p*70.);c*=.94+.08*vn_(p*160.);
   float ob=.02+.0*x,la=vo>.5?aa(min(ob-zs+.01,.118-x+max(0.,(-.03-zs))*1.2)):aa(-.05-zs-x*.35);la=max(la,aa(-.115-zs))*(1.-arm);
@@ -305,7 +314,9 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
    if(vo>.5){float b=ka(vec2(x,zs),vec2(.082,.012),vec2(.017,.012),.003);c=mix(c,vec3(.75),aa(-b));hh_+=.003*aa(-b);}}}
  #endif
  float ja=(1.-hose);
- #if MU!=6
+ #if MU==11
+ if(arm<.5&&vo>.5){zp(c,p.x,p.z,kC);}
+ #elif MU!=6
  if(arm<.5&&vo>.5){/* Front: Hauptzipp mit Leiste, Brusttasche, Einschubtaschen, Saum */
   float hz=1.;if(js>4.5){/* Anorak: kurzer Zipp und Kaengurutasche mit Patte */hz=step(.0,zs);float e=ka(vec2(p.x,zs),vec2(0.,-.1),vec2(.13,.075),.02);naht(e);hh_+=.0022*aa(-e);c=mix(c,c*1.06,aa(-e));float d=ka(vec2(p.x,zs),vec2(0.,-.042),vec2(.132,.018),.004);c=mix(c,kC,ln(d,.0016));hh_+=.002*aa(-d);}
   zp(c,p.x+(1.-hz)*9.,p.z,kC);naht(x-.021+(1.-hz)*9.);hh_+=.0022*aa(.021-x)*hz;
@@ -341,6 +352,9 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
   }else{float e=.62-vb.x+.05*sin(vb.z*14.);h=mix(h,h*.55,aa(-e));naht(e);}
   if(vb.z>0.){naht(vb.x-.385+vb.y*vb.y*6.);naht(vb.x-.52-vb.y*vb.y*6.);}
  }
+ #if MU==11
+ h=kP;hh_=0.;FELL(h)
+ #endif
  c=mix(c,h,hose);hh_=mix(hs,hh_,hose);
  /* Kragen, Buendchen, Gamaschen, Gurte des Rucksacks */
  {float rg=(1.-arm)*(1.-bei)*(1.-rock),kg=rg*aa(hals-.052),bu=0.;vec3 k=kT;
@@ -367,7 +381,7 @@ const GEW_M=`{vec3 p=vp_,n=vq_;float x=abs(p.x),vo=step(0.,n.y),arm=step(.5,va.w
  diffuseColor.rgb=c;}
 `;
 function gewandMat(O,R,sa,j=2){const F=x=>({value:new THREE.Color(x)}),m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.8,side:THREE.DoubleSide});m.defines.MU=O.m;
- return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.024*smoothstep(.24,.10,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},js:{value:j},/* Hoehe des Saums hinten, 5 cm darueber wird die Hose nicht mehr gezeichnet */js_h:{value:[0,.245,.285,.33,.155,.30][j]},wm:{value:marke()}}})}
+ return belegt(m,null,{art:'gewand'+O.m,haut:'vz=zone;va=ga;vb=gl;vh=ho;\n#if MU==6\nif(zone.w>0.)transformed=vec3(0.,-.12,1.);\n#else\nif(zone.w<0.)transformed-=normal*.024*smoothstep(.24,.10,gl.x)*smoothstep(.15,.5,gl.w)*smoothstep(-.09,.0,gl.z);else transformed+=normal*.007*gl.x;\n#endif\nvs_=dot(re,sa_);transformed+=normal*wt*mix(.6,1.,gl.w)*(1.-.7*ga.w)*step(.16,position.z);',vk:GEW_V,fk:GEW_F,fm:GEW_M,dick:1.25,u:{sa_:sa,wt:{value:O.m==5?.005:O.m==11?.007:0},kA:F(O.A),kB:F(O.B),kD:F(O.D||O.B),kP:F(O.P),kC:F(O.C),kT:F(O.T),kG:F(R.b||'#1b1e23'),ru:{value:R.l?1:0},js:{value:j},/* Hoehe des Saums hinten, 5 cm darueber wird die Hose nicht mehr gezeichnet */js_h:{value:[0,.245,.285,.33,.155,.30][j]},wm:{value:marke()}}})}
 /* ---------- Kragen und Kapuze ----------
    Beide stehen im Rahmen des Halses: K0 Halsansatz, KA Richtung zum Kopf, KV nach vorne */
 const KA=[0,.304,.953],KV=[0,.953,-.304],K0=[0,.132,1.425],amHals=(w,rx,ry,h,y0=.014)=>add(K0,add([Math.sin(w)*rx,0,0],add(mul(KV,y0+Math.cos(w)*ry),mul(KA,h))));
@@ -439,8 +453,22 @@ const airGeo=()=>merke('air',()=>{const K=new THREE.CatmullRomCurve3([[-.27,-.05
 /* ---------- Kopf ---------- */
 const HO=[0,-.012,.022];/* Mitte des Helms */
 const bandGeo=f=>merke('band'+f,()=>{const g=WARE.helm(f),e1=nrm([0,-1,.02]),e2=[1,0,0];return band(g,HO,e1,e2,-2.02,2.02,.04,.0022,64,0,3)});
-const helmTeile=H=>eines('helmt',[H.f,H.cam,H.o,!!H.v].join(),()=>{const G=new Netz(),g=WARE.helm(H.f,H.v),an=(form,f,ri,h=.004)=>{const t=strahl(g,HO,nrm(ri));if(!t)return;const n=nrm(ri),Z=nrm(sub([0,0,1],mul(n,n[2]))),X=crs(Z,n),p=add(t.p,mul(n,h)),M=new THREE.Matrix4();M.set(X[0],n[0],Z[0],p[0],X[1],n[1],Z[1],p[1],X[2],n[2],Z[2],p[2],0,0,0,1);G.g(form,f,M)};
+/* ---------- Einhorn: Horn, Ohren, Maehne und Schweif. Straehnen sind Roehren, die spitz zulaufen ---------- */
+const EINHORN=(()=>{const BUNT=['#ff86b2','#ffb277','#ffe27e','#93e6b2','#86c8ff','#bda4ff'],V=q=>new THREE.Vector3(...q);
+ /* Straehne durch die Punkte L, r(t) Dicke, flach quetscht sie in Richtung n */
+ const strang=(G,L,r,f,N=16,M_=7,fl=1)=>{const M=M_>6?10:6;const k=new THREE.CatmullRomCurve3(L.map(V)),F=k.computeFrenetFrames(N,false),p=[],I=[];for(let i=0;i<=N;i++){const t=i/N,c=k.getPointAt(t),R1=r(t);for(let j=0;j<M;j++){/* Rillen laengs: gebuendelte Haare */const R=R1*(M>6?j%2?.80:1.12:1),w=j/M*2*PI+(M>6?t*1.3:0),a=Math.cos(w)*R,b=Math.sin(w)*R*fl,x=F.normals[i],y=F.binormals[i];p.push(c.x+x.x*a+y.x*b,c.y+x.y*a+y.y*b,c.z+x.z*a+y.z*b)}}for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;I.push(a,b,a+M,b,b+M,a+M)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();G.g(g,f)},
+ dick=(a,b=.0012)=>t=>mix(a,b,t*t)*Math.min(1,.45+t*5);
+ return{/* Plüsch fuer die Kapuze */pelz:(u,c)=>belegt(new THREE.MeshStandardMaterial({color:c,roughness:.97}),u,{art:'pelz',fm:'{float f1_=vn_(vp_*58.+1.5*vn_(vp_*25.)),f2_=vn_(vp_*210.);hh_+=.0052*f1_+.0018*f2_;diffuseColor.rgb*=.84+.17*f1_+.07*f2_;}'}),kopf(G,auf,H){const ri=(e,a)=>{/* e Winkel ueber den Scheitel: 0 vorne, 90 oben, 180 hinten; a seitlich */const E=e*PI/180,A=a*PI/180;return[Math.sin(A),Math.cos(E)*Math.cos(A),Math.sin(E)*Math.cos(A)]},an=(e,a,h)=>{const d=ri(e,a),t=auf(d);return add(t?t.p:mul(d,.13),mul(nrm(d),h))};
+  /* Horn mit gedrehten Rillen */{const d=ri(56,0),p0=an(56,0,-.008),Z=nrm(add(d,[0,.10,.16])),X=[1,0,0],Y=crs(Z,X),N=90,M=26,p=[],I=[];for(let i=0;i<=N;i++){const t=i/N,R0=mix(.0255,.0016,t**.93);for(let j=0;j<M;j++){const w=j/M*2*PI,q=Math.abs(Math.sin((w+t*26)*.5)),R=R0*(.70+.34*Math.sqrt(q)),h=t*.205;p.push(...[0,1,2].map(k=>p0[k]+Z[k]*h+(X[k]*Math.cos(w)+Y[k]*Math.sin(w))*R))}}for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M;I.push(a,b,a+M,b,b+M,a+M)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();G.g(g,H.b||'#e6b93f')}
+  /* Ohren: aussen Plüsch, innen rosa */for(const s of[-1,1]){const p=an(80,s*43,-.006),Z=nrm([s*.42,-.04,1]),Yv=nrm(sub([s*.35,1,0],mul(Z,dot([s*.35,1,0],Z)))),X=crs(Yv,Z),M=new THREE.Matrix4();M.set(X[0],Yv[0],Z[0],p[0],X[1],Yv[1],Z[1],p[1],X[2],Yv[2],Z[2],p[2],0,0,0,1);const blatt=(b,d,h,y)=>{const g=new THREE.SphereGeometry(1,20,16),P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i),u=(z+1)/2,w=Math.pow(Math.max(0,1-u),.55)*.75+.25*(1-u);P.setXYZ(i,P.getX(i)*b*(.55+.75*w),P.getY(i)*d+y-.006*P.getX(i)*P.getX(i),u*h)}g.computeVertexNormals();return g};G.g(blatt(.030,.011,.092,0),H.a,M);G.g(blatt(.019,.006,.072,.0085),H.o,M)}
+  /* Maehne: vom Schopf vor dem Horn bis in den Nacken, abwechselnd links und rechts */const N=15;for(let i=0;i<N;i++){const t=i/(N-1),e=mix(72,214,t),s=i%2?1:-1,f=BUNT[i%6],la=mix(.9,1.15,sm(.3,1,t));for(const[q,w]of[[s,1],[-s,.62]]){const L=[an(e-3,-q*3,.004),an(e,q*7*w,.022),an(e+6,q*22*w*la,.020),an(e+14,q*36*w*la,.012)];const z=L.at(-1);if(t>.62)L.splice(3,1,add(L[2],[q*.014,-.010,-.026]),add(L[2],[q*.016,-.016,-.062-.02*t]),add(L[2],[q*.006,-.014,-.088-.045*t]));else L.push(an(e+23,q*(47*w*la),.008));strang(G,L,dick(.0205,.0028),w<1?BUNT[(i+3)%6]:f,18,7,.72)}}
+  /* Schopf ueber der Stirn */for(const[a0,a1,f,e1]of[[-3,-15,0,30],[3,13,3,33],[0,-27,4,40],[1,25,1,41],[0,-2,5,36]])strang(G,[an(74,a0,.004),an(64,a0*2+Math.sign(a1)*9,.020),an(52,a1*.95,.021),an(e1,a1,.011)],dick(.0165,.0024),BUNT[f],16,7,.7);
+  /* geschlossene Augen mit Wimpern */for(const s of[-1,1]){const P=[];for(let i=0;i<=8;i++){const u=i/8*2-1;P.push(an(30+6.5*u*u,s*(38+10*u),.0045))}strang(G,P,t=>.0024,'#3a2a33',18,6);for(const u of[-.15,.35,.85])strang(G,[an(30+6.5*u*u,s*(38+10*u),.0045),an(27.4+6.5*u*u,s*(39+12*u),.0065),an(25+6.5*u*u,s*(40.5+14*u),.0075)],t=>.0019*(1-.6*t),'#3a2a33',5,5)}},
+ /* Schweif im Rahmen des Beckens: x rechts, y vorne, z hinauf */schweif:()=>merke('schweif',()=>{const G=new Netz(),n=13;for(let i=0;i<n;i++){const w=i/n*2*PI*1.62,r=i?.011+.016*((i*7)%5)/4:0,x=Math.cos(w)*r,z=Math.sin(w)*r,la=.86+.16*((i*5)%7)/6,o=(i%2?1:-1)*.012;strang(G,[[x*.35,-.095,.030+z*.35],[x*.8,-.165,.062+z*.7],[x*1.9+o,-.245,.030+z*1.3],[x*2.9-o,-.292,-.085+z*1.6],[x*3.2+o,-.290,-.225*la+z],[x*2.5-o*2,-.262,-.355*la],[x*1.3+o*2,-.290,-.470*la]],t=>mix(.0125,.0235,Math.sin(Math.min(1,t*1.5)*PI/2))*Math.sqrt(Math.max(.012,1-t**3)),BUNT[i%6],26,8)}return G.fertig()}),
+ /* er schwingt nach, vorne fest und hinten frei */stoff:(u,t)=>belegt(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62}),u,{art:'schweif',vk:'uniform float wz_;\n',vm:'{float a_=clamp((-.09-position.y)*3.+max(0.,.03-position.z)*1.9,0.,1.4);transformed.x+=a_*a_*(.045*sin(wz_*4.1-position.z*6.)+.018*sin(wz_*7.3));transformed.y-=a_*a_*(.022+.022*sin(wz_*3.2+1.));}',u:{wz_:t}})}})();
+const helmTeile=H=>eines('helmt',[H.f,H.cam,H.o,!!H.v,...(H.f=='U'?[H.a,H.b]:[])].join(),()=>{const G=new Netz(),g=WARE.helm(H.f,H.v),an=(form,f,ri,h=.004)=>{const t=strahl(g,HO,nrm(ri));if(!t)return;const n=nrm(ri),Z=nrm(sub([0,0,1],mul(n,n[2]))),X=crs(Z,n),p=add(t.p,mul(n,h)),M=new THREE.Matrix4();M.set(X[0],n[0],Z[0],p[0],X[1],n[1],Z[1],p[1],X[2],n[2],Z[2],p[2],0,0,0,1);G.g(form,f,M)};
  /* Haltespange fuer das Band der Brille */if(!H.v)an(kissen(.024,.007,.052,.003,3),H.o,[0,-1,.03],.0045);
+ if(H.f=='U')EINHORN.kopf(G,r=>strahl(g,HO,nrm(r)),H);
  if(H.cam){an(kissen(.03,.012,.03,.004,3),'#16181c',[0,.42,.9],.006);const t=strahl(g,HO,nrm([0,.42,.9])),q=add(t.p,mul(nrm([0,.42,.9]),.034));G.g(kissen(.062,.032,.044,.006,3),'#24272c',lage(q[0],q[1],q[2]));G.g(zyl(.0145,.01,20).rotateX(PI/2),'#0b0c0e',lage(q[0]+.014,q[1]+.019,q[2]+.006));G.g(zyl(.009,.002,16).rotateX(PI/2),'#3d5a86',lage(q[0]+.014,q[1]+.0246,q[2]+.006));G.g(kissen(.006,.003,.004,.001,2),'#ff3a2a',lage(q[0]-.02,q[1]+.0165,q[2]+.012))}
  return G.fertig()});
 const HELM_F=`uniform vec3 kO,kA,kZ;uniform float bl;varying vec4 vz;
@@ -455,9 +483,12 @@ const HELM_M=`{vec3 p=vp_;float o=aa(vz.z);vec3 c=mix(mix(kA,kZ,aa(vz.y)),kO,o);
  {float g=vn_(p*420.)*.6+vn_(p*900.)*.4;hh_+=.0003*g*(1.-o);c*=.80+.34*vn_(p*34.)*(1.-o)+.10*g;}
  #endif
 
+ #ifdef PLUESCH
+ {float f1_=vn_(p*70.+1.5*vn_(p*31.)),f2_=vn_(p*230.);hh_+=.0042*f1_+.0016*f2_;c*=.84+.17*f1_+.07*f2_;}
+ #endif
  diffuseColor.rgb=c;}
 `;
-function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=x=>({value:new THREE.Color(x)});m.defines.BAUF=H.f=='F'?1:0;if(H.f=='L')m.defines.LOCH=1;if(H.f=='O')m.defines.LEDER=1;return belegt(m,u,{art:'helm'+('FR'.includes(H.f)?H.f:'W'),vk:'attribute vec4 zone;varying vec4 vz;\n',vm:'vz=zone;',fk:HELM_F,fm:HELM_M,u:{kO:F(H.o),kA:F(H.a),kZ:F(H.b||H.a),bl:{value:H.r}}})}
+function helmMat(H,u){const m=new THREE.MeshStandardMaterial({roughness:H.r}),F=x=>({value:new THREE.Color(x)});m.defines.BAUF=H.f=='F'?1:0;if(H.f=='L')m.defines.LOCH=1;if(H.f=='O')m.defines.LEDER=1;if(H.f=='U')m.defines.PLUESCH=1;return belegt(m,u,{art:'helm'+('FR'.includes(H.f)?H.f:'W'),vk:'attribute vec4 zone;varying vec4 vz;\n',vm:'vz=zone;',fk:HELM_F,fm:HELM_M,u:{kO:F(H.o),kA:F(H.a),kZ:F(H.f=='U'?H.a:H.b||H.a),bl:{value:H.r}}})}
 /* Verspiegeltes Glas: es spiegelt Himmel, eine Bergkette und den Schnee; die Farbe kippt mit dem Blickwinkel */
 function glasMat(b,u){const m=new THREE.MeshStandardMaterial({color:'#000',roughness:.12,metalness:.2}),F=x=>({value:new THREE.Color(x)});return belegt(m,u,{art:'glas',dick:.35,u:{g1:F(b.g),g2:F(b.g2)},fk:'uniform vec3 g1,g2;\n',vm:'',fm:''},m).onBeforeCompile&&(()=>{const v=m.onBeforeCompile;m.onBeforeCompile=(s,re)=>{v.call(m,s,re);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {vec3 V=normalize(vViewPosition);float f=1.-clamp(dot(normal,V),0.,1.);vec3 r=normalize((vec4(reflect(-V,normal),0.)*viewMatrix).xyz);float w=atan(r.x,r.y)*2.4,gr=.05+.09*vn_(vec3(w*1.7,3.,1.))+.05*vn_(vec3(w*5.,8.,2.));
@@ -497,4 +528,4 @@ const schnallen=(teil,s)=>merke('schn'+teil+s,()=>{const G=new Netz(),g=koerperG
 const teller=()=>merke('teller',()=>{const G=new Netz(),g=new THREE.TorusGeometry(.05,.0055,8,28);g.rotateX(PI/2);G.g(g,'#16181c');for(let i=0;i<6;i++){const a=i*PI/3;G.g(rohr([[0,.008,0],[Math.cos(a)*.028,.004,Math.sin(a)*.028],[Math.cos(a)*.05,0,Math.sin(a)*.05]],.0042,6,5),'#16181c')}const n=new THREE.CylinderGeometry(.011,.013,.03,12);G.g(n,'#16181c',lage(0,.006,0));return G.fertig()});
 /* alles, was der Fahrer zum ersten Mal braucht, einzeln vorweg rechnen. W: Ausruestung */
 const vor_=function*(W,farben){yield*gewandNetze_();const R=farbig('rucksack',W,farben),k=LISTE.laenge[W.laenge].k;kapuze(R.l?1:0);yield;kragen(farbig('outfit',W,farben));yield;if(R.l){RUECK();yield;packGeo(R,k);yield;gurtGeo(R,k);yield;huefteGeo(R);yield}{const H=TEILE.helm[W.helm],h=TEILE.handschuh[W.handschuh];if(H.v){WARE.helm(H.f,H.v);WARE.visier()}else bandGeo(H.f);yield;if(h.b||h.m||h.k){WARE.hand(h.b||'',h.m||0,h.k||0);yield}}skiNetz(skiVon(W));yield};
-return{vor_,TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,schnitt,jackeVon,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,tuchF,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();
+return{EINHORN,SATZ,satz,vor_,TEILE,LISTE,ZUSATZ,ZONEN,STD,pruef,FK,FARB,farbig,SKIREG,schnitt,jackeVon,werk,skiMass,skiVon,skiWerte,bug,skiAn,setzSki:S=>SKIF=S,packRahmen,belegt,gewandGeo,gewandMat,kapuze,kragen,haengt,tuchF,packGeo,gurtGeo,huefteGeo,airGeo,bandGeo,helmTeile,helmMat,glasMat,deck,skiNetz,bindung,schnallen,teller,schild,flaecheT,schrift,zacke,marke}})();

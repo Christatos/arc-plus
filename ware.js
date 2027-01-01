@@ -21,6 +21,7 @@ const F={
  /* Rippe: helle Platte mit Querschlitzen */B:{b:(l,s)=>kiste(l,s*(1+.0*l)+max(0,-l)*.10,[.012,0],[.076,.040],.022)*300,d:(l,s)=>{let d=-1;for(let i=0;i<6;i++){const x=.070-i*.0225;d=max(d,pille(l,s,[x-.004,0],[x+.002,.027-.0012*i],.0036))}return d},h:(l,s)=>.0024*sm(-.002,.002,kiste(l,s+max(0,-l)*.10,[.012,0],[.076,.040],.022))},
  /* Park: rund und tief, runde Loecher, Wulst am Rand */P:{rund:.55,u:-50,d:(l,s)=>{let d=-1;for(const[x,y]of[[.050,.022],[.012,.022],[-.026,.022],[.031,.060],[-.007,.060]])d=max(d,.0066-Math.hypot(l-x,s-y));return d},wulst:1,hart:1},
  /* Glatt: zwei schmale Schlitze, traegt meist ein Visier */V:{d:(l,s)=>max(pille(l,s,[.046,.034],[-.010,.044],.0040,.0026),pille(l,s,[-.040,.034],[-.086,.030],.0026,.0044)),h:(l,s,a,e)=>.0032*sm(.014,.002,Math.abs(s-.020-.10*max(0,.06-l)*.2))*sm(-.13,-.06,l)},
+ /* Einhorn: glatte Schale als Unterbau fuer den Plüsch, Horn und Maehne stehen in ausruestung.js */U:{},
  /* Sturzhaube aus Leder: genaehte Wuelste */O:{u:-48,h:(l,s,a,e)=>e>-6?.0068*Math.sqrt(Math.abs(Math.sin(s/.0265*Math.PI)))*sm(-6,8,e)*sm(.120,.108,s):0,naht:1,hart:1},
  /* Vollvisier fuer steile Rinnen: Schale von R mit Kinnbuegel */E:{u:-46,d:(l,s)=>max(pille(l,s,[.070,.030],[.030,.040],.0055,.0040),pille(l,s,[.016,.062],[-.026,.070],.0050,.0036),pille(l,s,[-.030,.024],[-.080,.028],.0040,.0055)),h:(l,s)=>.0040*sm(.020,.006,s),kinn:1,sch:.013,hart:1}};
 const HN={},fest=g=>{g.bleibt=true;g.dispose=()=>{};return g},

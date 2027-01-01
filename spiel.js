@@ -281,7 +281,7 @@ const UMK={an:false,k:'outfit',dr:0,t:0,d:3,z:1,sz:0,/* Freerider oder Rennfahre
  auf(){if(erstLaden(()=>this.auf()))return;if(!this.NAMEN[this.k])this.k='outfit';this.an=true;this.dr=0;this.t=0;$('wahlen').hidden=true;$('umk').hidden=false;$('los').hidden=true;$('hilfe').hidden=true;$('quelle').hidden=true;$('kopf').textContent='Ausrüstung';$('tafel').scrollTop=0;this.zone=null;feinheit();this.bau();window.HAUS?.zeig()},
  zu(){if(!this.an)return;this.an=false;SP.fig.airbag(false);$('umk').hidden=true;$('los').hidden=false;$('hilfe').hidden=false;zustand('menu');wahl();feinheit()},
  /* Gewicht und Wirkung aufs Fahren, Mitte der Balken ist der ausgewogene Fahrer */wirk(){const w=RENN.wirkung(RENN.w.k),B=[(w.wend-1)*150,(1/w.luft-1)*170,(w.ruhe-1)*260,(w.schub-1)*170];$('kilo').textContent=Math.round(RENN.masse(RENN.w.k))+' kg';$('wirk').querySelectorAll('i>i').forEach((e,i)=>e.style.width=cl(50+B[i],4,100)+'%')},
- nimm(k,i){const n=this.C.TEILE[k].length;this.W[k]=(i+n)%n;if(k=='bau')RENN.w.k={...RENN.TEILE.bau[RENN.w.bau].w};this.merk();this.neu()},
+ nimm(k,i){const n=this.C.TEILE[k].length,vor=this.W.outfit;this.W[k]=(i+n)%n;if(!this.R&&k=='outfit')AUSR.satz(this.W,vor);if(k=='bau')RENN.w.k={...RENN.TEILE.bau[RENN.w.bau].w};this.merk();this.neu()},
  reiter(k){this.k=k;this.zone=null;this.dr=0;SP.fig.airbag(false);this.bau()},
  pad(){const K=Object.keys(this.NAMEN),i=K.indexOf(this.k);if(PJ.auf||PJ.ab)this.reiter(K[(i+(PJ.ab?1:K.length-1))%K.length]);if(PJ.li||PJ.re||PJ.l1||PJ.r1)this.nimm(this.k,this.W[this.k]+(PJ.re||PJ.r1?1:-1));if(PJ.quadrat&&this.k=='rucksack'){SP.fig.airbag();this.zeig()}if(PJ.kreis||PJ.kreuz)this.zu()},
  /* der Fahrer steht im freien Teil des Bildes, auf der Sonnenseite; ziehen dreht ihn */
