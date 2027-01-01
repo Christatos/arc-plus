@@ -50,6 +50,8 @@ const GR={
  doppel:{b:[-0.06,0,-0.04,0,0,0.44],h:P([-0.16,0.01,0.86],[81,47,3,0],[86,69,4,0],[26,-10,0,0],[-.1,.2,-.5],[.1,.2,-.5]),z:[{k:'v',y:.20,s:1},{k:'h',y:-.14,s:1}]},
  shiftyL:{b:[0,0,-1.05,0,0,.16],h:P([-.03,0,.90],[62,12,0,0],[84,12,0,0],[14,4,0,0],[-.40,.10,.02],[.40,.12,.02]),z:[]},
  shiftyR:{b:[0,0,1.05,0,0,.16],h:P([-.03,0,.90],[92,12,0,0],[50,14,0,0],[14,4,0,0],[-.40,.10,.02],[.40,.12,.02]),z:[]}};
+/* eine ganze Haltung fuer Switch: Becken, Brust und Kopf drehen um die Zehenrichtung zur anderen Seite. nur: bloss der Kopf */
+const sw=(Q,m,nur)=>{if(m<.02)return Q;Q=Q.slice();if(!nur)for(const i of[3,7])Q[i]=mix(Q[i],180-Q[i],m);Q[11]=mix(Q[11],mix(180-Q[11],166,.5),m);return Q};
 /* aus den 35 Zahlen die 47 des Fahrers */
 const q3=(gier,nick,neig,seit)=>qm(qa([0,1,0],neig*D),qm(qa([1,0,0],-seit*D),qm(qa([0,0,1],-gier*D),qa([1,0,0],-nick*D))));
 function zuH(p){const h=new Array(47).fill(0);h[0]=p[0];h[1]=p[1];h[2]=p[2];for(let j=0;j<3;j++){const q=q3(p[3+4*j],p[4+4*j],p[5+4*j],p[6+4*j]);for(let i=0;i<4;i++)h[3+4*j+i]=q[i]}
@@ -65,7 +67,7 @@ function gelenkeB(h,o){const{M,c,S,tz}=o,Y=colm(M,1),V=tz>0?'L':'R',Rp=toM([h[3]
  for(let it=0;it<10;it++)for(const k of'LR'){const x=sub(F[k].ank,hu(k)),l=len(x),g=l>Lx?l-Lx:l<mi_?l-mi_:0;if(g)Q=add(Q,mul(x,g/l))}
  const hip={L:hu('L'),R:hu('R')},h2=h.slice(),fuss={};h2[0]=Q[0];h2[1]=Q[1];h2[2]=Q[2];for(const k of'LR'){const i=k=='L'?15:18;h2[i]=hip[k][0];h2[i+1]=hip[k][1]+.06;h2[i+2]=0;fuss[k]=hip[k][2]-.80-KP.SOLE}for(let i=23;i<29;i++)h2[i]=i%3==0?1:0;h2[23]=h2[26]=0;h2[24]=h2[27]=1;h2[25]=h2[28]=0;
  const g=gelenke(h2,{feder:0,H:0,fuss,hs:o.hs,hm:o.hm,ho:o.ho||{L:1,R:1},frei:o.frei});g.hip=hip;g.leg={};for(const k of'LR'){const f=F[k];g.leg[k]={...f,kn:ik(hip[k],f.ank,KP.LTH,KP.LSH,f.po,.988)[0]}}return g}
-return{G,GR,P,mm,mp,rahmen,zuH,gelenkeB,fussB,D}})();
+return{G,GR,P,sw,mm,mp,rahmen,zuH,gelenkeB,fussB,D}})();
 {const D=Math.PI/180,G=BH.G,mp=BH.mp,ST={am:{pz:0,by:0,ar:0},fr:{pz:-.01,by:-3,ar:.5},fs:{pz:.012,by:6,ar:1},rc:{pz:0,by:0,ar:0}};
 const H_=(x,y,T)=>{if(T.eben)return T.hoehe(x,y);try{return netzH(x,y)}catch(e){return T.hoehe(x,y)}};
 /* Die Haltung am Schnee aus der Fahrt: t Lage zur Zehenseite, ka Kante zur Zehenseite, ze Richtung der Fahrt gegen das Board, alles im Rahmen fuer Regular */
@@ -81,9 +83,9 @@ Brett.prototype.pose=function(dt,Z){const S=this.S,tz=this.tz,v=this.tempo(),rc=
  /* Oberkoerper fuehrt in den Schwung, der Blick ist schon beim naechsten */const om=cl(this.omY*tz,-2.4,2.4)*(1-b.br);b.om+=(om-b.om)*we(.11);p[7]+=b.om*(rc?7:10);p[11]+=b.om*(rc?16:21)+cl(this.lx*tz,-1,1)*14*sm(1,5,v)*(1-m);
  p[3]-=sst.by*(1-m*2);p[7]-=sst.by*.6*(1-m*2);p[2]+=sst.pz*(1-a);if(sst.ar==1){/* Freestyle: Arme locker und tiefer */p[17]-=.05*(1-a);p[20]-=.07*(1-a);p[18]+=.03}else if(sst.ar==.5){/* Freeride: die hintere Hand laeuft ruhig hinterher */p[19]-=.08;p[18]+=.03}
  /* Gewicht zwischen den Fuessen */p[1]+=(this.vo-.5)*.42;p[6]+=(this.vo-.5)*14;p[10]+=(this.vo-.5)*10;
- if(this.H>.01)p=mp(p,G.hocke,this.H*(1-a*.55)*(1-m*.6)).slice();
+ if(this.H>.01)p=mp(p,BH.sw(G.hocke,m),this.H*(1-a*.55)*(1-m*.6)).slice();
  /* Presse: Koerper ueber das Ende schieben, das andere Bein streckt sich */{const x=this.pr;if(Math.abs(x)>.01){const q=Math.abs(x);p[1]+=.24*x;p[2]-=.06*q;p[6]+=-8*x;p[10]+=-6*x;p[4]+=5*q;p[15]-=.06*q;p[18]+=.06*q;p[17]+=.12*q;p[20]+=.12*q;p[33]+=.06*q;p[34]-=.06*q;p[7]+=cl(this.omY*tz,-4,4)*7*q}}
- /* Laden und Ausholen */b.la+=((this.laden?(.35+.65*this.lad)*mix(.15,1,this.nach??1):0)-b.la)*we(this.laden?.075:this.auf_>0?.16:.03);if(b.la>.01)p=mp(p,G.laden,b.la*(1-.35*a)).slice();b.wi+=((this.laden?this.wind*tz:0)-b.wi)*we(this.laden?.10:.05);if(Math.abs(b.wi)>.01){p[3]-=9*b.wi;p[7]-=40*b.wi;p[11]-=9*b.wi;/* die Arme holen mit aus */p[15]-=.05*b.wi;p[18]-=.05*b.wi;p[16]-=.08*b.wi;p[19]+=.08*b.wi}
+ /* Laden und Ausholen */b.la+=((this.laden?(.35+.65*this.lad)*mix(.15,1,this.nach??1):0)-b.la)*we(this.laden?.075:this.auf_>0?.16:.03);if(b.la>.01)p=mp(p,BH.sw(G.laden,m),b.la*(1-.35*a)).slice();b.wi+=((this.laden?this.wind*tz:0)-b.wi)*we(this.laden?.10:.05);if(Math.abs(b.wi)>.01){p[3]-=9*b.wi;p[7]-=40*b.wi;p[11]-=9*b.wi;/* die Arme holen mit aus */p[15]-=.05*b.wi;p[18]-=.05*b.wi;p[16]-=.08*b.wi;p[19]+=.08*b.wi}
  /* zuerst streckt sich das Bein, auf dem er abspringt: Ollie ueber das Tail, Nollie ueber die Nose */{const x=this.pop>0&&!(this.air&&!this.schiene)?sm(0,.08,this.pop):0;b.po+=(x-b.po)*we(.02);if(b.po>.01){p[1]-=.14*b.po*this.d*(this.stX===undefined?1:1);p[2]+=.10*b.po;p[4]-=12*b.po;p[8]-=16*b.po}}
  return p};
 /* Hoppeln: aufs Tail zuruecklehnen, die Nose kommt hoch, vom gebogenen Tail nach vorne abspringen, auf der Nose landen und durchfedern. s ist das Ende, das vorausfaehrt */
@@ -100,24 +102,28 @@ Brett.prototype.bild=function(dt=0){if(this.sturz>0&&this.pu)return this.bildS(d
  const ze=wick(-this.gw)*tz,ly=f[2]/u[2],lu0=b.lu;b.lu+=((air_?1:0)-b.lu)*we(air_?.06:.045);const lu=b.lu;
  const t=(this.nei+(air_||this.steht?0:cl(this.dn,-8,8)*(this.vt||0)))*tz,Z={t,ze,ly};let P=this.pose(dt,Z).slice();
  /* Landung: wie eine gedaempfte Feder, der Oberkoerper kommt einen Moment spaeter */
- let ld=0;if(this.ld&&!air_){const l=this.ld,W=l.w||0,en=1.3+.5*W;l.t+=dt;for(let q=dt;q>1e-6;q-=.01){const d=Math.min(q,.01);if(l.xv<0&&l.x>0)l.auf=Math.min(1,l.auf+d*6);const o=l.om*mix(1,.5,l.auf),z=mix(.62,.84,l.auf);l.xv+=(-o*o*l.x-2*z*o*l.xv)*d;l.x+=l.xv*d;l.y+=(l.x-l.y)*Math.min(1,d/.055)}ld=cl(l.x,-.25,1.1)*(1-sm(.6,en,l.t));const y=cl(l.y,-.25,1.1)*(1-sm(.6,en,l.t));if(ld>0){const q=mp0(P,G.land,ld);for(let i=0;i<35;i++)P[i]=i<7||i>32?q[i]:mix(P[i],G.land[i],Math.max(0,y))}else P[2]-=.10*ld;if(l.t>en)this.ld=null}
+ let ld=0;if(this.ld&&!air_){const l=this.ld,W=l.w||0,en=1.3+.5*W;l.t+=dt;for(let q=dt;q>1e-6;q-=.01){const d=Math.min(q,.01);if(l.xv<0&&l.x>0)l.auf=Math.min(1,l.auf+d*6);const o=l.om*mix(1,.5,l.auf),z=mix(.62,.84,l.auf);l.xv+=(-o*o*l.x-2*z*o*l.xv)*d;l.x+=l.xv*d;l.y+=(l.x-l.y)*Math.min(1,d/.055)}ld=cl(l.x,-.25,1.1)*(1-sm(.6,en,l.t));const y=cl(l.y,-.25,1.1)*(1-sm(.6,en,l.t));if(ld>0){const GL=BH.sw(G.land,(1-b.s)/2),q=mp0(P,GL,ld);for(let i=0;i<35;i++)P[i]=i<7||i>32?q[i]:mix(P[i],GL[i],Math.max(0,y))}else P[2]-=.10*ld;if(l.t>en)this.ld=null}
  /* Hoehe ueber dem Schnee: Federung */P[2]+=cl(this.feder||0,-.12,.10)*(1-lu);
  /* ---- Board: Kante, Neigung, Hoehe ---- */
  const ka=this.kap;let M,cen=[0,0,0],kap=ka,pi=0,gi=0,bg=0;const L2=S.F.ek/2;
  if(air_||lu>.98&&air_){const z=this.ta<.10?0:this.bis<.30?.10:this.art=='aktiv'?mix(.35,1,sm(.5,1.2,this.ta+this.bis)):.45*sm(.3,1,this.ta+this.bis);b.kn+=(z-b.kn)*we(z>b.kn?.12:.085)}else b.kn*=1-we(.04);
  {const sa=Math.min(1,(this.wq||0)/5),dr=Math.min(1,Math.abs(this.wt||0)/6),act=Math.max(dr,sa),Fl=G.flug.slice();b.kn=Math.max(b.kn,air_?.9*sa*sm(.1,.3,this.ta):0);if(lu>.003){const kn=b.kn;let Q=mp(Fl,G.dreh,Math.min(1,act)*.85).slice();Q[2]=mix(.955,.885,kn);Q[4]+=12*kn+16*sa;Q[8]+=8*kn+26*sa;Q[12]+=6*sa;const m=(1-b.s)/2;for(const i of[3,7])Q[i]=mix(Q[i],180-Q[i],m);Q[11]=mix(Q[11],168-Q[11],m);
-   /* Absprung: ganz lang, die Arme ziehen hoch */const ab=this.art=='aktiv'?1-sm(.06,.30,this.ta):0;if(ab>.01)Q=mp(Q,G.los,ab).slice();
+   /* Absprung: ganz lang, die Arme ziehen hoch */const ab=this.art=='aktiv'?1-sm(.06,.30,this.ta):0;if(ab>.01)Q=mp(Q,BH.sw(G.los,m),ab).slice();
    /* Schultern fuehren die Drehung, der Kopf sucht die Landung */if(air_){const d=Math.sign(this.wt||1)*tz;Q[7]+=d*dr*26;Q[3]+=d*dr*8;Q[11]+=d*dr*52;/* vor dem Aufkommen Blick und Schultern zurueck in die Fahrt */const q=sm(.45,.12,this.bis);Q[7]-=d*dr*16*q}
    /* Beine strecken sich dem Schnee entgegen */if(air_&&this.bis<.5){const q=sm(.42,.10,this.bis)*(1-.5*sa);Q[2]=mix(Q[2],.955,q);Q[15]=mix(Q[15],-.38,q);Q[18]=mix(Q[18],.38,q)}
    P=mp(P,Q,lu).slice();cen[2]+=.30*b.kn*lu}
   /* Griff */const g=air_&&this.fg&&this.fgG>.01?this.griffArt(this.fg):null;if(g)b.gr=g;const gz=g?this.fgG:0;b.gf+=(gz-b.gf)*we(g?.03:.07);if(b.gf<.004){b.gf=0;b.gr=null}}
- const GR=b.gr?BH.GR[b.gr]:null,gf=GR?sm(0,1,b.gf):0;if(GR){const zu=1,q=GR.b;P=mp(P,GR.h,gf).slice();const f_=gf*lu;kap=mix(kap,q[0]*zu*tz,f_);pi=mix(pi,q[1]*zu,f_);gi=mix(gi,q[2]*zu*tz,f_);cen=[mix(cen[0],q[3]*zu*tz,f_),mix(cen[1],q[4]*zu,f_),mix(cen[2],q[5],f_)]}
+ const GR=b.gr?BH.GR[b.gr]:null,gf=GR?sm(0,1,b.gf):0;if(GR){const zu=1,q=GR.b;P=mp(P,BH.sw(GR.h,(1-b.s)/2,1),gf).slice();const f_=gf*lu;kap=mix(kap,q[0]*zu*tz,f_);pi=mix(pi,q[1]*zu,f_);gi=mix(gi,q[2]*zu*tz,f_);cen=[mix(cen[0],q[3]*zu*tz,f_),mix(cen[1],q[4]*zu,f_),mix(cen[2],q[5],f_)]}
  /* eigener Fahrstil, nur fuer den Spieler selbst. In der Hocke, beim Griff und beim Ausholen gilt die Haltung von dort */const eig=!this.S_,le_=eig?STIL.SB.lage():0;if(eig){const z=(1-gf)*(1-.9*this.H)*(1-.6*b.la)*(1-.5*Math.min(1,Math.abs(this.pr)));STIL.SB.pose(P,z*(1-.55*lu),z*(1-.35*lu)*(1-.6*sm(.05,.3,this.hopA||0))*mix(.4,1,Math.max(lu,sm(.6,4,v))),(1-b.s)/2,t*(1-lu))}
  /* Lage: Beine unter dem Koerper hinaus, Becken neigt mit, Brust weniger, der Kopf bleibt aufrecht */
  const kt=ka*tz,wb=S.B.b/2000,am=1-lu,ho0=wb*Math.abs(Math.sin(ka))*Math.tanh(Math.abs(ka)/.05)-.006*Math.min(1,Math.abs(ka)/.15)*(1-this.pf),tt=t;
  const hart=S.hart,lz=P[2],lx=P[0],ct=Math.cos(tt),st_=Math.sin(tt);P[0]=st_*lz+lx*ct*mix(.9,1,lu)+wb*.75*Math.tanh(kt/.12)*Math.cos(kt)*am;P[2]=ct*lz-lx*st_*.55+ho0*.6;cen[2]+=ho0;
  const tg=tt/BH.D;P[5]+=tg*(tt>0?.86:.78);P[9]+=tg*((hart?.80:tt>0?.68:.60)+.30*le_);P[13]+=tg*((hart?.42:.30)+.22*le_);
  /* am Stand und langsam steht er lotrecht, nicht senkrecht zum Hang */{const w=(1-sm(1.5,7,v))*am,al=Math.atan(cl(ly,-.6,.6))/BH.D*w;P[1]+=Math.sin(al*BH.D)*P[2]*.9;P[6]+=al*.9;P[10]+=al*.9;P[14]+=al*.8}
+ /* Blick zur Landung: kurz vor dem Aufkommen sucht er die Stelle, auf die er zufaehrt, und laesst sie nicht los, bis er wieder steht. Gilt auch gedreht, im Salto und im Switch.
+    Weiter als ueber die Schulter dreht sich der Hals nicht; liegt das Ziel genau im Ruecken, bleibt der Kopf, wo er ist */
+ {const zi=air_?sm(.80,.30,this.bis??9):this.ld?1-sm(.45,1.15,this.ld.t):0;b.bl=(b.bl||0)+(zi-(b.bl||0))*we(air_?.06:.10);if(b.bl<=.01)b.bw=0;if(b.bl>.01&&!this.schiene){let R_=null;if(Math.abs(this.q[0])<.99999)R_=toM(this.q);const D_=w=>{if(!R_)return w;const c=[dot(w,rT),dot(w,fT),dot(w,n)],x=i=>dot(R_[i],c);return add(add(mul(rT,x(0)),mul(fT,x(1))),mul(n,x(2)))},V=nrm([this.v[0],this.v[1],this.v[2]*.7]),x=dot(V,D_(r))*tz,y=dot(V,D_(f)),z=dot(V,D_(u)),ws=a=>a-360*Math.round(a/360),
+   g=Math.atan2(x,y)/BH.D,rel=ws(g-P[7]),/* dreht er sich gerade von der Stelle weg, fuehrt der Kopf weiter die Drehung, statt zurueckzuschauen */dw=air_?Math.min(1,Math.abs(this.wt||0)/3)*sm(15,65,-rel*Math.sign(this.wt||1)*tz):0,w1=b.bl*sm(.25,.60,Math.hypot(x,y))*(1-sm(125,170,Math.abs(rel)))*(1-dw);b.bw=(b.bw||0)+(w1-(b.bw||0))*we(.07);const w=b.bw;P[11]+=ws(P[7]+cl(rel,-84,84)-P[11])*w;P[12]=mix(P[12],cl(-Math.asin(cl(z,-1,1))/BH.D*.6,-25,30),w)}}
  /* ---- Am Schnee liegt die belastete Kante genau auf der gezeichneten Flaeche ---- */
  if(this.schiene){b.ho*=1-we(.05);b.fl*=1-we(.05);b.bg*=1-we(.05);b.pi*=1-we(.05);const pr=this.pr;pi=b.pi-pr*.20;cen[2]+=b.ho+Math.sin(Math.abs(pr)*.20)*L2*.95;P[2]+=b.ho;bg=Math.abs(pr)*.12}
  else if(!air_){const xe=wb*Math.tanh(ka/.09)*Math.cos(ka),W=q=>add(add(p,mul(r,q[0])),add(mul(f,q[1]),mul(u,q[2]))),ys=[-.95,-.45,0,.45,.95].map(y=>y*L2+S.B.sb/1000),g=ys.map(y=>{const q=W([xe,y,0]);return(H_(q[0],q[1],T)-q[2])*u[2]-this.e});let m=0,k1=0,k2=0,sy=0,sq=0;const y0=S.B.sb/1000,w5=[.7,1,1.2,1,.7];let sw=0;for(let i=0;i<5;i++){m+=g[i]*w5[i];sw+=w5[i]}m/=sw;for(let i=0;i<5;i++){const y=ys[i]-y0;k1+=(g[i]-m)*y*w5[i];sy+=y*y*w5[i]}k1/=sy;k2=((g[0]+g[4])/2-g[2])/(L2*.95)**2*2;const q=this.hf?we(mix(.06,.022,sm(.05,.35,this.landT))):1,frei=1-Math.min(1,Math.abs(this.pr)*1.6);b.ho+=(cl(m,-1.2,1.2)-b.ho)*q;b.pi+=(cl(Math.atan(k1),-.42,.42)-b.pi)*q;b.bg+=(cl(k2,-.3,.3)*frei-b.bg)*q;
