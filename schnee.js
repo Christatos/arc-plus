@@ -137,7 +137,7 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
  else if(eiu.w>.5){/* Windrippel: Kaemme quer zum Wind, vorne steil, hinten flach, mit Luecken. Weiter weg bleiben nur die breiten Wellen */
   if(rip_>.01){float rx_=dot(vP_.xy,vec2(.97,.24))+(gr_.r-.5)*8.+(mi_.r-.5)*1.5,l_=smoothstep(.34,.54,mi_.r*.55+gr_.g*.45),f1_=rip_*(1.-ei_)*(1.-smoothstep(.10,.34,fw_))*l_,f2_=rip_*(1.-ei_)*(1.-smoothstep(.5,1.7,fw_)),p1_=rx_*10.13,p2_=rx_*2.6+1.;
    sl_+=vec2(.97,.24)*((cos(p1_)+.45*cos(2.*p1_+.9))*.46*f1_+(cos(p2_)+.35*cos(2.*p2_+.9))*.17*f2_);rh2_+=sin(p1_)*.060*f1_+sin(p2_)*.034*f2_;}
-  /* Eis: glatt und blaugrau, feine helle Risse, weisse Flecken, wo noch ein Hauch Schnee klebt. Am Rand liegt ein schmaler Saum Schnee */if(eir_>.001){vec4 r1_=texture2D(rn,vP_.xy/2.3+.21),r3_=texture2D(rn,vP_.yx/5.7+.43);float kl_=smoothstep(.44,.66,r1_.r*.6+mi_.r*.4),ri_=(1.-smoothstep(.0,.020+fw_*.10,abs(r3_.r-.5)))*(1.-smoothstep(.03,.22,fw_));
+  /* Eis: glatt und blaugrau, feine helle Risse, weisse Flecken, wo noch ein Hauch Schnee klebt. Am Rand liegt ein schmaler Saum Schnee */if(eir_>.001){vec4 r1_=texture2D(rn,vP_.xy/2.3+.21),r3_=texture2D(rn,vP_.yx/5.7+.43);float kl_=smoothstep(.46,.66,r1_.r*.55+r3_.g*.45),ri_=(1.-smoothstep(.0,.020+fw_*.10,abs(r3_.r-.5)))*(1.-smoothstep(.03,.22,fw_));
    rp_=ei_;eis_=ei_*(1.25-.75*kl_-.35*ri_);sl_=mix(sl_,sl_*.10+(r1_.gb-.5)*.07*mit_,ei_);rh2_+=ei_*((r3_.r-.5)*.30*(.3+.7*mit_)-.05)+(eir_-ei_)*.07;}}`}
  ${o.fern?'':`/* Frisch gewalzt: feine Rillen in Fahrtrichtung, Bahnen von 5,4 m mit kleinem Wulst an der Naht. Weiter weg bleiben die Bahnen als helle und dunkle Streifen */
  vec2 ri_=vec2(0.);float rh_=1.;float pp_=pk_;
