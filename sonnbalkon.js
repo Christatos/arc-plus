@@ -57,7 +57,7 @@ const plan=({teil,terrasse,schi})=>{const b=deckel(new STATION.Bau()),F=deckel(b
  /* Baenke mit Fellen */b.k(16.7,-5.7,FB,5,.5,.42,'#7a4d2c').k(16.7,-5.93,.5,5,.1,.6,'#5a2f22');for(let i=0;i<4;i++)F.kappe?.(14.9+i*1.2,-5.68,.5,.6,.42,.07);for(const x of[15.5,17.9]){b.k(x,-4.75,.74,1.7,.75,.07,HELL);b.k(x,-4.75,FB,.12,.5,.68,MET);b.k(x,-3.95,FB+.38,1.7,.32,.06,HELL);for(const e of[-.7,.7])b.k(x+e,-3.95,FB,.06,.28,.38,MET);F.b([x,-4.75,.81],[x,-4.75,.93],.045,'#f3f1ec',8)}
  /* ---- Zugang hinten: breite Bohlen bis in den Schnee ---- */
  b.k(19.3,-7.4,-.5,10.2,2.4,.5,'#8f8371');for(let i=0;i<48;i++)F.k(14.3+i*.212,-7.4,0,.19,2.4,FB,farbe('#a18c72').multiplyScalar(.85+.3*zuf(i*1.3)));b.k(19.3,-7.4,0,10.2,2.4,FB-.02,'#94785a');
- terrasse(b,3.5,11.3,38,8.2,0,{sock:B2,f:GRAU,brett:1,platte:1,sch:'#f3f1ec',gross:1,tisch:'#a39684',b:'#8f8371',stahl:1,lehne:1,voll:.85});for(let i=0;i<56;i++)F.k(-15.2+i*.68,11.3,FB,.03,8.1,.008,'#5d5347');
+ terrasse(b,3.5,11.3,38,8.2,0,{sock:B2,f:GRAU,brett:1,platte:1,fv:0,ti:6,deko:'fell',sch:'#f3f1ec',gross:1,tisch:'#a39684',b:'#8f8371',stahl:1,lehne:1,voll:.85});for(let i=0;i<56;i++)F.k(-15.2+i*.68,11.3,FB,.03,8.1,.008,'#5d5347');
  b.k(-14.8,7.26,0,1.5,.12,1,GRAU).k(-14.8,7.26,1,1.6,.16,.07,'#6b4a32');
  /* Glas ueber der Bruestung im Bereich der Bar, Heizstrahler */b.w([14,15.38],[22.5,15.38],1.08,1.75,4,1,'#b9bec2','#a9d0d8',.025);b.w([22.48,7.4],[22.48,15.3],1.08,1.75,4,1,'#b9bec2','#a9d0d8',.025);b.w([22.6,1.45],[22.6,7.5],.1,1.15,3,1,'#b9bec2','#a9d0d8',.025);
  for(const x of[-6.5,1.5,12.5]){b.b([x,8.05,FB],[x,8.05,2.1],.045,'#8d9499',8).b([x,8.05,FB],[x,8.05,.5],.17,'#8d9499',10);b.b([x,8.05,2.1],[x,8.05,2.2],.1,'#3a3f43',10,.38)}
