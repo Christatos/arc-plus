@@ -6,7 +6,7 @@
 const RUTSCH=(()=>{const N=grob?1300:3000,M=grob?4:8,S=staubNetz(N),l=new Float32Array(N),L=new Float32Array(N),mu=new Float32Array(N),de=new Float32Array(N),wa=new Float32Array(N),ho=new Float32Array(N),vh=new Float32Array(N),v=new Float32Array(N*2),b=new Float32Array(N*5),weg=new Float32Array(N),z=Math.random;let i=0,bild=0,T=null,ruhe=0,LA=[];
 S.m.material.uniforms.h=GI.m.material.uniforms.h;/* zuerst die Koerner, dann der Staub darueber */S.m.renderOrder=1;GI.m.renderOrder=2;
 const grund=(k,x,y)=>{const e=.5,h=T.hoehe(x,y),o=k*5;b[o]=x;b[o+1]=y;b[o+2]=h;b[o+3]=(T.hoehe(x+e,y)-h)/e;b[o+4]=(T.hoehe(x,y+e)-h)/e},
- locker=(x,y)=>T.schnee&&T.tief?T.schnee(x,y)*NEUS.f:0,
+ locker=(x,y)=>T.schnee&&T.tief?T.schnee(x,y)*NEUS.f*(1-(EIS.auf(T)?EIS.ab(x,y):0)):0,
  /* rollender Brocken oder, mit staub, eine flache Wolke, die am Boden mitzieht */
  neu=(x,y,vx,vy,gr,leb,hoch=0,staub=0)=>{i=(i+1)%N;l[i]=L[i]=leb;v[i*2]=vx;v[i*2+1]=vy;S.gr[i]=gr;S.ty[i]=staub?0:1;de[i]=staub||1;wa[i]=staub?.5:0;/* grosse rollen leichter als Kruemel */mu[i]=staub?.42:mix(.56,.36,sm(.015,.12,gr))+.1*(z()-.5);ho[i]=hoch;vh[i]=0;weg[i]=0;grund(i,x,y);S.pos[i*3]=x;S.pos[i*3+1]=y;S.pos[i*3+2]=b[i*5+2]+gr*.4+hoch},
  /* Abdruck nur dort, wo die Spurkarten gerade liegen */

@@ -375,3 +375,23 @@ Auslöser: zwei Bilder aus dem Filmstudio am Handy. Im Spray standen einzelne ge
 
 Nachweis: drei Fahrten zu 2000 bis 2400 Bildern auf zwei Bergen bitgleich mit dem Stand davor (`ae7d2ec`). Zeichnen im Tiefschnee am Rechner ohne Grafikkarte rund 2 % mehr, dazu etwa 0,8 ms Rechnen je Bild. Auf der Piste wird `BROCK` nicht gezeichnet.
 Noch offen: echtes Handy. Ganz nah an der Rinne zeigt der Schatten vom Spray wie bisher kleine Kästchen (Auflösung der Schattenkarte).
+
+## Eis und Windrippel, 1. Jänner 2027
+
+Auslöser: Gelände mit mehr Kontrast, und Eis soll sich auch anders fahren. Wie viel davon liegt, bestimmen Neuschnee und Wind am Vortag gemeinsam. **Erste Änderung am Fahrverhalten seit Langem.**
+
+| Was | Wo | Wie |
+|---|---|---|
+| Karte | `eis.js` (`karte_`) | Beim Laden je Berg einmal: wie offen jede Stelle für Westwind liegt (Grate, Westhänge), über dem Wald. Gespeichert ist der Rang, daraus folgt jeder Anteil direkt |
+| Anteile | `anteile(cm, wind)` | 30 cm und 30 km/h: 7 % Eisfläche, 15 % Rippel. 100 cm und 30 km/h: 1 % und 4 %. 100 cm und 100 km/h: 5 % und 12 %. Ab 15 cm und windstill: nichts. In einer Eisfläche ist rund die Hälfte blank, der Rest Rippel |
+| Piste | `stell` (`EISU.z`) | Ohne Neuschnee ab 24° Neigung eisig, bei 30 cm ab 29°, ab 80 cm nie. Der Wind zählt dort nicht |
+| Bild und Fahrt gleich | `EIS_GL` und `bei` | Dieselbe Karte, dasselbe Rauschen, dieselben Grenzen. Wer eines ändert, muss das andere mitziehen |
+| Bild | `schnee.js` (`eiu.w>.5`) | Eis nutzt Farbe und Glanz der Rennpiste, dazu Risse und Saum. Rippel quer zum Wind |
+| Ski | `fahrt.js` (`unterlage`, `ei`, `ri`) | Halt halbiert, mit fester Kante nur ein Viertel weniger. Der Ski driftet im Schwung bis gut 20°, Bremsen dauert deutlich länger. Rippel rütteln und bremsen leicht |
+| Tiefe | `pulver` (`EIS.ab`) | Wo der Wind geblasen hat, liegt fast nichts Lockeres mehr |
+| Snowboard | `brett.js` (`schneeArt`) | Die Werte für Eis gab es schon, sie kommen beim freien Fahren jetzt aus derselben Karte |
+| Ton | `klang.js` | Eis kratzt hell, Rippel rattern |
+| Regler | „Wind am Vortag“, `vortag` im Speicher, 30 km/h vorgegeben | Beim gemeinsamen Fahren gilt der Wert des Gastgebers wie beim Neuschnee |
+
+Aufgaben, Geschichten, Rennen und Skischule laufen ohne (`EIS.frei`), damit Zeiten und Medaillen gelten.
+Nachweis: windstill ab 15 cm bitgleich mit dem Stand davor (drei Fahrten Ski, eine Snowboard). Bild und Fahrt stimmen an 93 bis 95 % der geprüften Bodenpunkte überein, der Rest sind weiße Flecken auf dem Eis. Rechenzeit am Rechner ohne Grafikkarte +1,5 bis 3 %, mitten im Eis +5 bis 7 %.

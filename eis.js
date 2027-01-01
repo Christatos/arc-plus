@@ -21,7 +21,7 @@ const EIS=(()=>{let M=null,T_=null,wind=30,cm_=-1,w_=-1,an=false,gilt=true;
  const lies_=(u,v)=>{const{D,n,m}=M,a=cl(u*n-.5,0,n-1.001),b=cl(v*m-.5,0,m-1.001),i=Math.floor(a),j=Math.floor(b),f=a-i,g=b-j,o=j*n+i;return((D[o]*(1-f)+D[o+1]*f)*(1-g)+(D[o+n]*(1-f)+D[o+n+1]*f)*g)/255},
  /* dasselbe Rauschen wie im Bild: rot der Rauschkarte, zwischen vier Punkten gemittelt */ra=(u,v)=>{const d=RAUSCH.value.image.data,a=u*256-.5,b=v*256-.5,i=Math.floor(a),j=Math.floor(b),f=a-i,g=b-j,z=(x,y)=>d[((y&255)*256+(x&255))*4];return((z(i,j)*(1-f)+z(i+1,j)*f)*(1-g)+(z(i,j+1)*(1-f)+z(i+1,j+1)*f)*g)/255},
  aus={e:0,r:0,ab:0};
- const A={WIK,anteile,karte_,get an(){return an},get wind(){return wind},set wind(w){wind=cl(Math.round(w),0,100);this.stell()},
+ const A={WIK,anteile,karte_,get an(){return an},/* das Fahrstil-Studio faehrt auf einem eigenen Hang: dort gilt die Karte nicht */auf:T=>an&&T==T_,get wind(){return wind},/* aendert sich, sobald anderswo freigeblasen ist */get stand(){return an?EISU.value.y:9},set wind(w){wind=cl(Math.round(w),0,100);this.stell()},
   /* der geladene Berg kommt ins Spiel */nimm(T){T_=T;M=T.eisK||null;if(M)WIK.value=M.t;cm_=-1;this.stell()},
   /* Aufgaben fahren auf dem gewohnten Schnee */frei:()=>!!M&&!SP.T?.rennen&&!window.SCHULE?.an&&window.GESCHICHTE?.lauft?.()==null&&!window.GEM?.R,
   takt(){const g=this.frei();if(g!=gilt||NEUS.cm!=cm_||wind!=w_)this.stell()},
