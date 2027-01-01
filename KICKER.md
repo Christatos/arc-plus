@@ -1,6 +1,6 @@
 # Kicker bauen: technische Umsetzung
 
-Im Stand baut der Spieler im freien Gelände eigene Kicker. Anfahrt und Landung entstehen von selbst. Stand: 31. Dezember 2026.
+Im Stand baut der Spieler im freien Gelände eigene Kicker. Anfahrt und Landung entstehen von selbst. Stand: 1. Jänner 2027.
 
 ## Bestandsaufnahme (Phase A)
 
@@ -63,7 +63,7 @@ An Abbrüchen bewegt niemand mehr als rund vier Meter Schnee (`schaufel` in `kic
 
 Geprüft am 1. Jänner 2027: von 1200 zufälligen Plätzen im Gelände sind 1070 erlaubt, vorher 564. 600 davon gefahren mit Ski und Board: keine unbrauchbaren Zahlen, niemand unter dem Boden. An den 342 Plätzen ohne Hinweis hebt jeder ab, ein Sturz (Board, Baum). An Plätzen mit Hinweis wird gestürzt, meistens im Fels.
 
-**Nach dem Kicker gibt es keine Grenze für die Steilheit.** Bis 1. Jänner 2027 galten die 41 Grad auch für die Landung. Das war falsch: je steiler der Hang, desto weicher der Aufsprung (Mitte rund 6 m/s bei 36 bis 39 Grad, rund 4 m/s ab 51 Grad). Geprüft mit 144 Kickern über Landungen von 42 bis 60 Grad auf allen drei Bergen, Ski und Board: kein Sturz durch den Aufsprung, nur weiter unten durch Bäume, Fels oder Wasser, weil der Testfahrer nach der Landung nicht lenkt. Ab rund 57 Grad schaut fast überall Fels heraus, und der verbietet die Landung weiterhin. Liegt blanker Fels erst unterhalb der Landung in der Spur, steht das im Text (`felsAb_`), verboten ist es nicht.
+**Nach dem Kicker gibt es keine Grenze für die Steilheit.** Bis 1. Jänner 2027 galten die 41 Grad auch für die Landung. Das war falsch: je steiler der Hang, desto weicher der Aufsprung (Mitte rund 6 m/s bei 36 bis 39 Grad, rund 4 m/s ab 51 Grad). Geprüft mit 144 Kickern über Landungen von 42 bis 60 Grad auf allen drei Bergen, Ski und Board: kein Sturz durch den Aufsprung, nur weiter unten durch Bäume, Fels oder Wasser, weil der Testfahrer nach der Landung nicht lenkt. Ab rund 57 Grad schaut fast überall Fels heraus. Liegt er in der Landung oder darunter in der Spur, steht das im Text (`rat`, `felsAb_`), verboten ist es nicht.
 
 ### Straßen und Pisten
 
