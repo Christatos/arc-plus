@@ -16,7 +16,8 @@ const baue=()=>{if(B)return B;const d=D(),KI=new Map(),KS=new Map(),WE=new Map()
  B={KI,KS,WE,key,KL:[],RA:[],r:[]};
  const kick=(x,y,ux,uy,w,H,L,T=0,A=6,nat=0)=>{const o={x,y,ux,uy,w,H,L,T,A,nat};B.KL.push(o);rein(KI,o,x+ux*(T+A-L)/2,y+uy*(T+A-L)/2,Math.hypot((L+T+A)/2,w*1.3)+2,40);return o};
  /* Auffahrt zu einer Schiene: sanft hinauf, das letzte Stueck eben zum Hang, dann geht es ohne Sprung auf den Stahl. Siehe rails.js */
- const rail=(L,s,v,art,links)=>{const[x,y,a,b]=L.an(s),R=RAILS.setz(art,x+b*v,y-a*v,a,b);R.links=links;kick(R.x-a*.12,R.y-b*.12,a,b,2.1,.52,13,0,.9).fl=1;B.RA.push(R)};
+ /* an drei Stellen faellt der Hang hinter der Schiene zu flach oder zu tief ab, dort steht keine */const PECH=[[937,-3260],[973,-3375],[1032,-3480]];
+ const rail=(L,s,v,art,links)=>{const[x,y,a,b]=L.an(s);if(PECH.some(q=>Math.hypot(q[0]-x-b*v,q[1]-y+a*v)<9))return;const R=RAILS.setz(art,x+b*v,y-a*v,a,b);R.links=links;kick(R.x-a*.12,R.y-b*.12,a,b,2.1,.52,13,0,.9).fl=1;B.RA.push(R)};
  /* ---- Park: drei Bahnen nebeneinander, klein, mittel, gross, alle 90 bis 130 m ein Sprung ---- */
  {const L=piste('Freistil'),q=(s,v,...r)=>{const[x,y,a,b]=L.an(s);kick(x+b*v,y-a*v,a,b,...r)};let i=0;
   for(let s=150;s<L.len-260;s+=96+18*zuf(i),i++){const k=i%6;if(k==5){/* Big Air: ein grosser Tisch ueber die Mitte */q(s+34,2,8,5.6,32,13,24);s+=58;continue}q(s,-13,3.6,.8+.35*zuf(i+3),9,1.5,6);q(s+6,-3.5,3.8,1.5+.5*zuf(i+5),14,3.5,10);if(k!=2)q(s+12,8.5,4.6,2.4+1.1*zuf(i+7),21,7,15)}}
