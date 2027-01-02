@@ -165,6 +165,7 @@ Alle Lieder wurden für das Spiel bearbeitet: neu komprimiert, in der Lautstärk
 angepasst, Stille am Rand entfernt und am Ende ausgeblendet. Mit * bezeichnete Lieder
 sind außerdem gekürzt, die von Scott Buckley auch in der Dynamik leicht verdichtet.
 Die Musiker unterstützen dieses Spiel damit nicht ausdrücklich.
+In Videos aus dem Filmstudio steht der Nachweis in den letzten Sekunden im Bild (filmton.js, film.js).
 
 Of Far Different Nature, https://fardifferent.bandcamp.com/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/

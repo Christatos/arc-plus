@@ -469,3 +469,16 @@ Noch offen: echtes Handy. Dicht vor den gefalteten Wänden am Loser laufen die S
 - **3D-Karte:** zeichnet auf demselben Weg wie die Fahrt, die Ebenen (`LAGE.einbau`) und Pistenfarben entstehen schon beim Laden.
 - **Steher-Protokoll** (`STEHER`, licht.js): Pause, Grafik, „Leistung anzeigen". Bleibt auf dem Gerät.
 - **Gemessen ohne echte Grafikkarte:** unterwegs erstmals gezeichnet 2363 → 13 ms, Umbau beim Zurückschalten 126 → 0 Programme, Karte auf 1206 → 84 ms. Das Laden dauert dafür etwas länger.
+
+## Film zuschneiden und mit Musik, 2. Jänner 2027
+
+| Was | Wo | Wie |
+|---|---|---|
+| Zuschneiden | `film.js` (`greif`, `kante`, `sicht`, `#fZw`) | Zwei Griffe an der Zeitleiste. Das Bild springt mit, darüber stehen die Zeit auf Zehntel, die Länge des Films und − / +. Ist der Ausschnitt klein, geht die Leiste von selbst näher heran; am Rand gehalten wandert sie weiter, immer schneller. Abspielen läuft genau den Ausschnitt. Am PC setzen I und O Anfang und Ende auf die aktuelle Stelle |
+| Musik | `filmton.js` (`FTON`), Notensymbol, Taste M | Die 29 Lieder aus dem Radio, nach Richtung sortiert. Antippen spielt Film und Lied von vorne. Jedes Lied beginnt an der ersten kräftigen Stelle (`STELLE`, gemessen), mit „Lied beginnt bei“ verschiebbar. In der Zeitlupe bleibt die Musik im Tempo |
+| Ton im Video | `FTON.misch`, `FTON.spur`, `mp4.js` | Auf den Abtastwert gemischt, weich herein und hinaus. AAC, sonst Opus. Kann der Browser beides nicht (ältere iPhones), bleibt der Ton unverdichtet und die Datei wird ein .mov |
+| Nachweis | `film.js` (`nachweis`) | In den letzten 3,6 s steht oben links, von wem die Musik ist. Das verlangt die Lizenz CC BY, deshalb auch ohne Einblendung |
+| Speichern | `R.A`, `R.M` | Ausschnitt und Lied bleiben bei der gespeicherten Fahrt |
+
+Nachweis: Datei mit ffprobe und ffmpeg fehlerfrei, Bild und Ton gleich lang, Ton gegen die Aufnahme 0,0 ms versetzt, auch über das Liedende hinaus. Fahrgeräusche kommen nicht ins Video.
+Noch offen: echtes Handy, Safari.

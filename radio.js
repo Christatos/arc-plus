@@ -60,7 +60,7 @@ const VON={'Of Far Different Nature':['https://fardifferent.bandcamp.com/','4.0'
  eigen=[...NEU,...M.STUECKE],S=(n,a,nr,...E)=>({n,a,L:nr.map(i=>D.find(s=>s.f=='lied'+i)),E:E.map(x=>eigen.find(s=>s.n==x))}),
  SENDER=[S('Radio Rinne','Drum and Bass',[3,1,4,5,6],'Nordhang','Erste Spur','Couloir'),S('Talwelle','Retro-Synthesizer',[7,2,8,10,9,11],'Abendrot','Panoramastraße'),S('Gipfelfunk','Techno und House',[13,12,14,15,16],'Pulverschnee','Gipfeltechno','Schirmbar House','Nachtabfahrt'),S('Firn FM','Ruhig, zum Gleiten und Tourengehen',[17,18,19,20],'Windstille','Stiller Grat','Sonnenterrasse','Kammweg'),S('Stubenradio','Polka und Volkstanz',[21,23,22],'Hüttenpolka','Stubenmusi','Hüttengaudi'),S('Steilwand','Rock und Metal',[24,25,26,28,27,29],'Couloir','Panoramastraße')];
 const W={s:0,mu:60,fx:100,...(speich.lies('radio',null)||{})};if(!(Number.isInteger(W.s)&&W.s>=-1&&W.s<SENDER.length))W.s=0;for(const k of['mu','fx'])W[k]=cl(+W[k]||0,0,100);
-const R={W,SENDER,M,NEU,st:null,q:null,nr:0,laeuft:-2,laedt:false,stand:[],standE:[],fehl:0,hol_:{},ST:10,VL:.1,UB:.05,/* Laenge eines Stuecks, Vorlauf, Ueberblendung in s */
+const R={W,SENDER,VON,M,NEU,st:null,q:null,nr:0,laeuft:-2,laedt:false,stand:[],standE:[],fehl:0,hol_:{},ST:10,VL:.1,UB:.05,/* Laenge eines Stuecks, Vorlauf, Ueberblendung in s */
  /* Huettenmusik, Filmstudio und Startseite haben Vorrang */
  still(){return!TON.an||W.s<0||SP.z=='menu'&&HAUS.seite!='musik'||!!window.EINK?.offen||POLKA.an||typeof FILM!='undefined'&&FILM.offen},
  laut(){return this.still()?0:SP.z=='faehrt'||SP.z=='menu'?1:.55},
@@ -78,9 +78,9 @@ const R={W,SENDER,M,NEU,st:null,q:null,nr:0,laeuft:-2,laedt:false,stand:[],stand
   q.L.push(s);q.i=i+1;s.onended=()=>{s.disconnect();e.disconnect();q.L=q.L.filter(x=>x!=s);if(ende&&this.q==q){this.q=null;this.spiel()}}},
  async weiter(q){const i=q.i;q.holt=true;let b=null;try{b=await this.stueck(q.l[i])}catch(e){}q.holt=false;if(this.q!=q)return;if(b)this.reih(q,i,b);else{this.spiel()}},
  async lade(f){if(!FUNKDATEN[f])await(this.hol_[f]??=new Promise((ja,nein)=>{const e=document.createElement('script'),zu=g=>{e.remove();delete this.hol_[f];g()};e.src=f+'.js';e.onload=()=>zu(ja);e.onerror=()=>zu(nein);document.head.append(e)}));const D=FUNKDATEN[f];for(const k in FUNKDATEN)if(k!=f)delete FUNKDATEN[k];return D},
- async stueck(s){const u=new Uint8Array(s.length*.75-(s.endsWith('==')?2:s.endsWith('=')?1:0));for(let p=0,k=0;p<s.length;p+=65536){if(p)await new Promise(w=>setTimeout(w));const t=atob(s.slice(p,p+65536));for(let i=0;i<t.length;i++)u[k++]=t.charCodeAt(i)}
+ async stueck(s,hz=32000){const u=new Uint8Array(s.length*.75-(s.endsWith('==')?2:s.endsWith('=')?1:0));for(let p=0,k=0;p<s.length;p+=65536){if(p)await new Promise(w=>setTimeout(w));const t=atob(s.slice(p,p+65536));for(let i=0;i<t.length;i++)u[k++]=t.charCodeAt(i)}
   /* mit 32 kHz entpackt braucht ein Stueck am Handy ein Drittel weniger Speicher */
-  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c;try{c=new O(2,1,32000)}catch(e){c=TON.c}return new Promise((ja,nein)=>{const p=c.decodeAudioData(u.buffer,ja,nein);p?.catch?.(()=>{})})},
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let c;try{c=new O(2,1,hz)}catch(e){c=TON.c}return new Promise((ja,nein)=>{const p=c.decodeAudioData(u.buffer,ja,nein);p?.catch?.(()=>{})})},
  merk(){speich.setz('radio',W)},
  stell(i,sag=true){const n=SENDER.length;W.s=i<-1?n-1:i>=n?-1:i;this.merk();TON.start();if(TON.c){this.spiel();if(W.s>=0&&TON.an)M.rausch(TON.c.currentTime,.22,.12,700,TON.musik,'bandpass',4200)}if(sag)this.sag();this.seite()},
  sag(){const e=$('funk');e.classList.add('auf');clearTimeout(this.uhr);this.uhr=setTimeout(()=>e.classList.remove('auf'),4500)},

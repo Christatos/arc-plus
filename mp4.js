@@ -1,16 +1,24 @@
-/* ---------- MP4 schreiben: eine H.264-Spur, Bilder kommen fertig verdichtet vom Browser (WebCodecs) ---------- */
+/* ---------- MP4 schreiben: eine H.264-Spur, Bilder kommen fertig verdichtet vom Browser (WebCodecs), dazu auf Wunsch eine Tonspur (filmton.js) ---------- */
 const MP4=(()=>{const te=new TextEncoder(),u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255],
  kiste=(typ,...teile)=>{const T=teile.map(t=>t instanceof Uint8Array?t:Uint8Array.from(t));let n=8;for(const t of T)n+=t.length;const a=new Uint8Array(n);a.set(u32(n));a.set(te.encode(typ),4);let o=8;for(const t of T){a.set(t,o);o+=t.length}return a},
- M=[...u32(65536),...u32(0),...u32(0),...u32(0),...u32(65536),...u32(0),...u32(0),...u32(0),...u32(1073741824)],nul=n=>new Array(n).fill(0);
- /* B: [{d Uint8Array, key}], avcC vom Encoder, w x h, fps */
- return{baue(B,avcC,w,h,fps){const ts=fps*512,dt=512,n=B.length,dauer=n*dt,ms=Math.round(n/fps*1000),
-  stco=o=>{const L=[];for(const b of B){L.push(...u32(o));o+=b.d.length}return L},
-  moov=o=>kiste('moov',kiste('mvhd',[0,0,0,0],u32(0),u32(0),u32(1000),u32(ms),u32(65536),[1,0,0,0],nul(8),M,nul(24),u32(2)),
-   kiste('trak',kiste('tkhd',[0,0,0,3],u32(0),u32(0),u32(1),u32(0),u32(ms),nul(8),nul(8),M,u32(w*65536),u32(h*65536)),
-    kiste('mdia',kiste('mdhd',[0,0,0,0],u32(0),u32(0),u32(ts),u32(dauer),[0x55,0xc4,0,0]),kiste('hdlr',nul(8),te.encode('vide'),nul(12),te.encode('AlpX Freeride'),[0]),
-     kiste('minf',kiste('vmhd',[0,0,0,1],nul(8)),kiste('dinf',kiste('dref',nul(4),u32(1),kiste('url ',[0,0,0,1]))),
-      kiste('stbl',kiste('stsd',nul(4),u32(1),kiste('avc1',nul(6),u16(1),nul(16),u16(w),u16(h),u32(0x480000),u32(0x480000),nul(4),u16(1),nul(32),u16(24),[255,255],kiste('avcC',avcC))),
-       kiste('stts',nul(4),u32(1),u32(n),u32(dt)),kiste('stss',nul(4),u32(B.filter(b=>b.key).length),B.flatMap((b,i)=>b.key?u32(i+1):[])),kiste('stsc',nul(4),u32(1),u32(1),u32(1),u32(1)),kiste('stsz',nul(4),u32(0),u32(n),B.flatMap(b=>u32(b.d.length))),kiste('stco',nul(4),u32(n),stco(o)))))));
-  const ftyp=kiste('ftyp',te.encode('isom'),u32(512),te.encode('isomiso2avc1mp41')),l=moov(0).length;let g=8;for(const b of B)g+=b.d.length;const kopf=new Uint8Array(8);kopf.set(u32(g));kopf.set(te.encode('mdat'),4);
-  return new Blob([ftyp,moov(ftyp.length+l+8),kopf,...B.map(b=>b.d)],{type:'video/mp4'})},
+ M=[...u32(65536),...u32(0),...u32(0),...u32(0),...u32(65536),...u32(0),...u32(0),...u32(0),...u32(1073741824)],nul=n=>new Array(n).fill(0),
+ /* viele Zahlen zu je vier Byte, ohne den Umweg ueber lange Listen */tab=L=>{const a=new Uint8Array(L.length*4),v=new DataView(a.buffer);L.forEach((x,i)=>v.setUint32(i*4,x));return a},
+ /* gleiche Nachbarn zusammenfassen: [Anzahl, Wert] */lauf=L=>{const o=[];for(const x of L)if(o.length&&o.at(-1)[1]==x)o.at(-1)[0]++;else o.push([1,x]);return o},
+ /* Beschreibung der Tonspur je nach Art */ton=(T,hz)=>{const kopf=[...nul(6),...u16(1),...nul(8),...u16(2),...u16(16),...nul(4),...u32(hz*65536)];if(T.typ=='pcm')return kiste('sowt',kopf);
+  if(T.typ=='opus'){const c=T.cfg?.length>=19?T.cfg:null,v=c&&new DataView(c.buffer,c.byteOffset,c.length);return kiste('Opus',kopf,kiste('dOps',[0,2],u16(v?v.getUint16(10,true):312),u32(hz),u16(0),[0]))}
+  const a=T.cfg?.length?[...T.cfg]:[0x11,0x90],d=(t,...x)=>{const y=x.flat();return[t,128,128,128,y.length,...y]};return kiste('mp4a',kopf,kiste('esds',nul(4),d(3,[0,2,0],d(4,[0x40,0x15,0,0,0],u32(256000),u32(192000),d(5,a)),d(6,[2]))))};
+ /* B: [{d Uint8Array, key}], avcC vom Encoder, w x h, fps. T: {typ aac|opus|pcm, cfg, S:[{d, dur}]} mit 48 kHz, oder nichts.
+    Bild und Ton liegen sekundenweise abwechselnd in der Datei, so spielt sie ueberall gleich los */
+ return{baue(B,avcC,w,h,fps,T){const ts=fps*512,dt=512,n=B.length,dauer=n*dt,ms=Math.round(n/fps*1000),hz=48000,A=T?.S.length?T.S:null,pcm=A&&T.typ=='pcm',L=[];
+  for(let k=0,a=0,t=0;k*fps<n||A&&a<A.length;k++){const b=B.slice(k*fps,(k+1)*fps);if(b.length)L.push({v:1,s:b});if(A){const s=[];while(a<A.length&&t<(k+1)*hz){s.push(A[a]);t+=A[a++].dur}if(s.length)L.push({v:0,s})}}
+  for(const c of L)c.n=c.s.reduce((x,y)=>x+y.d.length,0);
+  const tafel=(v,o,eintrag,zeiten,mehr)=>{const C=[],Z=[];for(const c of L){if(c.v==v){C.push(o);Z.push(!v&&pcm?c.s.reduce((x,y)=>x+y.dur,0):c.s.length)}o+=c.n}let i=1;const sc=lauf(Z).map(([m,x])=>{const r=[i,x,1];i+=m;return r}),S=v?B:A;
+    return kiste('stbl',kiste('stsd',nul(4),u32(1),eintrag),kiste('stts',nul(4),u32(zeiten.length),tab(zeiten.flat())),...mehr,kiste('stsc',nul(4),u32(sc.length),tab(sc.flat())),!v&&pcm?kiste('stsz',nul(4),u32(4),u32(S.reduce((x,y)=>x+y.dur,0))):kiste('stsz',nul(4),u32(0),u32(S.length),tab(S.map(b=>b.d.length))),kiste('stco',nul(4),u32(C.length),tab(C)))},
+  spur=(nr,ton_,zs,da,art,kopf,tafel_)=>kiste('trak',kiste('tkhd',[0,0,0,3],u32(0),u32(0),u32(nr),u32(0),u32(ms),nul(8),ton_?[0,0,0,1,1,0,0,0]:nul(8),M,u32(ton_?0:w*65536),u32(ton_?0:h*65536)),
+    kiste('mdia',kiste('mdhd',[0,0,0,0],u32(0),u32(0),u32(zs),u32(da),[0x55,0xc4,0,0]),kiste('hdlr',nul(4),pcm?te.encode('mhlr'):nul(4),te.encode(art),nul(12),te.encode('AlpX Freeride'),[0]),kiste('minf',kopf,kiste('dinf',kiste('dref',nul(4),u32(1),kiste('url ',[0,0,0,1]))),tafel_))),
+  moov=o=>kiste('moov',kiste('mvhd',[0,0,0,0],u32(0),u32(0),u32(1000),u32(ms),u32(65536),[1,0,0,0],nul(8),M,nul(24),u32(A?3:2)),
+   spur(1,false,ts,dauer,'vide',kiste('vmhd',[0,0,0,1],nul(8)),tafel(1,o,kiste('avc1',nul(6),u16(1),nul(16),u16(w),u16(h),u32(0x480000),u32(0x480000),nul(4),u16(1),nul(32),u16(24),[255,255],kiste('avcC',avcC)),[[n,dt]],[kiste('stss',nul(4),u32(B.filter(b=>b.key).length),B.flatMap((b,i)=>b.key?u32(i+1):[]))])),
+   ...A?[spur(2,true,hz,A.reduce((x,y)=>x+y.dur,0),'soun',kiste('smhd',nul(8)),tafel(0,o,ton(T,hz),pcm?[[A.reduce((x,y)=>x+y.dur,0),1]]:lauf(A.map(x=>x.dur)),[]))]:[]);
+  const ftyp=pcm?kiste('ftyp',te.encode('qt  '),u32(512),te.encode('qt  ')):kiste('ftyp',te.encode('isom'),u32(512),te.encode('isomiso2avc1mp41')),l=moov(0).length;let g=8;for(const c of L)g+=c.n;const kopf=new Uint8Array(8);kopf.set(u32(g));kopf.set(te.encode('mdat'),4);
+  return new Blob([ftyp,moov(ftyp.length+l+8),kopf,...L.flatMap(c=>c.s.map(b=>b.d))],{type:pcm?'video/quicktime':'video/mp4'})},
  /* passende Einstellung suchen, sonst null */async wahl(w,h,fps,rate){if(typeof VideoEncoder=='undefined')return null;for(const c of['avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f','avc1.42e01e'])for(const hw of['no-preference','prefer-software']){const k={codec:c,width:w,height:h,framerate:fps,bitrate:rate,hardwareAcceleration:hw,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(k)).supported)return k}catch(e){}}return null}}})();
