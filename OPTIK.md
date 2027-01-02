@@ -452,3 +452,11 @@ Der Geländeshader ist mit 16 Texturen voll. Neue Bilder müssen als Schicht in 
 
 Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte: vor Felsen und Steinen 3 bis 11 % schneller, bei Latschen und Erlen gleich (±2 %).
 Noch offen: echtes Handy. Dicht vor den gefalteten Wänden am Loser laufen die Schichten im Zickzack. Im 1-m-Netz um den Fahrer bleiben am Wandfuß spitze Rippen, weil er genau darauf fährt.
+
+## Steile Wände ohne Zacken und Zickzack, 2. Jänner 2027
+
+- **Ursache der Zacken am Wandfuß:** In `hoehe()` (arlberg.js) hing die Lage der Pfeiler an der Hangrichtung, multipliziert mit der Weltkoordinate. Kilometer vom Nullpunkt entfernt verschob schon ein Hundertstel Drehung alles um viele Meter, das Gelände sprang dort von Meter zu Meter. Jetzt zählt der Ort selbst (`feld(x/31+h/300, y/31+4-h/400)`).
+- **Betroffen ist nur, was steiler als rund 45° ist.** Pisten sind unverändert (an allen Stichproben gleich). In steilen Freeridehängen ist der Boden glatter: harte Schläge in zwölf Testfahrten 183 → 37. Fahrtechnik und Fahrphysik selbst sind unberührt, Fahrten am Arlberg bitgleich.
+- **Zickzack der Schichten:** `wandStueck` nimmt zwischen den 5-m-Punkten die genaue Höhe statt einer Geraden (`gz`). `stein(x,y,z,dz)` blendet Absätze aus, die feiner sind als der Abstand zweier Netzpunkte übereinander.
+- Das Herunterziehen von Spitzen neben der Wand ist entfallen, es riss am Grat Löcher.
+- `fleck`: Wo der Fels zu sehen ist, bleibt das feine Schneenetz ein Stück darunter (nur Zeichnung).
