@@ -1,13 +1,13 @@
 /* ---------- Startseite: ein Bild, zwei Berge, vier Einstellungen, ein Knopf ----------
    Die Seiten (Start, Ski, Wetter, Steuerung) liegen in derselben Tafel. #menu[data-s] sagt, was zu sehen ist:
    haus, start, ski, wetter, hilfe, umk (Umkleide), pause, ziel */
-{const TEXT={welt:'Zwölf Gebiete auf 24 mal 24 km, von 4660 m bis ans Meer',loser:'Loserhütte, Altausseer See, Tauplitzalm und der Kulm in echtem Gelände',arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark'},
+{const TEXT={welt:'Zwölf Gebiete auf 24 mal 24 km, von 4660 m bis ans Meer',loser:'Loserhütte, Altausseer See, Tauplitzalm und der Kulm in echtem Gelände',arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten'},
  TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter und Grafik',hilfe:'Steuerung',musik:'Musik'};
 window.HAUS={seite:'',px:0,py:0,d:0,t:0,
  auf(s){this.seite=s;$('hilfe').open=s=='hilfe';this.zeig();$('tafel').scrollTop=0;if(!s)$('los').focus({preventScroll:true})},
  zeig(){const z=SP.z;if(z!='menu'||UMK.an)this.seite='';const s=UMK.an?'umk':z!='menu'?z:this.seite||'haus';if($('menu').dataset.s!=s&&s!='hilfe')$('hilfe').open=false;$('menu').dataset.s=s;if(z=='menu'&&!UMK.an)$('kopf').textContent=TITEL[s]||'AlpX';
   $('cS').textContent=aufKarte()?'Auf der Karte':ORTE[wB][wT]?.[0]||'';$('cK').textContent=SKI[wS].n;this.wetter();
-  let b=null;if(SP.T&&SP.F&&SP.berg==wB&&!SP.T.start?.frei)b=speich.lies('best-'+(wB=='frei'?'berg5-'+SP.T.nr:wB)+'-'+wS,null);
+  let b=null;if(SP.T&&SP.F&&SP.berg==wB&&!SP.T.start?.frei)b=speich.lies('best-'+wB+'-'+wS,null);
   $('unterT').textContent=TEXT[wB]+'. Geldbörse: '+BOERSE.text()+(b?'. Deine Bestzeit: '+zt(b):'')},
  wetter(){const c=+$('neu_').value;$('cW').textContent=uhrN(UHR)+', '+(c<5?'kein Neuschnee':c+' cm')},
  /* Der Fahrer steht von vorne im freien Teil des Bildes, auf der Sonnenseite. Ziehen dreht ihn */

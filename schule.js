@@ -1,8 +1,8 @@
 /* ---------- Skischule: in rund fuenf Minuten jede Grundbewegung einmal selbst machen ----------
-   Eigener Uebungshang am Freien Berg, breit und ohne Hindernisse. Jede Uebung erkennt selbst, ob sie gelungen ist.
+   Eigener Uebungshang am Abendruecken der Freien Berge (WELTGEB.schule), breit und ohne Hindernisse. Jede Uebung erkennt selbst, ob sie gelungen ist.
    Berg, Ski, Startplatz und Neuschnee von vorher kommen danach zurueck. Nur anfangs merkt sie sich, dass sie angeboten wurde */
 window.SCHULE=(()=>{
-const HANG={x:2880,y:5600,ende:6290,oben:5880,breit:125};
+const WO='welt',HANG={ende:690,oben:280,breit:125},/* s den Hang hinunter, v daneben */lage=p=>{const H=WELTGEB.schule,x=p[0]-H.x,y=p[1]-H.y,a=Math.sin(H.psi),b=Math.cos(H.psi);return{s:x*a+y*b,v:x*b-y*a}};
 document.body.insertAdjacentHTML('beforeend',`<style>
 #schu{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(12px + var(--o));width:min(440px,calc(100% - 24px - var(--l) - var(--r)));padding:10px 14px 8px;border-radius:12px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 4px 22px rgba(10,30,60,.3);pointer-events:none}
 #schu .z{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 13px;align-items:center}#schu h2{margin:0;font-size:25px;line-height:1.05}#schu p{margin:3px 0 0;font-size:16px;line-height:1.3}
@@ -27,7 +27,7 @@ body.schule :is(#karte,#ort,#rest,#pisN,#fort,#bA,#funk,#hilf,#tF,#tU){display:n
 </style>
 <div id="schu" role="region" aria-label="Skischule" hidden><div class="z"><div id="sBild" aria-hidden="true"></div><div aria-live="polite"><h2 id="sT"></h2><p id="sP"></p></div></div><div class="bar"><i></i></div><div class="f"><span id="sN"></span><button id="sW">Überspringen</button><button id="sX">Beenden</button></div></div>
 <div id="sFrag" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sFT" hidden><div><h2 id="sFT">Zum ersten Mal hier?</h2><p>In der Skischule lernst du in rund fünf Minuten lenken, bremsen, springen und die ersten Tricks. Du fährst dabei selbst, auf einem breiten Hang ohne Hindernisse.</p><button class="r" id="sJa">Zur Skischule</button><button id="sNein">Später</button></div></div>
-<div id="sEnd" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sET" hidden><div><h2 id="sET">Du kannst es!</h2><p id="sEP"></p><ul id="sEL"></ul><button class="r" id="sGe">Weiter mit der Geschichte</button><button id="sLos" style="margin-bottom:8px">Weiter am Hasenkogel</button><button id="sMe">Zum Menü</button></div></div>`);
+<div id="sEnd" class="sFr" role="dialog" aria-modal="true" aria-labelledby="sET" hidden><div><h2 id="sET">Du kannst es!</h2><p id="sEP"></p><ul id="sEL"></ul><button class="r" id="sGe">Weiter mit der Geschichte</button><button id="sLos" style="margin-bottom:8px">Weiter in den Freien Bergen</button><button id="sMe">Zum Menü</button></div></div>`);
 const st=r=>`<span class="st ${r}"><i></i></span>`,ta=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join(''),th=k=>`<kbd class="h">${k}</kbd>`,kn=t=>`<span class="kn h">${t}</span>`,pk=n=>KNOPF.k(n),R2=()=>KNOPF.xb()?'RT':'R2',L2=()=>KNOPF.xb()?'LT':'L2',L1=()=>KNOPF.xb()?'LB':'L1';
 /* t Titel, i Bild und Text je Geraet, h zusaetzlicher Rat nach einer Weile, z welcher Knopf am Handy leuchtet, p Fortschritt 0 bis 1. Z ist der Speicher der laufenden Uebung */
 const U=[
@@ -44,21 +44,21 @@ const U=[
 const S={an:false,nr:0,Z:{},t:0,gut:0,alt:null,wort:'',geschafft:0,taste:false,
  geraet(){return EIN.art=='pad'?'pad':EIN.art=='touch'||grob&&!this.taste?'touch':'tasten'},
  /* Uebungshang als freier Startplatz: der Neustart fuehrt damit von selbst wieder hierher */
- platz(){const T=SP.T,p=[HANG.x,HANG.y,T.hoehe(HANG.x,HANG.y)];T.start={p,psi:0,frei:true,s:T.ort(p),tor:0}},
- oben(){this.platz();neustart();const F=SP.F,n=F.n;SP.tipp=0;if(this.nr){F.wartet=false;F.v=mul(nrm([0,n[2],-n[1]]),7)}},
+ platz(){const T=SP.T,H=WELTGEB.schule,p=[H.x,H.y,T.hoehe(H.x,H.y)];T.start={p,psi:H.psi,frei:true,s:T.ort(p),tor:0}},
+ oben(){this.platz();neustart();const F=SP.F,n=F.n;SP.tipp=0;if(this.nr){F.wartet=false;const H=WELTGEB.schule,f=[Math.sin(H.psi),Math.cos(H.psi),0];F.v=mul(nrm(sub(f,mul(n,dot(f,n)))),7)}},
  async start(){if(this.an||this.warte)return;this.warte=true;$('sFrag').hidden=true;speich.setz('schule',1);TON.start();
-  this.alt={b:wB,s:wS,cm:NEUS.cm};HAUS.auf('');wB='frei';wS='fr';orte();vorschau();await LADER.bis();
-  this.warte=false;if(SP.berg!='frei'||!SP.F||SP.z!='menu'||wB!='frei'){this.zurueck();return}
+  this.alt={b:wB,s:wS,cm:NEUS.cm};HAUS.auf('');wB=WO;wS='fr';orte();vorschau();await LADER.bis();
+  this.warte=false;if(SP.berg!=WO||!SP.F||SP.z!='menu'||wB!=WO){this.zurueck();return}
   NEUS.setz(12);FELS.stell();this.an=true;this.geschafft=0;document.body.classList.add('schule');this.platz();los();SP.tipp=0;$('schu').hidden=false;this.auf(0)},
  auf(i){this.nr=i;this.Z={};this.t=0;this.gut=0;this.wort='';$('schu').classList.remove('gut');if(i>=U.length){this.fertig();return}
-  const p=SP.F.p;if(i&&(p[1]>HANG.oben||Math.abs(p[0]-HANG.x)>HANG.breit*.7))this.oben();this.zeig()},
+  const q=lage(SP.F.p);if(i&&(q.s>HANG.oben||Math.abs(q.v)>HANG.breit*.7))this.oben();this.zeig()},
  zeig(){const u=U[this.nr];if(!u)return;const g=this.geraet(),F=SP.F,[b,x]=u.i[g](),v=F.sturz>0?(g=='touch'?'Hingefallen? „Aufstehen“ antippen.':g=='pad'?`Hingefallen? Mit ${R2()} stehst du gleich auf.`:'Hingefallen? Mit der Leertaste stehst du gleich auf.'):u.vor?.(F,this.Z)||(this.t>14?u.h:''),k=[this.nr,this.gut>0,g,b,v].join('|');
   if(k!=this.wort){this.wort=k;$('sBild').innerHTML=b;$('sT').textContent=this.gut>0?'Geschafft!':u.t;$('sP').textContent=x+(v&&!this.gut?' '+v:'');$('sN').textContent=`${this.nr+1} von ${U.length}`+(g=='pad'?`, ${KNOPF.xb()?'View':'Create'}: weiter`:g=='tasten'?', Enter: weiter':'');
    for(const id of['stick','tK','tS','tW'])$(id).classList.toggle('zeig',g=='touch'&&!this.gut&&(u.z==id||this.nr==6&&id=='stick'))}},
  takt(dt){if(!this.an||SP.z!='faehrt')return;const F=SP.F,u=U[this.nr];if(!u||!$('sEnd').hidden)return;this.t+=dt;
   if(this.gut>0){this.gut-=dt;if(this.gut<=0&&!F.air&&!(F.sturz>0))return this.auf(this.nr+1);if(this.gut<=0)this.gut=.05}
   else{this.Z.dt=dt;const w=cl(u.p(F,this.Z)||0,0,1);$('schu').querySelector('.bar i').style.width=w*100+'%';if(w>=1){this.gut=1.3;this.geschafft++;$('schu').classList.add('gut');rumpel(PJ,.3,120);this.ping()}
-   else if(!(F.sturz>0)&&!F.air&&(F.p[1]>HANG.ende||Math.abs(F.p[0]-HANG.x)>HANG.breit)){this.oben();ruf('Wieder oben','weiter geht es')}}
+   else if(!(F.sturz>0)&&!F.air&&(q=>q.s>HANG.ende||Math.abs(q.v)>HANG.breit)(lage(F.p))){this.oben();ruf('Wieder oben','weiter geht es')}}
   this.zeig()},
  ping(){const c=TON.c;if(!c||!TON.an)return;[660,990].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.4)})},
  weiter(){if(this.an&&!(this.gut>0)&&SP.z=='faehrt'&&$('sEnd').hidden)this.auf(this.nr+1)},
@@ -68,9 +68,9 @@ const S={an:false,nr:0,Z:{},t:0,gut:0,alt:null,wort:'',geschafft:0,taste:false,
   $('sEnd').hidden=false;$('sGe').focus({preventScroll:true})},
  /* alles wie vorher */
  weg(){this.an=false;document.body.classList.remove('schule');$('schu').hidden=$('sEnd').hidden=true;for(const e of document.querySelectorAll('#touch .zeig'))e.classList.remove('zeig');NEUS.setz(this.alt.cm);FELS.stell()},
- zurueck(){const a=this.alt;if(!a)return;if(a.b!='frei')wB=a.b;wS=a.s;orte();SP.T?.waehl?.(wT);vorschau();if(SP.F&&SP.berg==wB)neustart()},
+ zurueck(){const a=this.alt;if(!a)return;if(a.b!=WO)wB=a.b;wS=a.s;orte();SP.T?.waehl?.(wT);vorschau();if(SP.F&&SP.berg==wB)neustart()},
  ende(){if(!this.an)return;this.weg();if(SP.z!='menu')z0('menu');this.zurueck()},
- berg(){this.weg();z0('menu');wB='frei';wS='fr';orte();vorschau();starte(9);los()}};
+ berg(){this.weg();z0('menu');wB=WO;wS='fr';orte();vorschau();starte(Math.max(0,SP.T.starts.findIndex(s=>s.n=='Abendrücken')));los()}};
 const z0=zustand;zustand=function(z){z0(z);if(S.an&&z=='menu')S.ende();if(S.an)$('schu').hidden=z!='faehrt'};
 const a0=anzeige;anzeige=function(dt){const e=SP.F?.ereignis;if(S.an&&e&&!S.gut)U[S.nr]?.e?.(e,SP.F,S.Z);a0(dt)};
 const t0=takt;let v8=false;takt=function(dt){t0(dt);const b=!!PJ?.g.buttons[8]?.pressed;if(S.an&&b&&!v8)S.weiter();v8=b;S.takt(dt)};

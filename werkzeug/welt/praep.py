@@ -22,7 +22,7 @@ def profil(z,ds,lo,hi,sig):
     zn=z0-np.r_[0,np.cumsum(s*ds)];zn+=np.linspace(0,1,len(z))*(z1-zn[-1])
     return zn
 if __name__=='__main__':
-    Z=np.load('Z8a.npy').astype(np.float32);nass=np.load('nass8.npy');sb=np.load('sb8.npy');ms=np.load('ms8.npy');turm=np.load('turm8.npy');L=pickle.load(open('linien.pkl','rb'));LEV=json.load(open('lev.json'))
+    Z=np.load('Z8b.npy').astype(np.float32);nass=np.load('nass8.npy');sb=np.load('sb8.npy');ms=np.load('ms8.npy');turm=np.load('turm8.npy');L=pickle.load(open('linien.pkl','rb'));LEV=json.load(open('lev.json'))
     rng=np.random.RandomState(11)
     SU=np.zeros((n,n),np.float32);SW=np.zeros((n,n),np.float32);MX=np.zeros((n,n),np.float32);PM=np.zeros((n,n),np.uint8);QV=np.zeros((n,n),np.float32);KO=np.full((n,n),99.,np.float32)
     def fenster(P,R):
@@ -41,8 +41,8 @@ if __name__=='__main__':
     # rund um die Seen Senken unter dem Seespiegel auffuellen: daraus werden flache Almwiesen statt tiefer Graeben
     si=np.load('si8.npy');dm=sb*1000;WZ=np.array(LEV,np.float32)[si];zf,od=flut(Z,aus,.03);m=(dm>0)&(dm<1700);F_=np.minimum(zf,WZ-1.2-dm*.012);Zn=np.where(m,np.maximum(Z,F_),Z);w=np.clip(nd.gaussian_filter((Zn>Z+.5).astype(np.float32),4)*1.4,0,1)*(~nass);print('um die Seen aufgefuellt: %d Zellen, bis %.0f m'%((Zn>Z+.5).sum(),(Zn-Z).max()));Z=(Zn*(1-w)+nd.gaussian_filter(Zn,3.)*w).astype(np.float32)
     for r_ in range(3):
-        zf,od=flut(Z,aus,.05);rc,rd=empf(zf,od,aus,1,0.);Zc=grab(Z.copy(),od,rc,rd,dx,sn,aus|see,90.);c=(Z-Zc)>.25;print('Abfluss',r_,int(c.sum()),'Zellen, tiefstes Loch %.0f m'%(zf-Z)[~see].max())
-        Zn=trichter(Z,c&~see,Zc,dx,.09,.36,30.);Zn=np.where(see|turm|(ms>0),Z,Zn);w=np.clip(nd.gaussian_filter((Zn<Z-.3).astype(np.float32),2.5)*1.5,0,1)*(~nass)*(~turm);Z=(Zn*(1-w)+nd.gaussian_filter(Zn,1.7)*w).astype(np.float32)
+        zf,od=flut(Z,aus,.05);q=zf-Z;lb,nl=nd.label(q>.5);mx=nd.maximum(q,lb,np.arange(nl+1));mx[0]=0;Zs=np.where(mx[lb]<7,np.maximum(Z,zf),Z).astype(np.float32);zf,od=flut(Zs,aus,.05);rc,rd=empf(zf,od,aus,1,0.);Zc=grab(Zs.copy(),od,rc,rd,dx,sn,aus|see,90.);c=(Zs-Zc)>.25;print('Abfluss',r_,int(c.sum()),'Zellen, tiefstes Loch %.0f m'%(zf-Z)[~see].max())
+        Zn=trichter(Zs,c&~see,Zc,dx,.30,.62,14.);DE=DE if r_ else nd.gaussian_filter(Z,.6)-nd.gaussian_filter(Z,5.);Zn=Zn+DE*np.clip((Zs-Zn)/5,0,.85)*(~nass);Zn=np.where(see|turm|(ms>0),Zs,Zn);w=np.clip(nd.gaussian_filter((Zn<Zs-.3).astype(np.float32),2.5)*1.5,0,1)*(~nass)*(~turm);Z=(Zn*(1-w)+nd.gaussian_filter(Zn,1.7)*w).astype(np.float32)
     # ---- Seespiegel an das fertige Tal anpassen, damit kein See auf einem Sockel steht ----
     si=np.load('si8.npy');dm=sb*1000
     for k in range(len(SEEN)):
@@ -82,6 +82,14 @@ if __name__=='__main__':
                 if g<be[0]:be=(g,P)
             if be[0]<6:break
         q[3]=be[1];N.belege(q[3],10,2.);print('neuer Weg %-20s Gegenhang %.0f -> %.0f m'%(nm,g0,be[0]))
+    # zwischen den Felstuermen in die Mitte der Gasse ruecken
+    dt_=np.minimum(nd.distance_transform_edt(~turm),14).astype(np.float32);ty,tx=np.gradient(nd.gaussian_filter(dt_,1.))
+    for q in L['SI']:
+        P=np.asarray(q[3],float).copy();e0=P[[0,-1]].copy()
+        if hoehe(dt_,P).min()>8:continue
+        for _ in range(60):
+            d_=hoehe(dt_,P);k=np.clip((9-d_)/9,0,1)[:,None];P+=np.stack([hoehe(tx,P),hoehe(ty,P)],1)*k*.35;P=np.where(k>0,P*.6+nd.gaussian_filter1d(P,2,axis=0,mode='nearest')*.4,P)
+        P[[0,-1]]=e0;print('in die Gasse geruckt:',q[0],'Abstand vorher %.1f nachher %.1f'%(hoehe(dt_,np.asarray(q[3],float)).min(),hoehe(dt_,P)[6:-6].min()));q[3]=abtasten(glaette(P,1.5),1.5)
     FN=[]
     for f,P in L['FL']:
         g=gegen(P)
@@ -98,8 +106,10 @@ if __name__=='__main__':
     # ---- Skirouten und freie Linien: nur Gegensteigungen und Kanten auf der Linie ausgleichen, sonst bleibt der Hang ----
     Zg=nd.gaussian_filter(Z,1.8);dz=np.zeros((n,n),np.float32);dw=np.zeros((n,n),np.float32);LK=np.full((n,n),99.,np.float32);LF=LK.copy();nr_=0
     for f,P in[(q[2],q[3]) for q in L['SI']]+L['FL']:
-        z=hoehe(Zg,P);ds=np.hypot(*np.diff(P,axis=0).T).mean()*dx;me=(z[0]-z[-1])/(len(z)*ds);zp=profil(z,ds,min(.11,me*.5),max(.62 if f==2 else 1.05,me*1.35),2.6);d=nd.gaussian_filter1d(np.clip(zp-z,-16,16),2);sl,D,S,Q=fenster(P,130/dx);e=np.interp(S,np.arange(len(P)),d);k=np.where(D<1e8,np.exp(-(D/52)**2),0)*(QV[sl]<.02);dz[sl]+=e*k*k;dw[sl]+=k*k;dw_=k;MX[sl]=np.maximum(MX[sl]*0+MX[sl],0);nr_+=1;ZL=LK if nr_<=len(L['SI']) else LF;ZL[sl]=np.minimum(ZL[sl],np.where(D<1e8,D,99));
-    k=np.minimum(1,np.sqrt(dw));Z+=dz/np.maximum(dw,1e-3)*k*(1-np.clip(QV*3,0,1));log('Linien')
+        z=hoehe(Zg,P);ds=np.hypot(*np.diff(P,axis=0).T).mean()*dx;me=(z[0]-z[-1])/(len(z)*ds);zi=np.minimum.accumulate(z+np.arange(len(z))*ds*.02)-np.arange(len(z))*ds*.02;zp=np.where(z-zi>2.,(z+zi)/2,z);hi=(.72 if f==2 else .92)*max(1.,me*1.25/.72)
+        for i_ in range(1,len(zp)):zp[i_]=max(zp[i_],zp[i_-1]-hi*ds)
+        d=nd.gaussian_filter1d(np.clip(zp-z,-16,16),2);sl,D,S,Q=fenster(P,130/dx);e=np.interp(S,np.arange(len(P)),d);k=np.where(D<1e8,np.exp(-(D/52)**2),0)*(QV[sl]<.02);dz[sl]+=e*k*k;dw[sl]+=k*k;dw_=k;MX[sl]=np.maximum(MX[sl]*0+MX[sl],0);nr_+=1;ZL=LK if nr_<=len(L['SI']) else LF;ZL[sl]=np.minimum(ZL[sl],np.where(D<1e8,D,99));
+    k=np.minimum(1,np.sqrt(dw));Z+=dz/np.maximum(dw,1e-3)*k*(1-np.clip(QV*3,0,1));g1=nd.gaussian_filter(Z,2.6);w=.88*(1-sm(20,58,LK));w=np.maximum(w,.5*(1-sm(8,30,LF)))*(1-np.clip(QV*3,0,1))*(~nass)*(~turm);Z=(Z*(1-w)+g1*w).astype(np.float32);log('Linien')
     # ---- Platz fuer die Halfpipe: gleichmaessiger Hang mit 14 bis 19 Grad ----
     c0=zelle((1.7,-4.4));G6=nd.gaussian_filter(Z,6);gy6,gx6=np.gradient(G6,dx);be=(1e9,None)
     for i in range(int(c0[1])-190,int(c0[1])+190,6):
@@ -111,6 +121,8 @@ if __name__=='__main__':
             z=nd.map_coordinates(Z,[y,x],order=1);A=np.stack([u.ravel(),v.ravel(),np.ones(u.size)],1);co=np.linalg.lstsq(A,z.ravel(),rcond=None)[0];r=np.sqrt(np.mean((A@co-z.ravel())**2))+30*abs(co[1])
             if r<be[0]:be=(r,i,j,d,co)
     r,i,j,d,co=be;print('Halfpipe: Abweichung %.1f m, Hang %.0f Grad'%(r,np.degrees(np.arctan(-co[0]))));yy,xx=np.mgrid[i-60:i+61,j-60:j+61];U=((xx-j)*d[0]+(yy-i)*d[1])*dx;V=(-(xx-j)*d[1]+(yy-i)*d[0])*dx;q=np.maximum(np.maximum(-34-U,U-236),np.abs(V)-36);w=1-sm(0,46,q);sl=(slice(i-60,i+61),slice(j-60,j+61));Z[sl]=Z[sl]*(1-w)+(co[2]+co[0]*U)*w;LK[sl]=np.minimum(LK[sl],np.where(q<14,0,99));json.dump([j+.5+128,i+.5+88,float(np.arctan2(d[0],-d[1])),196],open('pipe.json','w'))
+    # ---- Skischule: breiter gleichmaessiger Hang, oben etwas steiler, unten laeuft er aus ----
+    sx,sy,sp_,sl_=json.load(open('schule.json'));X_,Y_=feines(n,.008);u_=(X_*1000-sx)*np.sin(sp_)+(Y_*1000-sy)*np.cos(sp_);v_=(X_*1000-sx)*np.cos(sp_)-(Y_*1000-sy)*np.sin(sp_);m=(u_>-60)&(u_<sl_+40)&(np.abs(v_)<150);A_=np.stack([u_[m],u_[m]**2,np.ones(m.sum())],1);co,*_=np.linalg.lstsq(A_,Z[m],rcond=None);E_=co[2]+co[0]*u_+co[1]*u_**2;w=1-sm(0,70,np.maximum(np.maximum(-60-u_,u_-sl_-40),np.abs(v_)-150));w=w*(1-np.clip(QV*3,0,1));Z=(Z*(1-w)+E_*w).astype(np.float32);LK=np.where(w>.5,0,LK).astype(np.float32);print('Skischule: Hang oben %.2f unten %.2f, Piste darin %.3f'%(-co[0],-co[0]-2*co[1]*sl_,(QV[m]>.1).mean()))
     # ---- Restmulden: wenig auffuellen, damit nichts ohne Ausgang bleibt ----
     Zw=Z.copy();Zw[ms>0]=0;aus=ms>0;aus[0]=aus[-1]=True;aus[:,0]=aus[:,-1]=True;see=sb<0
     for _ in range(2):
@@ -134,8 +146,8 @@ if __name__=='__main__':
         z_=0
         for P,si_,wb_ in AL:
             z=hoehe(Z,P);
-            if (z-np.minimum.accumulate(z)).max()<(.6 if si_ else 1.2) and not(si_ and r_<4 and (-nd.uniform_filter1d(np.gradient(z),12)/dx/1.5<.085).sum()>12):continue
-            z_+=1;ds=np.hypot(*np.diff(P,axis=0).T).mean()*dx;S0=np.arange(len(P))*ds*(min(.105,(z[0]-z[-1])/len(z)/ds*.58) if si_ else .045);zi=IsotonicRegression(increasing=False).fit_transform(np.arange(len(P)),z+S0)-S0
+            if (z-np.minimum.accumulate(z)).max()<((.6 if si_>1 else 1.7) if si_ else 2.2) and not(si_ and r_<4 and (-nd.uniform_filter1d(np.gradient(z),16)/dx/1.5<(.085 if si_>1 else .05)).sum()>14):continue
+            z_+=1;ds=np.hypot(*np.diff(P,axis=0).T).mean()*dx;S0=np.arange(len(P))*ds*(min(.105,(z[0]-z[-1])/len(z)/ds*.58) if si_>1 else -.01);zi=IsotonicRegression(increasing=False).fit_transform(np.arange(len(P)),z+S0)-S0
             d=nd.gaussian_filter1d(zi-z,1.3)*1.12;sl,D,S,Q=fenster(P,(150+wb_)/dx);e=np.interp(S,np.arange(len(P)),d);b=30+1.25*np.abs(np.interp(S,np.arange(len(P)),nd.maximum_filter1d(np.abs(d),9)));k=np.where(D<1e8,np.exp(-(np.maximum(0,D-6-wb_)/b)**2),0)*(1 if si_>1 else 1-np.clip(QV[sl]*2,0,.45 if si_ else 1))*(~nass[sl]);Z[sl]+=(e*k).astype(np.float32)
         print('Schliff Runde',r_,z_,'Linien')
         if not z_:break
