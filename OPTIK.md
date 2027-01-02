@@ -415,3 +415,21 @@ Auslöser: zwei Handyvideos vom Gegenhang bei tiefer Sonne. Fahrverhalten unver�
 
 Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte 0 bis 4 % schneller (die Ballen fallen aus der Schattenkarte), Rechnen je Bild plus etwa 0,1 ms.
 Noch offen: echtes Handy. Felswände und Schneekegel sind weiterhin kantig.
+
+## Wolke im Steilen, Seitenwind und Bugwelle, 2. Jänner 2027
+
+Auslöser: vier Tiefschneevideos. Fahrverhalten unverändert, alles liest die Fahrt nur aus.
+
+| Was | Wo | Wie |
+|---|---|---|
+| Wolke fließt mit | `pulverwolke.js` (`weiter`, `fl`, `sl`) | Ab etwa 22° Hangneigung zieht es jeden Ballen hangabwärts, unten schneller als oben, und er behält sein Tempo länger. Am Boden gleitet er am Hang entlang. Früher blieb er dort in der Höhe stehen und der Hang fiel unter ihm weg, darum stand die Wolke im Steilen viel zu hoch |
+| Wind | `pulverwolke.js` (`W_`, `wk`), `spiel.js` (`LUFTZUG`) | Richtung und Böe kommen aus `STIMM.wind`. Oben stärker als am Boden, die Wolke lebt in der Böe kürzer. Staub (`GI`) und Körner (`KORN`, `lz`) gehen mit |
+| Bugwelle | `pulverwolke.js` (`takt`, `bu`) | Ab etwa 30 cm vor den Schienbeinen und über 6,5 m/s. Liegt zwischen Ski und Oberkörper, startet mit dem Tempo des Fahrers. Kennung `form` unter .25, auch im Film |
+| Kopf | `pulverwolke.js` (`kf`, `ks`, `kv`) | Um den Kopf reißt die Wolke auf, einmal mehr und einmal weniger. So ist er klar zu sehen oder weg, statt durchscheinend |
+| Sicht beim Fahren | `pulverwolke.js` (`frei`) | In den Ansichten von hinten bleibt die Bugwelle bei einem Viertel |
+| Licht | `pulverwolke.js` (`rb`, `so_z`) | Buckel und Mulden werden gegen eine glatte Wolke gemessen, sonst überstrahlte alles. Die Mitte bleibt hell, auch bei hoher Sonne |
+| Staub im Tiefschnee | `spiel.js` (`STAUB_TW`) | Halb so dicht und von der großen Wolke beschattet (`WOLKS`), sonst lag er wie Milch davor |
+| Schwarze Punkte am Fahrer | `ausruestung.js` (`belegt`) | 379 Punkte des Gewands hatten keine Richtung und machten ungültige Bildpunkte, die durch jede Wolke schienen |
+
+Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte: von hinten 2 bis 13 % schneller, von vorne 1 bis 5 % langsamer. Rechnen je Bild gleich.
+Noch offen: echtes Handy.

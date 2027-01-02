@@ -168,7 +168,7 @@ function belegt(m,u,o={}){const v0=Object.hasOwn(m,'onBeforeCompile')?m.onBefore
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(ro_>=0.)roughnessFactor=ro_;roughnessFactor=mix(roughnessFactor,.95,sc_);')
   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-sc_;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 a_=dFdx(-vViewPosition),b_=dFdy(-vViewPosition);vec3 r1=cross(b_,normal),r2=cross(normal,a_);float de=dot(a_,r1);vec3 g_=sign(de)*(dFdx(hh_)*r1+dFdy(hh_)*r2);vec3 n_=abs(de)*normal-g_;if(dot(n_,n_)>1e-20)normal=normalize(mix(normal,normalize(n_),.85));}`)+''};
+ {vec3 a_=dFdx(-vViewPosition),b_=dFdy(-vViewPosition);vec3 r1=cross(b_,normal),r2=cross(normal,a_);float de=dot(a_,r1);vec3 g_=sign(de)*(dFdx(hh_)*r1+dFdy(hh_)*r2);vec3 n_=abs(de)*normal-g_;if(dot(n_,n_)>1e-20)normal=normalize(mix(normal,normalize(n_),.85));}`)+'';/* einzelne Punkte ohne Richtung machten kleine Loecher im Bild, die schwarz durch jede Schneewolke schienen */s.vertexShader=s.vertexShader.replace('#include <normal_vertex>','#include <normal_vertex>\n#ifndef FLAT_SHADED\nif(!(dot(transformedNormal,transformedNormal)>1e-12))vNormal=vec3(0.,0.,1.);\n#endif')};
  m.customProgramCacheKey=()=>'ausr'+(o.art||'x');return m}
 /* schattig() haengt sich spaeter davor und nimmt den Text der Funktion als Schluessel; die Kennung in defines haelt die Arten auseinander */
 /* ---------- Schrift und Zeichen ---------- */
