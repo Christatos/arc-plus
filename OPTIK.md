@@ -414,7 +414,7 @@ Auslöser: zwei Handyvideos vom Gegenhang bei tiefer Sonne. Fahrverhalten unver�
 | Gegenhang | `kamera.js` (`REGIE.gegen`), `film.js` | Fester Platz 70 bis 190 m unterhalb mit freier Sicht, am liebsten mit seitlicher Sonne. Gibt es keinen Gegenhang, steht die Kamera in der Luft. In der Regie abschaltbar |
 
 Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte 0 bis 4 % schneller (die Ballen fallen aus der Schattenkarte), Rechnen je Bild plus etwa 0,1 ms.
-Noch offen: echtes Handy. Felswände und Schneekegel sind weiterhin kantig.
+Noch offen: echtes Handy.
 
 ## Wolke im Steilen, Seitenwind und Bugwelle, 2. Jänner 2027
 
@@ -433,3 +433,22 @@ Auslöser: vier Tiefschneevideos. Fahrverhalten unverändert, alles liest die Fa
 
 Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte: von hinten 2 bis 13 % schneller, von vorne 1 bis 5 % langsamer. Rechnen je Bild gleich.
 Noch offen: echtes Handy.
+
+## Felsen, Steine, Latschen und Erlen, 2. Jänner 2027
+
+Nur Zeichnung. `hoehe()`, `netz_`, `T.fwand`, `T.netzZ`, `FELS.tab` und `FELS.stich` liefern dieselben Zahlen wie vorher (`fest.py`: 27.000 Punkte je Berg gleich).
+
+| Was | Wo | Wie |
+|---|---|---|
+| Bruchflächen | `muster.js` (Art 5) | Sechstes Muster in `MUS`: schiefe Platten in vier Größen, Bänke, Klüfte. alpha ist der Farbton der Platte, 0 in den Klüften. `MUB` sagt, ob es schon da ist, auch auf der Streif |
+| Wände und steiles Gelände | `schnee.js` (`FELSB_`, `felsb_`) | Dasselbe Muster in fünf Maßen von 131 m bis 61 cm. Kleine Maße verschwinden mit der Entfernung, sonst sieht man die Kachel. Aus der Neigung jeder Fläche folgt, wo Schnee liegt. Vorsprünge werfen Schatten (`fsch_`). Genutzt im Gelände und in `FELS.wand()` |
+| Kulisse | `schnee.js` (`o.fern`) | Unverändert, dort gibt es das Muster nicht |
+| Weiße Zacken am Wandfuß | `arlberg.js` (`wandStueck`, `ur_`, `un_`), `schnee.js` (`Nz_`) | Das gezeichnete 5-m-Gelände sinkt unter der Wand bis 2,4 m ab, Spitzen daneben werden auf die Nachbarn heruntergezogen. `ur_` und `un_` halten die echten Punkte und Richtungen, daraus entsteht auch das feinere Netz. Steiler als etwa 58 Grad ist immer Fels, auch wenn das Luftbild Schnee zeigt |
+| Steine | `fels.js` (`stoff`, `FEIN`, `vH_`) | Bruchflächen in 4,7 und 1,15 m, Schneehaube als Polster, je Neuschnee bis 42 cm. Angestoßen wird an der Form ohne Haube |
+| Latschen | `naturnah.js` (`latsche`, `amHang`), `arlberg.js` (`bm`) | Viele kurze, aufrechte Zweige, liegen am Hang an. Die ferne Form trägt jetzt Schnee von oben, vorher wurden sie ab 46 m leuchtend grün |
+| Grünerlen | `naturnah.js` (`erle`, `stauden`), `arlberg.js` (`erlenDa`) | Kahle Sträucher unter der Latschengrenze, abseits von Pisten, Routen, Liften und Häusern. Ohne Hindernis, im Tiefschnee versinken sie |
+
+Der Geländeshader ist mit 16 Texturen voll. Neue Bilder müssen als Schicht in `MUS`.
+
+Nachweis: drei Fahrten zu 2000 bis 2400 Bildern bitgleich. Zeichnen am Rechner ohne Grafikkarte: vor Felsen und Steinen 4 bis 9 % schneller, bei Latschen und Erlen gleich (−3 bis +2 %).
+Noch offen: echtes Handy. Dicht vor den gefalteten Wänden am Loser laufen die Schichten im Zickzack. Im 1-m-Netz um den Fahrer bleiben am Wandfuß spitze Rippen, weil er genau darauf fährt.

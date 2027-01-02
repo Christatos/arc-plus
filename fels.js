@@ -29,7 +29,7 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
   aus(t,p){const e=.18,n=[0,1,2].map(i=>{const a=p.slice(),b=p.slice();a[i]-=e;b[i]+=e;return this.tief(t,a)-this.tief(t,b)}),l=Math.hypot(...n);return l>1e-5?n.map(v=>v/l):[0,0,1]},
   /* tiefster Treffer eines Punkts mit Halbmesser r: [Tiefe, Block] */
   stich(T,p,r){const L=T.fb(p[0],p[1]);let b=null,m=0;if(L)for(const t of L){const d=this.tief(t,p)+r;if(d>m){m=d;b=t}}return b&&[m,b]},
-  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON,mus:MUS,mub:MUB});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n#ifdef FEIN\nvarying float vH_;uniform float nes;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef WAND
  vF_=fe;
  #endif
@@ -38,46 +38,39 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
  #ifdef USE_INSTANCING
  vN2_=mat3(instanceMatrix)*normal;
  #endif
- #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {/* Flaechennormale aus der Lage im Raum: scharfe Kanten ohne eigene Eckpunkte */fn_=normalize(cross(dFdx(vP_),dFdy(vP_)));if(dot(fn_,cameraPosition-vP_)<0.)fn_=-fn_;float ds_=distance(cameraPosition,vP_),na_=1.-smoothstep(14.,70.,ds_);
-  vec3 an_=abs(fn_);an_/=an_.x+an_.y+an_.z;
-  #define FR(S) (texture2D(rn,vP_.yz/S)*an_.x+texture2D(rn,vP_.xz/S)*an_.y+texture2D(rn,vP_.xy/S)*an_.z)
-  vec4 a_=FR(6.3),b_=FR(1.7),d_=FR(.52);float zz=vP_.z+vP_.x*.23-vP_.y*.15+(a_.r-.5)*1.4;vec4 t_=texture2D(rn,vec2(zz/5.2,.3));
-  float v_=clamp(.5+(a_.r-.5)*1.2+(t_.r-.5)*.8+(b_.r-.5)*.7+(d_.r-.5)*.6*na_,0.,1.);
-  float kalk=clamp(smoothstep(.36,.64,texture2D(rn,vP_.xy/5900.+.21).r)*.5+sart*smoothstep(-900.,4200.,vP_.y)*.62+(1.-sart)*.2,0.,1.);
-  vec3 fa=mix(mix(vec3(.10,.096,.10),vec3(.29,.265,.24),v_),mix(vec3(.21,.20,.19),vec3(.50,.465,.415),v_),kalk);
-  fa*=1.-.55*(1.-smoothstep(0.,.045,abs(b_.r-.5)))*(.4+.6*na_);fa*=1.-.35*(1.-smoothstep(0.,.07,abs(d_.r-.5)))*na_;fa*=1.-.3*smoothstep(.42,.34,t_.r);
+ #endif
+ #if defined(FEIN)&&defined(USE_INSTANCING)
+ {vec3 n_=normalize(vN2_);float s_=length(instanceMatrix[2].xyz),u_=position.z;/* je mehr Neuschnee, desto dicker. Kleine Steine tragen weniger */float d_=min(.42,.34*s_)*clamp(.42+nes*(nes>0.?.85:1.3),0.,1.)*smoothstep(.34,.80,n_.z)*(.75+.5*fract(sin(dot(position.xy,vec2(3.1,7.7)))*.5+.5)*.3);transformed.z+=d_/max(.05,s_);vH_=d_*6.*smoothstep(.34,.6,n_.z);}
+ #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;\n#ifdef WAND\nfloat fsch_;\n'+FELSB_+'\n#else\nuniform mediump sampler2DArray mus;uniform float mub;\n#endif\n#ifdef FEIN\nvarying float vH_;\n#endif\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ #ifdef WAND
+ {vec3 wn_=normalize(vN2_);vec4 w_=texture2D(rn,vec2(vP_.x+vP_.y*.22,vP_.z*1.1+vP_.y*.3)/149.),a_=texture2D(rn,vec2(vP_.x-vP_.y*.5,vP_.z*1.2+vP_.y*.4)/27.);vec3 fa=felsb_(vP_,wn_,distance(cameraPosition,vP_),w_,a_,vF_,sonne,fn_,fs_,fsch_);diffuseColor.rgb=mix(fa,vec3(.88,.905,.945),fs_);fn_=normalize(mix(fn_,wn_,.62*fs_));}
+ #else
+ {/* Block: Richtung der Flaeche aus dem Netz (nah) oder aus der Lage im Raum (weiter weg), darauf kleine Bruchflaechen */
+  fn_=normalize(cross(dFdx(vP_),dFdy(vP_)));if(dot(fn_,cameraPosition-vP_)<0.)fn_=-fn_;float ds_=distance(cameraPosition,vP_),na_=1.-smoothstep(14.,70.,ds_),nn_=1.-smoothstep(4.,18.,ds_);
   #ifdef FEIN
-  float nn_=1.-smoothstep(5.,26.,ds_);vec4 e_=FR(.19),g_=FR(.067);float zf=vP_.z*1.9+vP_.x*.5-vP_.y*.3+(b_.r-.5)*.9;vec4 u_=texture2D(rn,vec2(zf/1.4,.7));
-  fa*=1.+((e_.r-.5)*.75+(g_.r-.5)*.6)*nn_;fa*=1.-.5*(1.-smoothstep(0.,.035,abs(e_.r-.5)))*nn_*smoothstep(.45,.6,b_.g);fa*=1.-.38*smoothstep(.44,.36,u_.r);
-  fa=mix(fa,fa*vec3(1.5,.98,.62),smoothstep(.58,.7,a_.b)*.45);/* helle Kristalle im Gestein */fa+=vec3(.16)*smoothstep(.93,.97,g_.a)*nn_;
-  fa=mix(fa,vec3(.42,.43,.36),smoothstep(.62,.66,b_.b*.6+e_.r*.4)*.55*nn_);
+  vec3 N_=normalize(mix(fn_,normalize(vN2_),.80));
+  #else
+  vec3 N_=fn_;
   #endif
-  if(sart<.5)fa*=mix(vec3(1.5,1.47,1.4),vec3(1.9,1.55,1.1),smoothstep(.55,.72,a_.b)*.6);/* am freien Berg heller, passend zu den Waenden */
-  /* gelbgruene und rostige Flechten */fa=mix(fa,vec3(.30,.27,.10),smoothstep(.62,.72,a_.g*.5+b_.r*.5)*.45*na_);
-  vec3 sn_=fn_;
+  vec3 an_=abs(N_);an_=pow(an_,vec3(4.));an_/=an_.x+an_.y+an_.z;vec2 hx_=vec2(vP_.y+vP_.x*.2,vP_.z+vP_.x*.2),hy_=vec2(vP_.x-vP_.y*.2,vP_.z+vP_.y*.15),hz_=vP_.xy;
+  #define FM(S,O) (texture(mus,vec3(hx_/S+O,5.))*an_.x+texture(mus,vec3(hy_/S+O+.37,5.))*an_.y+texture(mus,vec3(hz_/S+O+.61,5.))*an_.z)
+  vec4 a_=texture2D(rn,vec2(vP_.x-vP_.y*.5,vP_.z*1.2+vP_.y*.4)/6.3),q1_=FM(4.7,.1),q2_=vec4(.5,.5,.5,.66);if(nn_>.01)q2_=FM(1.15,.43);
+  #define FD(Q) (vec3(0.,Q.x,Q.y)*an_.x+vec3(Q.x,0.,Q.y)*an_.y+vec3(Q.x,Q.y,0.)*an_.z)
+  vec3 bu_=(FD((q1_-.5))*2.2*mix(.35,1.,na_)+FD((q2_-.5))*1.5*nn_)*mub;float t1_=(q1_.a-.66)*mub*mix(.5,1.,na_),t2_=(q2_.a-.66)*mub*nn_;
+  float v_=clamp(.52+(a_.r-.5)*.6+t1_*.9+t2_*.7,0.,1.),kalk=clamp(smoothstep(.36,.64,texture2D(rn,vP_.xy/5900.+.21).r)*.5+sart*smoothstep(-900.,4200.,vP_.y)*.62+(1.-sart)*.2,0.,1.);
+  vec3 fa=mix(mix(vec3(.10,.097,.10),vec3(.29,.27,.25),v_),mix(vec3(.20,.195,.19),vec3(.50,.475,.44),v_),kalk);
+  fa*=max(.36,(.45+.55*smoothstep(-.50,-.05,t1_))*(.50+.50*smoothstep(-.50,-.05,t2_)));
+  /* wenige Flechten: gelbgruen und rostig, nur in Flecken */fa=mix(fa,fa*vec3(1.45,1.05,.62),smoothstep(.60,.74,a_.b)*.5);fa=mix(fa,vec3(.36,.37,.28),smoothstep(.66,.72,a_.g*.6+q2_.b*.4)*.45*nn_);
+  /* Haube: alles, was nach oben schaut, traegt Neuschnee, in Mulden auch steiler */float nz_=N_.z-bu_.z*.35+(a_.r-.5)*.30+(.5-q1_.b)*.12*mub+nes*(nes>0.?.30:.34)-.47;fs_=smoothstep(0.,.085,nz_);
   #ifdef FEIN
-  sn_=normalize(mix(fn_,normalize(vN2_),.94));
+  fs_=max(fs_,smoothstep(.15,.45,vH_));
   #endif
-  #ifdef WAND
-  vec3 wn_=normalize(vN2_);sn_=normalize(mix(fn_,wn_,.72));
-  #endif
-  fs_=smoothstep(.60,.74,sn_.z+(b_.r-.5)*.45+(d_.r-.5)*.2*na_+nes*(nes>0.?.32:.26));
-  #ifdef WAND
-  fs_=max(fs_,smoothstep(.36,.53,sn_.z+(b_.r-.5)*.55+(a_.r-.5)*.5+nes*.2));
-  #endif
+  fa*=1.-.35*smoothstep(-.10,0.,nz_)*(1.-fs_);
   diffuseColor.rgb=mix(fa,vec3(.90,.925,.955),fs_);
-  fn_=normalize(fn_-(1.-fs_)*vec3((b_.g-.5)*.8+(d_.g-.5)*.8*na_,(b_.b-.5)*.8+(d_.b-.5)*.8*na_,(a_.g-.5)*.5));
-  #ifdef WAND
-  {/* Baenke: schmale dunkle Fugen entlang der Schichten, dazwischen glattere Platten. Kluefte senkrecht dazu */
-   float zs=vP_.z*1.02+vP_.x*.22-vP_.y*.14+(a_.r-.5)*2.6,f1_=abs(fract(zs/1.9+(b_.r-.5)*.5)-.5),f2_=abs(fract(zs/.62+(d_.r-.5)*.6)-.5);
-   float k_=smoothstep(.0,.055,abs(b_.r*.6+a_.g*.4-.5)),fu_=smoothstep(.02,.14,f1_)*mix(1.,smoothstep(.02,.2,f2_),.6*na_);
-   vec3 fr=fa*(.62+.38*fu_)*(.72+.28*k_)*(.86+.28*smoothstep(.2,.8,v_));fs_*=(.82+.18*fu_)*mix(1.,max(smoothstep(.70,.86,sn_.z+(b_.r-.5)*.3),.9*smoothstep(.36,.53,sn_.z+(b_.r-.5)*.55+(a_.r-.5)*.5)),vF_);
-   diffuseColor.rgb=mix(fr,vec3(.86,.89,.93)*(.95+.10*(b_.r-.5)+.06*(d_.r-.5)*na_),fs_);
-   vec3 g1_=vec3((a_.g-.5)*.9+(b_.g-.5)*1.0+(d_.g-.5)*.9*na_,(a_.b-.5)*.9+(b_.b-.5)*1.0+(d_.b-.5)*.9*na_,(b_.g-b_.b)*.5+(.5-fu_)*.35);
-   fn_=normalize(mix(fn_,wn_,.66)-g1_*mix(1.,.28,fs_));}
-  #endif
   #ifdef FEIN
-  fn_=normalize(fn_-(1.-fs_*.75)*nn_*vec3((e_.g-.5)*1.1+(g_.g-.5)*.8,(e_.b-.5)*1.1+(g_.b-.5)*.8,(e_.g-.5)*.6));fn_=normalize(mix(fn_,normalize(vN2_)-(1.-fs_*.75)*vec3((b_.g-.5)*.9+(d_.g-.5)*.9*na_+(e_.g-.5)*1.1*nn_,(b_.b-.5)*.9+(d_.b-.5)*.9*na_+(e_.b-.5)*1.1*nn_,(d_.g-.5)*.5),.62));
+  fn_=normalize(mix(normalize(N_-bu_),normalize(vN2_+vec3(0.,0.,.5)-vec3(a_.gb-.5,0.)*.25),fs_));
+  #else
+  fn_=normalize(N_-bu_*(1.-.8*fs_));
   #endif
-  }`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(fn_,0.)).xyz);').replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef WAND\n{float fels_=1.-fs_;vec3 N0=normalize(vN2_);'+RELIEF_+'}\n#endif')};return schattig(m)}}})();
+  }
+ #endif`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(fn_,0.)).xyz);').replace('#include <aomap_fragment>','#include <aomap_fragment>\n#ifdef WAND\n{float fels_=1.-fs_;vec3 N0=normalize(vN2_);reflectedLight.directDiffuse*=mix(1.,fsch_,fels_)*smoothstep(-.04,.12,dot(N0,sonne));'+RELIEF_+'}\n#endif')};return schattig(m)}}})();
