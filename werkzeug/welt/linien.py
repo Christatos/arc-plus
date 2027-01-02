@@ -37,7 +37,7 @@ def flach(Z,nass,c,r,hoch):
     x,y=c;i,j=int(round(y)),int(round(x));a=slice(max(8,i-r),min(n-8,i+r+1));b=slice(max(8,j-r),min(n-8,j+r+1));z=nd.gaussian_filter(Z[a.start-8:a.stop+8,b.start-8:b.stop+8],2)[8:-8,8:-8];gy,gx=np.gradient(nd.gaussian_filter(Z[a.start-8:a.stop+8,b.start-8:b.stop+8],3)[8:-8,8:-8],dx);g=np.hypot(gx,gy);yy,xx=np.mgrid[a,b];d=np.hypot(yy-y,xx-x)*8
     k=(-z/60 if hoch else z/90)+g*(3.5 if hoch else 7)+d/(190 if hoch else 260)+(nd.binary_dilation(nass[a,b],iterations=6)*50);o=np.argmin(k);i,j=np.unravel_index(o,k.shape);return(float(b.start+j),float(a.start+i))
 if __name__=='__main__':
-    t0=time.time();Z=np.load('Z8a.npy');nass=np.load('nass8.npy');turm=np.load('turm8.npy');N=Netz(Z,nass,turm);log('Netz')
+    t0=time.time();Z=np.load('Z8b.npy');nass=np.load('nass8.npy');turm=np.load('turm8.npy');N=Netz(Z,nass,turm);log('Netz')
     # Lifte
     LI=[];ORT={}
     for nm,art,t,b in LIFTE:

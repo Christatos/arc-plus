@@ -37,8 +37,8 @@ if __name__=='__main__':
     LI=[[a,b,round(kx(T[0]),1),round(ky(T[1]),1),round(kx(B[0]),1),round(ky(B[1]),1)]for a,b,T,B in L['LI']]
     print('Wald: frei %.0f locker %.0f licht %.0f dicht %.0f %%'%tuple((FM[~nass]==k).mean()*100 for k in(0,1,4,2)))
     # ---- grobes Feld ----
-    WH=np.load('Z32.npy').copy();m32=np.load('ms32.npy');WH=np.where(m32>0,-400,np.maximum(WH,2));f=Z.reshape(768,4,768,4).mean((1,3));D=np.zeros((1024,1024),np.float32);D[118:886,128:896]=f-WH[118:886,128:896];M=np.zeros((1024,1024),bool);M[118:886,128:896]=True;d,(ii,jj)=nd.distance_transform_edt(~M,return_indices=True);WH=WH+D[ii,jj]*np.exp(-d/22)*((m32<=0)|M);WH[M]=f.ravel()
-    WH=np.where((~M)&(m32>0),-400,WH);ta=1-sm(6,100,d.astype(np.float32));nz=fbm(*[a_.astype(np.float32) for a_ in np.meshgrid(np.arange(1024)*.032-16.4,16.4-np.arange(1024)*.032)],.5,3,s=5.)*130+150;WH=np.where((~M)&(m32<=0),WH*ta+(np.maximum(nz,20)*(1-sm(64,106,d.astype(np.float32)))-40*sm(80,110,d.astype(np.float32)))*(1-ta),WH).astype(np.float32);np.save('WH.npy',WH)
+    WH=np.load('Z32.npy').copy();m32=np.load('ms32.npy');WH=np.where(m32>0,-400,np.maximum(WH,2));f=Z.reshape(768,4,768,4).mean((1,3));D=np.zeros((1024,1024),np.float32);D[118:886,128:896]=f-WH[118:886,128:896];M=np.zeros((1024,1024),bool);M[118:886,128:896]=True;d,(ii,jj)=nd.distance_transform_edt(~M,return_indices=True);Mf=M.astype(np.float32);DS=nd.gaussian_filter(D*Mf,9)/np.maximum(nd.gaussian_filter(Mf,9),.02);De=D[ii,jj];Dg=nd.gaussian_filter(DS[ii,jj],5);WH=WH+(Dg+(De-Dg)*np.exp(-d/1.6))*np.exp(-d/22)*((m32<=0)|M);WH[M]=f.ravel()
+    WH=np.where((~M)&(m32>0),-400,WH);ta=1-sm(6,100,d.astype(np.float32));nz=fbm(*[a_.astype(np.float32) for a_ in np.meshgrid(np.arange(1024)*.032-16.4,16.4-np.arange(1024)*.032)],.5,3,s=5.)*130+150;WH=np.where((~M)&(m32<=0),WH*ta+(np.maximum(nz,70)*(1-.55*sm(64,112,d.astype(np.float32))-.45*sm(119,125,d.astype(np.float32)))-40*sm(119,125,d.astype(np.float32)))*(1-ta),WH).astype(np.float32);np.save('WH.npy',WH)
     q=np.round((WH-500)*5).astype(np.int64);r=q.copy();r[1:,1:]=q[1:,1:]-q[1:,:-1]-q[:-1,1:]+q[:-1,:-1];r[0,1:]=q[0,1:]-q[0,:-1];r[1:,0]=q[1:,0]-q[:-1,0];assert np.abs(r).max()<32768;w_=r.astype('<i2').tobytes()
     # ---- feines Feld in Kacheln ----
     KA=[];H=bytearray()
@@ -46,7 +46,7 @@ if __name__=='__main__':
         for b in range(12):
             K=Z[a*256:a*256+256,b*256:b*256+256]
             if (nass[a*256:a*256+256,b*256:b*256+256]&(ms[a*256:a*256+256,b*256:b*256+256]>0)).all():continue
-            KA.append(a*16+b);q=np.round((K-1000)*5).astype(np.int64);r=q.copy();r[1:,1:]=q[1:,1:]-q[1:,:-1]-q[:-1,1:]+q[:-1,:-1];r[0,1:]=q[0,1:]-q[0,:-1];r[1:,0]=q[1:,0]-q[:-1,0];v=r.ravel();kl=(v>=-120)&(v<=134)
+            KA.append(a*16+b);q=np.round((K-1000)*3).astype(np.int64);r=q.copy();r[1:,1:]=q[1:,1:]-q[1:,:-1]-q[:-1,1:]+q[:-1,:-1];r[0,1:]=q[0,1:]-q[0,:-1];r[1:,0]=q[1:,0]-q[:-1,0];v=r.ravel();kl=(v>=-120)&(v<=134)
             if kl.all():H+=(v+120).astype(np.uint8).tobytes()
             else:
                 lg=np.where(kl,1,3);po=np.r_[0,np.cumsum(lg)];o=np.zeros(po[-1],np.uint8);o[po[:-1][kl]]=(v[kl]+120);e=po[:-1][~kl];u=v[~kl]+32768;o[e]=255;o[e+1]=u>>8;o[e+2]=u&255;H+=o.tobytes()
@@ -127,7 +127,7 @@ if __name__=='__main__':
     PI=[[nr,nm,f,[int(v)for p in P[::3] for v in(kx(p[0]),ky(p[1]))]]for nr,nm,f,P,w in L['PI']]
     PLN={nm:[round(float(v),1)for p in measure.approximate_polygon(P,.18)for v in(kx(p[0]),ky(p[1]))]for nr,nm,f,P,w in L['PI'] if nm in('Freistil','Republik','After Dark')}
     # Stationen und einzelne Masten nicht ueberfahren: Linien weichen seitlich aus
-    WEGV=[(T[0],T[1],4.6)for _n,_a,T,B in L['LI']]+[(B[0],B[1],4.6)for _n,_a,T,B in L['LI']]+[((2379/8+1664)-128.5,(1624+7746/8)-88.5,1.6)]
+    WEGV=[(T[0],T[1],4.6)for _n,_a,T,B in L['LI']]+[(B[0],B[1],4.6)for _n,_a,T,B in L['LI']]+[((x_/8+1664)-128.5,(1624-y_/8)-88.5,2.4) for x_,y_ in((8752,-2280),(-8996,-5397))]
     for q in L['SI']:
         P=np.array(q[3],float)
         for x,y,R_ in WEGV:
@@ -207,6 +207,7 @@ if __name__=='__main__':
         if all(abs(x-a[0])>w_2+a[2] or abs(y-a[1])>12 for a in NB):NB.append((x,y,w_2,q))
     NA=[a[3] for a in NB];print('Kartennamen:',', '.join(q[0] for q in NA))
     json.dump([[q[0],q[1]]for q in ST_],open('starts.json','w'),ensure_ascii=False)
-    o=dict(pl=PLN,pipe=json.load(open('pipe.json')),zacken=[[round(kx(j),1),round(ky(i),1),round(h,1)]for i,j,h in ZK],tunnel=TU,tore=TO,stege=SG,fels=FE,zus=['g','c'],starts=ST_,hh=HU,namen=NA,orte=OR,jp=HSJ,turm=[welt_kp(t[0],t[1])+[t[5]]for t in __import__('mittel').TUERME],dorf=INFO,mp=8,nx=n,ny=n,x0=PX0,y0=PY0,kacheln=KA,wx=1024,wy=1024,wv=96,wt=5,lifte=LI,huetten=[],haus=HSA,pisten=PI,routen=SR,linien=FL,seez=SEEN_Z,gebiete=K,wege=base64.b64encode(bytes(WE)).decode(),h=b64(H),w=b64(w_),p=b64(PM.tobytes()),f=b64(FM.tobytes()),q=b64((np.clip(QV,0,1)*240).round().astype(np.uint8).tobytes()),t=b64(b''),n=b64(bytes(768*768//8)),g=b64(geb.tobytes()),c=b64((KR*250).round().astype(np.uint8).tobytes()))
+    import spruenge;SPR,_=spruenge.finden(Z,FM,KO,LK,LF,nass,turm,G,DO)
+    o=dict(hq=3,schule=json.load(open('schule.json')),s=b64(SPR),pl=PLN,pipe=json.load(open('pipe.json')),zacken=[[round(kx(j),1),round(ky(i),1),round(h,1)]for i,j,h in ZK],tunnel=TU,tore=TO,stege=SG,fels=FE,zus=['g','c','s'],starts=ST_,hh=HU,namen=NA,orte=OR,jp=HSJ,turm=[welt_kp(t[0],t[1])+[t[5]]for t in __import__('mittel').TUERME],dorf=INFO,mp=8,nx=n,ny=n,x0=PX0,y0=PY0,kacheln=KA,wx=1024,wy=1024,wv=96,wt=5,lifte=LI,huetten=[],haus=HSA,pisten=PI,routen=SR,linien=FL,seez=SEEN_Z,gebiete=K,wege=base64.b64encode(bytes(WE)).decode(),h=b64(H),w=b64(w_),p=b64(PM.tobytes()),f=b64(FM.tobytes()),q=b64((np.clip(QV,0,1)*240).round().astype(np.uint8).tobytes()),t=b64(b''),n=b64(bytes(768*768//8)),g=b64(geb.tobytes()),c=b64((KR*250).round().astype(np.uint8).tobytes()))
     s='/* Die Freien Berge: erfundene Gebirgswelt, 24,6 x 24,6 km in 8-m-Feldern. Gerechnet aus einem Masterplan (Grate, Taeler, Seen, Kueste) mit Erosion, danach wurden Pisten, Skirouten und Doerfer eingearbeitet. Aufbau wie arlbergdaten.js, siehe welt.js */\nconst WELT='+json.dumps(o,separators=(',',':'),ensure_ascii=False)+';\n'
     open('/home/claude/arc-plus/weltdaten.js','w',encoding='utf8').write(s);print('%.2f MB, h %.2f w %.2f f %.2f wege %.2f'%(len(s)/1e6,len(o['h'])/1e6,len(o['w'])/1e6,len(o['f'])/1e6,len(o['wege'])/1e6));log('geschrieben')
