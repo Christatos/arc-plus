@@ -28,7 +28,7 @@ function anziehen(o){if(!gleich())vor={...jetzt(),s:wS};else vor={...jetzt(),s:w
 /* ---- Mitnehmen: alles in einem Text ----
    Kopf und Outfits wie bisher, damit alte Texte gelten. s ist der Spielstand: Missionen, Nebel, Bestzeiten, Nadeln, Kicker, Kleidung, Farben, Boards.
    Beim Uebernehmen kommt alles dazu. Was auf diesem Geraet schon geschafft, gekauft oder offen ist, bleibt */
-const BEST=/^(best|punkte)-(arl|loser|berg5-\d{1,4})-[a-z]{2,8}$/,zahlen=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i).replace(/^falllinie-/,''),v=speich.lies(k,null);if(BEST.test(k)&&Number.isFinite(v))o[k]=Math.round(v*1e3)/1e3}}catch(e){}return o};
+const BEST=/^(best|punkte)-(arl|loser|welt|berg5-\d{1,4})-[a-z]{2,8}$/,zahlen=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i).replace(/^falllinie-/,''),v=speich.lies(k,null);if(BEST.test(k)&&Number.isFinite(v))o[k]=Math.round(v*1e3)/1e3}}catch(e){}return o};
 const packS=()=>({...GESCHICHTE.stand(),n:NEBEL.pack(),na:NEBEL.aus?1:0,b:zahlen(),p:NADEL.D,ki:KBAU.alle(),kl:KLEID,re:RENN.w,fa:farbSaub(FARBEN),br:speich.lies('brett',BRETT.w),sc:speich.lies('schule',0)?1:0});
 const nadelnDazu=p=>{if(!p||typeof p!='object')return;const D=NADEL.D;for(const g of BERGE){if(!Array.isArray(p[g]))continue;const L=D[g]||=[];for(const q of p[g].slice(0,20)){if(!q||![q.x,q.y,q.z].every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)||L.length>=20||L.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<5))continue;let nr=1;while(L.some(o=>o.nr==nr))nr++;L.push({x:q.x,y:q.y,z:q.z,nr,ort:L_(q.ort).slice(0,40)})}}speich.setz('nadeln',D)};
 /* gibt zurueck, was neu dazugekommen ist */

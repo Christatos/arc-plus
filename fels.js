@@ -29,7 +29,7 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
   aus(t,p){const e=.18,n=[0,1,2].map(i=>{const a=p.slice(),b=p.slice();a[i]-=e;b[i]+=e;return this.tief(t,a)-this.tief(t,b)}),l=Math.hypot(...n);return l>1e-5?n.map(v=>v/l):[0,0,1]},
   /* tiefster Treffer eines Punkts mit Halbmesser r: [Tiefe, Block] */
   stich(T,p,r){const L=T.fb(p[0],p[1]);let b=null,m=0;if(L)for(const t of L){const d=this.tief(t,p)+r;if(d>m){m=d;b=t}}return b&&[m,b]},
-  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON,mus:MUS,mub:MUB});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n#ifdef FEIN\nvarying float vH_;uniform float nes;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  stoff(){if(m)return m;m=new THREE.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rn:RAUSCH,nes:NES,sart:SART,sonne:SONNE,kon:KON,gebK:GEBK,mus:MUS,mub:MUB});s.vertexShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nattribute float fe;varying float vF_;\n#endif\n#ifdef FEIN\nvarying float vH_;uniform float nes;\n#endif\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef WAND
  vF_=fe;
  #endif
@@ -41,7 +41,7 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
  #endif
  #if defined(FEIN)&&defined(USE_INSTANCING)
  {vec3 n_=normalize(vN2_);float s_=length(instanceMatrix[2].xyz),u_=position.z;/* je mehr Neuschnee, desto dicker. Kleine Steine tragen weniger */float d_=min(.42,.34*s_)*clamp(.42+nes*(nes>0.?.85:1.3),0.,1.)*smoothstep(.34,.80,n_.z)*(.75+.5*fract(sin(dot(position.xy,vec2(3.1,7.7)))*.5+.5)*.3);transformed.z+=d_/max(.05,s_);vH_=d_*6.*smoothstep(.34,.6,n_.z);}
- #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;\n#ifdef WAND\nfloat fsch_;\n'+FELSB_+'\n#else\nuniform mediump sampler2DArray mus;uniform float mub;\n#endif\n#ifdef FEIN\nvarying float vH_;\n#endif\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ #endif`);s.fragmentShader='#if defined(FEIN)||defined(WAND)\nvarying vec3 vN2_;\n#endif\n#ifdef WAND\nvarying float vF_;\n#endif\nuniform vec3 sonne;uniform float kon;uniform sampler2D rn;uniform float nes,sart;vec3 fn_;float fs_;'+GEBK_GL+'\n#ifdef WAND\nfloat fsch_;\n'+FELSB_+'\n#else\nuniform mediump sampler2DArray mus;uniform float mub;\n#endif\n#ifdef FEIN\nvarying float vH_;\n#endif\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  #ifdef WAND
  {vec3 wn_=normalize(vN2_);vec4 w_=texture2D(rn,vec2(vP_.x+vP_.y*.22,vP_.z*1.1+vP_.y*.3)/149.),a_=texture2D(rn,vec2(vP_.x-vP_.y*.5,vP_.z*1.2+vP_.y*.4)/27.);vec3 fa=felsb_(vP_,wn_,distance(cameraPosition,vP_),w_,a_,vF_,sonne,fn_,fs_,fsch_);diffuseColor.rgb=mix(fa,vec3(.88,.905,.945),fs_);fn_=normalize(mix(fn_,wn_,.62*fs_));}
  #else
@@ -58,7 +58,7 @@ const FELS=(()=>{/* genaue Form fuer die Naehe: viele Bruchebenen in drei Groess
   #define FD(Q) (vec3(0.,Q.x,Q.y)*an_.x+vec3(Q.x,0.,Q.y)*an_.y+vec3(Q.x,Q.y,0.)*an_.z)
   vec3 bu_=(FD((q1_-.5))*2.2*mix(.35,1.,na_)+FD((q2_-.5))*1.5*nn_)*mub;float t1_=(q1_.a-.66)*mub*mix(.5,1.,na_),t2_=(q2_.a-.66)*mub*nn_;
   float v_=clamp(.52+(a_.r-.5)*.6+t1_*.9+t2_*.7,0.,1.),kalk=clamp(smoothstep(.36,.64,texture2D(rn,vP_.xy/5900.+.21).r)*.5+sart*smoothstep(-900.,4200.,vP_.y)*.62+(1.-sart)*.2,0.,1.);
-  vec3 fa=mix(mix(vec3(.10,.097,.10),vec3(.29,.27,.25),v_),mix(vec3(.20,.195,.19),vec3(.50,.475,.44),v_),kalk);
+  vec3 fa=mix(mix(vec3(.10,.097,.10),vec3(.29,.27,.25),v_),mix(vec3(.20,.195,.19),vec3(.50,.475,.44),v_),kalk);{/* Gebiete mit eigenem Gestein: rötlicher Dolomit, blaues Gletschereis (gebK, siehe welt.js) */vec3 gk=gk_(vP_.xy);fa=mix(fa,mix(vec3(.25,.175,.135),vec3(.62,.455,.36),v_),gk.x*.85);fa=mix(fa,mix(vec3(.05,.24,.38),vec3(.55,.80,.90),v_),gk.y*.92);}
   fa*=max(.36,(.45+.55*smoothstep(-.50,-.05,t1_))*(.50+.50*smoothstep(-.50,-.05,t2_)));
   /* wenige Flechten: gelbgruen und rostig, nur in Flecken */fa=mix(fa,fa*vec3(1.45,1.05,.62),smoothstep(.60,.74,a_.b)*.5);fa=mix(fa,vec3(.36,.37,.28),smoothstep(.66,.72,a_.g*.6+q2_.b*.4)*.45*nn_);
   /* Haube: alles, was nach oben schaut, traegt Neuschnee, in Mulden auch steiler */float nz_=N_.z-bu_.z*.35+(a_.r-.5)*.30+(.5-q1_.b)*.12*mub+nes*(nes>0.?.30:.34)-.47;fs_=smoothstep(0.,.085,nz_);

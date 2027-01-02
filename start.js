@@ -1,7 +1,7 @@
 /* ---------- Startseite: ein Bild, zwei Berge, vier Einstellungen, ein Knopf ----------
    Die Seiten (Start, Ski, Wetter, Steuerung) liegen in derselben Tafel. #menu[data-s] sagt, was zu sehen ist:
    haus, start, ski, wetter, hilfe, umk (Umkleide), pause, ziel */
-{const TEXT={loser:'Loserhütte, Altausseer See, Tauplitzalm und der Kulm in echtem Gelände',arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark'},
+{const TEXT={welt:'Zwölf Gebiete auf 24 mal 24 km, von 4660 m bis ans Meer',loser:'Loserhütte, Altausseer See, Tauplitzalm und der Kulm in echtem Gelände',arl:'St. Anton, Lech, Warth und Sonnenkopf in echtem Gelände, mit 83 Liften und Hütten',frei:'4000 Höhenmeter: Alaska-Rippen, Riesenklippen, Kirschhaine, Dörfer, Funpark'},
  TITEL={start:'Startplatz',ski:'Ski',wetter:'Wetter und Grafik',hilfe:'Steuerung',musik:'Musik'};
 window.HAUS={seite:'',px:0,py:0,d:0,t:0,
  auf(s){this.seite=s;$('hilfe').open=s=='hilfe';this.zeig();$('tafel').scrollTop=0;if(!s)$('los').focus({preventScroll:true})},

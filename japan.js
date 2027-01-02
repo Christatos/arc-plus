@@ -40,7 +40,7 @@ const orte=(G,{HA,hoehe,TORII,LAT,PAG,KIR,ONS,SZ,SC,BR_})=>{const m=stoff(),td=t
  {const V=HUETTE.DORF(),J=new Map();for(const h of HA)if(h.art=='al'){const t=V.reduce((b,t,i)=>{const e=Math.abs(t.w-h.w)+Math.abs(t.d-h.d)+zuf(h.x+i*3.3)*2;return e<b[0]?[e,t]:b},[1e9])[1],g=.88+.2*zuf(h.x*1.3);(J.get(t)||J.set(t,[]).get(t)).push({...h,f:new THREE.Color(g,g,g)})}for(const[t,L]of J)viele(t.geo,L);const HF=[...J].flatMap(([t,L])=>L.map(e=>({x:e.x,y:e.y,t,c:e.f,m:new THREE.Matrix4().makeRotationZ(-(e.psi||0)).setPosition(e.x,e.y,e.z)})));nah_=HUETTE.dorfNah(G,[...J.keys()],HF,m,td,typeof grob!='undefined'&&grob)}
  for(const[w,d,h]of[[11,7.5,3.6],[15,9,5.6]])viele(geo(jhaus(w,d,h)),HA.filter(a=>a.art=='jp'&&a.w==w));
  viele(geo(torii()),TORII.map(t=>({...t,s:[t.g,t.g,t.g]})));viele(geo(laterne()),LAT.map(([x,y])=>({x,y,z:hoehe(x,y)})));ein(pagode(),PAG[0],PAG[1],hoehe(...PAG)+.4,.1);
- {const k=HUETTE.KIRCHEN.find(k=>/Zug/.test(k[0]))[1]();ein(k.b,KIR[0],KIR[1],hoehe(KIR[0],KIR[1])+.3)}
+ if(KIR){const k=HUETTE.KIRCHEN.find(k=>/Zug/.test(k[0]))[1]();ein(k.b,KIR[0],KIR[1],hoehe(KIR[0],KIR[1])+.3)}
  for(const s of SZ)if(s[5]==3){const z=hoehe(s[0],s[1]-.05),sl=(z-hoehe(s[0],s[1]-6))/6;ein(sprunghaus(s[2]*1.06,sl,s[1]>3500&&s[1]<5000),s[0],s[1],z+.02)}
  for(const y of BR_){const x=SC(y),l=43,sh=(SC(y+2)-SC(y-2))/4,z=Math.max(hoehe(x-l/2,y),hoehe(x+l/2,y));ein(bruecke(l),x,y,z+.3,0)}
  {/* heisses Bad: Steinkranz, dunkles Wasser */const b=new STATION.Bau();for(let i=0;i<18;i++){const w=i/18*2*PI,r=5.6+.5*zuf(i),g=.8+.7*zuf(i+3);b.k(Math.cos(w)*r,Math.sin(w)*r,-3,g+.6,g+.5,3.2+g*.55,ST,{w,dach:i%3?SN:ST})}b.b([0,0,-3],[0,0,.12],5.5,'#3f7f86',20);ein(b,ONS[0],ONS[1],hoehe(...ONS)+.3)}
