@@ -460,3 +460,12 @@ Noch offen: echtes Handy. Dicht vor den gefalteten Wänden am Loser laufen die S
 - **Zickzack der Schichten:** `wandStueck` nimmt zwischen den 5-m-Punkten die genaue Höhe statt einer Geraden (`gz`). `stein(x,y,z,dz)` blendet Absätze aus, die feiner sind als der Abstand zweier Netzpunkte übereinander.
 - Das Herunterziehen von Spitzen neben der Wand ist entfallen, es riss am Grat Löcher.
 - `fleck`: Wo der Fels zu sehen ist, bleibt das feine Schneenetz ein Stück darunter (nur Zeichnung).
+
+## Keine Steher am Handy, Karte geht sofort auf, 2. Jänner 2027
+
+- **Ursache:** Ein übersetztes Grafikprogramm ist noch nicht gezeichnet. Viele Treiber (Android mit Vulkan) bauen es erst beim ersten echten Zeichnen fertig, und so lange steht das Bild. Nach dem Laden waren erst 7 von rund 90 Programmen gezeichnet, der Rest kam unterwegs.
+- **`BILD.vorzeichnen_`** (licht.js) zeichnet beim Laden jede Art einmal auf einen einzigen Bildpunkt, auch in die Schattenkarte. Was erst unterwegs entsteht, hat eine Vorlage in **`VORLAGEN_`** (spiel.js). Wer einen neuen Stoff einbaut, den es am Start noch nicht gibt, trägt ihn dort ein.
+- **Nie mitten in der Fahrt umbauen:** Grafikstufe und Kantenglättung werden nur vorgemerkt (`BILD.will`, `LEIST.kanten`) und beim nächsten Laden umgestellt (`neueStufe`). Schatten gehen ohne neue Programme aus (`schattenAus`). Die einfache Stufe gilt dreißig statt drei Tage. Nach einer Wahl in der Pause holt `leerlauf` das Zeichnen nach.
+- **3D-Karte:** zeichnet auf demselben Weg wie die Fahrt, die Ebenen (`LAGE.einbau`) und Pistenfarben entstehen schon beim Laden.
+- **Steher-Protokoll** (`STEHER`, licht.js): Pause, Grafik, „Leistung anzeigen". Bleibt auf dem Gerät.
+- **Gemessen ohne echte Grafikkarte:** unterwegs erstmals gezeichnet 2363 → 13 ms, Umbau beim Zurückschalten 126 → 0 Programme, Karte auf 1206 → 84 ms. Das Laden dauert dafür etwas länger.
