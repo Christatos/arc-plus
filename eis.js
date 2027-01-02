@@ -8,7 +8,7 @@ const EIS=(()=>{let M=null,T_=null,wind=30,cm_=-1,w_=-1,an=false,gilt=true;
  /* Karte: 0 geschuetzt bis 1 ganz offen. Gespeichert ist der Rang, 1-Wurzel(Anteil noch offenerer Stellen): so ist sie dort am genauesten, wo es zaehlt */
  const wert=a=>1-Math.sqrt(a),
  anteile=(cm,wi)=>{const W=wi/100,alt=1-sm(0,14,cm),e=Math.min(.38,.07*alt+.63*W**1.2*Math.exp(-cm/40)),r=Math.min(.72,e+.05*alt+.765*W**.9*Math.exp(-cm/55));return[e,r]};
- function*karte_(T,b){const[X,Y,B,H]=T.shb||[0,0,0,0];if(!(B>1)||T.rennen)return;const echt=!!T.weitH,d=Math.max(echt?24:20,Math.max(B,H)/1000),n=Math.ceil(B/d),m=Math.ceil(H/d),dx=B/n,dy=H/m,Z=new Float32Array(n*m),E=new Float32Array(n*m),h=T.weitH||T.hoehe,P=GEBIET.P?.hoehen?.tief,[z0,z1]=b=='frei'?[1750,2100]:P?[P[0]+300,P[1]+350]:[1700,2050];
+ function*karte_(T,b){const[X,Y,B,H]=T.shb||[0,0,0,0];if(!(B>1)||T.rennen)return;const echt=!!T.weitH,d=Math.max(echt?24:20,Math.max(B,H)/1000),n=Math.ceil(B/d),m=Math.ceil(H/d),dx=B/n,dy=H/m,Z=new Float32Array(n*m),E=new Float32Array(n*m),h=T.weitH||T.hoehe,P=GEBIET.P?.hoehen?.tief,[z0,z1]=P?[P[0]+300,P[1]+350]:[1700,2050];
   for(let j=0;j<m;j++){if(!(j&7))yield;const y=Y+(j+.5)*dy;for(let i=0;i<n;i++)Z[j*n+i]=h(X+(i+.5)*dx,y)}
   /* Windlage wie bei der Schneehoehe: Wind aus Westen, klein heisst abgeblasen. Gezaehlt wird nur offenes Gelaende ueber dem Wald */
   const hi=new Float64Array(1024),F=v=>cl(Math.floor((v+.2)/1.4*1024),0,1023);let su=0;

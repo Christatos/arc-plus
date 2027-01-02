@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AlpX Freeride</title>
-<meta name="claude:search" content="AlpX Freeride (früher ARC+ und Falllinie). Freeride-Spiel im Browser: der Arlberg oder Loser und Tauplitz in echtem Gelände, ein erfundener Riesenberg mit Lawine und Kirschhainen oder zwölf erfundene Berggebiete vom Gipfel bis ans Meer. Man wählt Startplatz, Ski oder Snowboard, Wetter und Ausrüstung, fährt, springt, dreht Tricks und kehrt in Hütten ein. In Bars und Sportgeschäften zahlt man mit Spielgeld. Eine erzählte Geschichte hebt Mission für Mission den Nebel. Skitouren plant man auf der Karte. Fünfminütige Skischule für Neue. Steuerung mit Tastatur, Touch oder Controller.">
+<meta name="claude:search" content="AlpX Freeride (früher ARC+ und Falllinie). Freeride-Spiel im Browser: der Arlberg oder Loser und Tauplitz in echtem Gelände oder zwölf erfundene Berggebiete vom Gipfel bis ans Meer, mit Klippen, Rails und Challenges. Man wählt Startplatz, Ski oder Snowboard, Wetter und Ausrüstung, fährt, springt, dreht Tricks und kehrt in Hütten ein. In Bars und Sportgeschäften zahlt man mit Spielgeld. Eine erzählte Geschichte hebt Mission für Mission den Nebel. Skitouren plant man auf der Karte. Fünfminütige Skischule für Neue. Steuerung mit Tastatur, Touch oder Controller.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <!-- Als App vom Home-Bildschirm: ohne Leisten, siehe vollbild.js -->
 <link rel="manifest" href="app.webmanifest">
@@ -111,10 +111,10 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
 #unter b{display:block;margin-bottom:5px;font:italic 700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}@media (max-height:480px){#unter b{font-size:24px;margin-bottom:2px}}
 /* niedrige Bildschirme: der Name in einer Zeile */@media (max-height:760px) and (orientation:portrait){[data-s=haus] #kopf{font-size:min(54px,15vw)}[data-s=haus] #kopf::after{content:" Freeride"}[data-s=haus] #unter{top:calc(20px + var(--o) + min(54px,15vw))}[data-s=haus] #unter b{display:none}}
 [data-s=haus] #info{display:grid;place-items:center;position:fixed;right:calc(14px + var(--r));top:calc(14px + var(--o));width:46px;height:46px;border-radius:50%;background:rgba(9,26,52,.55)}#info svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-[data-s=haus] #berge{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+[data-s=haus] #berge{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 [data-s=haus] #berge button{position:relative;height:104px;padding:0 8px 8px;display:flex;align-items:flex-end;overflow:hidden;border-radius:10px;background:#1c4f8f center/cover;font:700 clamp(17px,4.5vw,21px)/1 "Barlow Condensed",sans-serif;text-align:left;color:#fff;box-shadow:inset 0 -56px 34px -18px rgba(9,26,52,.85),inset 0 0 0 99px rgba(9,26,52,.34)}
 [data-s=haus] #berge button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,inset 0 -46px 22px -14px rgba(200,32,43,.95)}
-#berge [data-b=welt]{background-image:url(berg-welt.jpg)!important}#berge [data-b=arl]{background-image:url(berg-arl.jpg)!important}#berge [data-b=loser]{background-image:url(berg-loser.jpg)!important}#berge [data-b=frei]{background-image:url(berg-frei.jpg)!important}
+#berge [data-b=welt]{background-image:url(berg-welt.jpg)!important}#berge [data-b=arl]{background-image:url(berg-arl.jpg)!important}#berge [data-b=loser]{background-image:url(berg-loser.jpg)!important}
 [data-s=haus] #chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #chips button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-align:left;line-height:1.2}
 #chips button>span:last-child{flex:1}#chips small{display:block;margin:0 0 1px;font-size:13px;color:#c9d9ec}#chips b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -135,7 +135,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
  <button id="info" aria-label="Steuerung und Quellen"><svg viewBox="0 0 24 24"><path d="M7.500 7h9a4.500 4.500 0 0 1 4.400 3.700l.8 4.300a2.500 2.500 0 0 1-4.400 2L15.500 15h-7l-1.800 2a2.500 2.500 0 0 1-4.400-2l.8-4.300A4.500 4.500 0 0 1 7.500 7zM8 9.700v3M6.500 11.200h3M15.500 11.200h.01M17.500 11.200h.01"/></svg></button>
  <div id="erg" hidden></div>
  <div id="wahlen">
- <div class="wahl berg" id="berge" role="group" aria-label="Berg"><button data-b="welt" aria-pressed="false">Freie Berge</button><button data-b="arl" aria-pressed="false">Arlberg</button><button data-b="loser" aria-pressed="false">Loser Tauplitz</button><button data-b="frei" aria-pressed="true">Freier Berg</button></div>
+ <div class="wahl berg" id="berge" role="group" aria-label="Berg"><button data-b="welt" aria-pressed="true">Freie Berge</button><button data-b="arl" aria-pressed="false">Arlberg</button><button data-b="loser" aria-pressed="false">Loser Tauplitz</button></div>
  <div id="chips"><button data-auf="start"><span><small>Startplatz</small><b id="cS"></b></span></button><button data-auf="ski"><span><small>Ski</small><b id="cK"></b></span></button><button data-auf="wetter"><span><small>Wetter</small><b id="cW"></b></span></button><button id="kleid"><span id="kleidB" aria-hidden="true"></span><span><small>Ausrüstung</small><b id="kleidT"></b></span></button></div>
  <div id="startwahl"><h2>Start</h2><div class="wahl berg" id="orte"></div></div>
  <div id="wetter"><h2>Uhrzeit</h2><div id="sonne"><input type="range" id="uhr" min="7.5" max="17.5" step="0.25" aria-label="Uhrzeit"><span id="uhrT"></span></div>
@@ -169,8 +169,8 @@ addEventListener('error',()=>{if(!window.ARC_DA)LADER.tot(typeof THREE=='undefin
 <script src="koerper.js"></script><script src="koepfe.js"></script>
 <script src="stoff.js"></script><script src="haende.js"></script><script src="figur.js"></script><script src="ware.js"></script><script src="ausruestung.js"></script><script src="stil.js"></script><script src="rennen.js"></script><script src="kopf.js"></script><script src="haare.js"></script><script src="aussehen.js"></script>
 <script src="gebiet.js"></script>
-<script src="wegedaten.js"></script><script src="wege.js"></script><script src="gelaende.js"></script><script src="wolken.js"></script><script src="eis.js"></script><script src="schnee.js"></script><script src="muster.js"></script><script src="duenn.js"></script><script src="berg.js"></script><script src="spurfeld.js"></script><script src="stationen.js"></script><script src="seilbahn.js"></script><script src="maschinen.js"></script><script src="huetten.js"></script>
-<script src="sonnbalkon.js"></script><script src="wald.js"></script><script src="fels.js"></script><script src="naturnah.js"></script><script src="japan.js"></script><script src="spass.js"></script><script src="arlberg.js"></script><script src="loser.js"></script><script src="welt.js"></script>
+<script src="wegedaten.js"></script><script src="wege.js"></script><script src="gelaende.js"></script><script src="wolken.js"></script><script src="eis.js"></script><script src="schnee.js"></script><script src="muster.js"></script><script src="duenn.js"></script><script src="waechten.js"></script><script src="spurfeld.js"></script><script src="stationen.js"></script><script src="seilbahn.js"></script><script src="maschinen.js"></script><script src="huetten.js"></script>
+<script src="sonnbalkon.js"></script><script src="wald.js"></script><script src="fels.js"></script><script src="naturnah.js"></script><script src="japan.js"></script><script src="arlberg.js"></script><script src="loser.js"></script><script src="welt.js"></script>
 <script src="steuerung.js"></script>
 <script src="fahrt.js"></script><script src="sturz.js"></script>
 <script src="gang.js"></script><script src="zufuss.js"></script><script src="jubel.js"></script><script src="spiel.js"></script><script src="bleibspur.js"></script><script src="licht.js"></script>

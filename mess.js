@@ -17,7 +17,7 @@ const E=document.createElement('div');E.id='mess';document.body.append(E);
 const warte=ms=>new Promise(j=>setTimeout(j,ms)),bis=async(f,ms,was)=>{const t=Date.now();while(!f()){if(Date.now()-t>ms)throw Error(was);await warte(60)}};
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN},teil=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*q))]};
 const Z=(x,n=1)=>Number.isFinite(x)?x.toFixed(n).replace('.',','):'–';
-const BERG_={frei:'Freier Berg',arl:'Arlberg'},ERG={};let halt=false,soll=0,stopp=null;
+const BERG_={welt:'Freie Berge',arl:'Arlberg',loser:'Loser und Tauplitz'},ERG={};let halt=false,soll=0,stopp=null;
 const sag=(t,f)=>{E.className='klein';if(!E.querySelector('i'))E.innerHTML='<span role="status"></span><i><b></b></i>';E.querySelector('span').textContent=t;E.querySelector('b').style.width=Math.round(f*100)+'%'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&soll){halt=true;stopp?.()}});
 
@@ -67,9 +67,9 @@ function fertig(){soll=0;const B=Object.keys(ERG),z=(t,f,k='')=>`<tr class="${k}
  $('mT').textContent=text.split('\n').slice(1,4).join(' · ');$('mK').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('mK').textContent='Kopiert'}catch(e){const r=document.createRange();$('mT').textContent=text;r.selectNodeContents($('mT'));getSelection().removeAllRanges();getSelection().addRange(r);$('mK').textContent='Text ist markiert'}};
  $('mZ').onclick=()=>{location.href=location.pathname};window.MESSUNG=ERG}
 async function los_(){soll=1;halt=false;let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
- try{const B=(new URLSearchParams(location.search).get('mess')||'frei,arl').split(',').filter(b=>BERG_[b]);for(let i=0;i<B.length;i++)await berg(B[i],i*.58,!i);fertig()}
+ try{const B=(new URLSearchParams(location.search).get('mess')||'welt,arl').split(',').filter(b=>BERG_[b]);for(let i=0;i<B.length;i++)await berg(B[i],i*.58,!i);fertig()}
  catch(e){soll=0;window.MESSER=null;for(const k in TASTE)delete TASTE[k];if(e.message!='unterbrochen')console.error('Messfahrt',e);E.className='';E.innerHTML=`<h1>Messung abgebrochen</h1><p></p><button>Noch einmal</button>`;E.querySelector('p').textContent=e.message=='unterbrochen'?'Das Handy war gesperrt oder eine andere App offen. Bitte lass das Spiel während der Messung im Vordergrund.':'Grund: '+e.message;E.querySelector('button').onclick=()=>location.reload()}
  finally{try{wl?.release()}catch(e){}}}
-E.innerHTML='<h1>AlpX Freeride Messfahrt</h1><p>Das Spiel fährt etwa drei Minuten von selbst: zuerst am Freien Berg, dort auch im Tiefschnee, mit der Helmkamera, bei Wind, bei Nacht und im Gegenlicht, dann am Arlberg. Danach siehst du, wie flüssig es läuft und was am meisten Rechenzeit braucht.</p><p>Bitte währenddessen nichts antippen und das Handy nicht sperren. Stromsparmodus vorher ausschalten.</p><p>Es wird nichts gespeichert und nichts verschickt.</p><button>Messung starten</button>';
+E.innerHTML='<h1>AlpX Freeride Messfahrt</h1><p>Das Spiel fährt etwa drei Minuten von selbst: zuerst in den Freien Bergen, dort auch im Tiefschnee, mit der Helmkamera, bei Wind, bei Nacht und im Gegenlicht, dann am Arlberg. Danach siehst du, wie flüssig es läuft und was am meisten Rechenzeit braucht.</p><p>Bitte währenddessen nichts antippen und das Handy nicht sperren. Stromsparmodus vorher ausschalten.</p><p>Es wird nichts gespeichert und nichts verschickt.</p><button>Messung starten</button>';
 E.querySelector('button').onclick=los_;
 })();

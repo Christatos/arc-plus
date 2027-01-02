@@ -12,10 +12,10 @@ const laufG=g=>{for(;;){const r=g.next();if(r.done)return r.value}};
 /* wie L.map(f), gibt nach jedem Stueck ab */
 function*jeG(L,f){const R=[];for(let i=0;i<L.length;i++){R.push(f(L[i],i));yield}return R}
 
-const LADER=(()=>{const E=i=>document.getElementById(i),NAME={welt:'Freie Berge',arl:'Arlberg',loser:'Loser und Tauplitz',frei:'Freier Berg'},ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
+const LADER=(()=>{const E=i=>document.getElementById(i),NAME={welt:'Freie Berge',arl:'Arlberg',loser:'Loser und Tauplitz'},ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
  /* Skripte auf der Seite, fuer den Balken beim ersten Laden */SKRIPTE=102,
  /* Gemessen: welcher Anteil der Zeit ist nach so vielen Schritten um? Paare aus Schritt und Anteil, dazwischen gerade. Kommen viele Schritte dazu, stimmt nur die Anzeige nicht mehr ganz */
- KURVE={welt:[[0,0],[2,.104],[82,.134],[1833,.233],[2910,.27],[5835,.337],[11613,.403],[13430,.467],[15724,.537],[18626,.602],[20286,.668],[25495,.734],[28145,.802],[29186,.872],[29222,.934],[29285,1]],arl:[[0,0],[1868,.067],[10355,.134],[11114,.201],[23623,.269],[30061,.336],[33918,.403],[37757,.47],[39666,.537],[45664,.604],[48033,.671],[52411,.739],[53958,.806],[54497,.94],[54572,1]],loser:[[0,0],[202,.067],[3791,.133],[5304,.267],[15211,.333],[19269,.4],[21022,.467],[22691,.533],[24077,.6],[26214,.667],[28378,.733],[30620,.8],[30911,.867],[30951,.933],[31009,1]],frei:[[0,0],[170,.067],[351,.134],[544,.201],[741,.269],[1635,.336],[3730,.403],[5298,.47],[5891,.537],[6067,.604],[6357,.671],[6420,.739],[6480,.806],[6508,.94],[6583,1]]};
+ KURVE={welt:[[0,0],[2,.104],[82,.134],[1833,.233],[2910,.27],[5835,.337],[11613,.403],[13430,.467],[15724,.537],[18626,.602],[20286,.668],[25495,.734],[28145,.802],[29186,.872],[29222,.934],[29285,1]],arl:[[0,0],[1868,.067],[10355,.134],[11114,.201],[23623,.269],[30061,.336],[33918,.403],[37757,.47],[39666,.537],[45664,.604],[48033,.671],[52411,.739],[53958,.806],[54497,.94],[54572,1]],loser:[[0,0],[202,.067],[3791,.133],[5304,.267],[15211,.333],[19269,.4],[21022,.467],[22691,.533],[24077,.6],[26214,.667],[28378,.733],[30620,.8],[30911,.867],[30951,.933],[31009,1]]};
 let g=null,nr=0,/* gezeigter Berg und der, fuer den g baut */b='',gb='',an=false,wart=null,mit,schritt=0,t0=0,sk=0,klar=false,start=false,erst=true,/* Prozent: Ziel und gezeigt */ziel=0,p=0,basis=0,
  wunsch=null,wunschT='',warter=[],fehler=false,auf=0,bildT=0;
 
@@ -73,7 +73,7 @@ function male(t){bildT=0;if(!art)return;const j=performance.now();if(W!=innerWid
 /* ---------- Prozent ---------- */
 const kurve=()=>{const K=KURVE[b];let i=1;while(i<K.length-1&&K[i][0]<schritt)i++;const[a,u]=K[i-1],[c,v]=K[i];return Math.min(1,u+(v-u)*(schritt-a)/(c-a))};
 let gesagt=-1;const takt=()=>{if(!an){return}/* Skripte, Daten, Bau: der Reihe nach */
- ziel=!klar?Math.min(18,sk/SKRIPTE*18):wart&&wart.daten?basis+(99-basis)*.14*(1-Math.exp(-(performance.now()-wart.daten)/3500)):basis+(99-basis)*(b!='frei'&&datenNeu?.14+.86*kurve():kurve());
+ ziel=!klar?Math.min(18,sk/SKRIPTE*18):wart&&wart.daten?basis+(99-basis)*.14*(1-Math.exp(-(performance.now()-wart.daten)/3500)):basis+(99-basis)*(datenNeu?.14+.86*kurve():kurve());
  if(ziel>p)p+=Math.max(.05,(ziel-p)*.16);p=Math.min(p,ziel,99);const l=E('los');l.style.setProperty('--p',p.toFixed(1)+'%');{const t=wunsch&&wunschT||'Losfahren';if(l.textContent!=t)l.textContent=t}const q=Math.floor(p/25);if(art=='da'&&q!=gesagt){gesagt=q;E('ladS').textContent=NAME[b]+' lädt, '+Math.floor(p)+' Prozent'}
  for(const f of hoerer)f(Math.floor(p));setTimeout(takt,40)};
 let datenNeu=false;const hoerer=new Set();
@@ -111,6 +111,6 @@ document.addEventListener('click',e=>{const k=e.target.closest?.('#menu button')
 let gewaehlt=false;
 document.addEventListener('DOMContentLoaded',()=>{klar=true;/* nur wenn das Spiel wirklich da ist */if(!window.ARC_DA)return;for(const q of frueh.sort((a,z)=>(z.d=='b')-(a.d=='b')))finde(q)?.click();frueh=[];if(start){start=false;if(an)weiter()}});
 /* sofort: Bild des zuletzt gewaehlten Bergs und ein Knopf, den man druecken kann */
-try{b=JSON.parse(localStorage.getItem('falllinie-berg'))}catch(e){}if(!NAME[b])b='frei';landschaft(b);for(const o of E('berge').children)o.setAttribute('aria-pressed',o.dataset.b==b);
+try{b=JSON.parse(localStorage.getItem('falllinie-berg'))}catch(e){}if(!NAME[b])b='welt';landschaft(b);for(const o of E('berge').children)o.setAttribute('aria-pressed',o.dataset.b==b);
 {const l=E('los');l.disabled=false;l.textContent='Losfahren';l.classList.add('laed');an=true;takt();raf()}
 return O})();
