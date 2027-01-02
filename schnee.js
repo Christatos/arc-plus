@@ -167,9 +167,9 @@ function bergMat(o={}){const m=new THREE.MeshLambertMaterial({vertexColors:true,
    rp_=ei_;eis_=ei_*(1.25-.75*kl_-.35*ri_);sl_=mix(sl_,sl_*.10+(r1_.gb-.5)*.07*mit_,ei_);rh2_+=ei_*((r3_.r-.5)*.30*(.3+.7*mit_)-.05)+(eir_-ei_)*.07;}}`}
  ${o.fern?'':`/* Frisch gewalzt: feine Rillen in Fahrtrichtung, Bahnen von 5,4 m mit kleinem Wulst an der Naht. Weiter weg bleiben die Bahnen als helle und dunkle Streifen */
  vec2 ri_=vec2(0.);float rh_=1.;float pp_=pk_;
- if(pp_>.01){vec2 c_=textureLod(ril,(vU_-shb.xy)/shb.zw,0.).rg*2.-1.;float al_=.5*atan(c_.y,c_.x)*4.4563+(gr_.r-.5)*.55,a0_=(floor(al_+.5))*.2244;/* 14 Richtungen, an den Grenzen ueberlappen sich die Spuren */
+ if(pp_>.01){vec4 cw_=textureLod(ril,(vU_-shb.xy)/shb.zw,0.);vec2 c_=cw_.rg*2.-1.;/* Ziehweg: zu schmal fuer eigene Bahnen am Rand, das Geraet folgt dem Weg, in feineren Richtungen */bool zw_=cw_.a<.6;float al_=.5*atan(c_.y,c_.x)*(zw_?8.9126:4.4563)+(gr_.r-.5)*.55,a0_=(floor(al_+.5))*(zw_?.1122:.2244);/* 14 Richtungen, an den Grenzen ueberlappen sich die Spuren */
   vec2 ax_=vec2(cos(a0_),sin(a0_));float u_=dot(vU_,ax_)+a0_*7.,v_=dot(vU_,vec2(-ax_.y,ax_.x)),b_=u_/5.4,n_=floor(b_),q_=(b_-n_)*5.4;
-  /* die letzte Bahn faehrt das Geraet genau am Rand entlang */bool ra_=sr_<5.4&&dot(rv_,rv_)>.5;if(ra_){u_=sr_;ax_=-rv_;v_=dot(vU_,vec2(-ax_.y,ax_.x));n_=7.;q_=clamp(sr_,0.,5.4);}
+  /* die letzte Bahn faehrt das Geraet genau am Rand entlang */bool ra_=!zw_&&sr_<5.4&&dot(rv_,rv_)>.5;if(ra_){u_=sr_;ax_=-rv_;v_=dot(vU_,vec2(-ax_.y,ax_.x));n_=7.;q_=clamp(sr_,0.,5.4);}
   float r1_=1.-smoothstep(.022,.062,fw_),r2_=1.-smoothstep(.1,.5,fw_),r3_=1.-smoothstep(1.1,3.4,fw_);
   float ph_=u_*52.36,wl_=(textureLod(rn,vec2(n_*.137,v_/70.),0.).r-.5);
   float na_=ra_?5.4-q_:min(q_,5.4-q_),wu_=exp(-na_*na_*90.),se_=abs(fract(q_/1.35)-.5)*1.35;/* Naehte der Fraese */float sn_=1.-smoothstep(.0,.06,.675-se_);
