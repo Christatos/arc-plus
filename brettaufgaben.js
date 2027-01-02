@@ -36,7 +36,7 @@ const MITB=(()=>{const an=()=>BRETT.w.sport=='brett',D=Math.PI/180,W=Math.sin;
  zurueck(){if(o.merk==null)return;BRETT.w.b=o.merk;o.merk=null;o.frisch()},
  frisch(){BRETT.neu();if(SP.F?.brett&&!LADER.an){ankleiden('fr');SP.F.hf=null}},
  /* ---- Zielwerte: das Board ist geradeaus und zwischen den Toren etwas langsamer. Die Medaillen sind dadurch gleich schwer ---- */
- TEMPO:.80,ziel(m){if(!an())return m;return m.amB||=(()=>{const q={...m},z=x=>Math.round(x*1.12/5)*5;if(m.uhrz&&m.tat!='bahn')q.uhrz=z(m.uhrz);if(m.gz_)q.gz_=z(m.gz_);if(m.tat=='tore'){q.gr=[13,15,17];q.ab=13}if(m.gold)q.gold=m.gold.map(x=>Math.round(x*11.2)/10);if(m.text)q.text=o.text(m.text,m,q);if(m.nein)q.nein=o.text(m.nein,m,q);return q})()},
+ TEMPO:.80,ziel(m){if(!an())return m;return m.amB||=(()=>{const q={...m},z=x=>Math.round(x*1.12/5)*5;if(m.uhrz&&m.tat!='bahn')q.uhrz=z(m.uhrz);if(m.gz_)q.gz_=z(m.gz_);if(m.tat=='zeit')q.gr=m.gr.map(z);if(m.grB){q.gr=m.grB;q.ab=m.grB[0];q.voll=m.grB[2];if(m.text)m={...m,text:m.text.replace(m.ab+' km/h',q.ab+' km/h')}}if(m.tat=='tore'&&!m.torii){q.gr=[13,15,17];q.ab=13}if(m.gold)q.gold=m.gold.map(x=>Math.round(x*11.2)/10);if(m.text)q.text=o.text(m.text,m,q);if(m.nein)q.nein=o.text(m.nein,m,q);return q})()},
  text(t,m,q){t=t.replace('Echte Skitour','Echte Splitboard-Tour').replace('eine Skitour','eine Splitboard-Tour').replace('auf den Ski bleiben','auf dem Board bleiben');if(m&&q&&m.uhrz&&m.uhrz!=q.uhrz)t=t.replace(m.uhrz+' Sekunden',q.uhrz+' Sekunden');if(q?.gr)t=t.replace(/15 Tore/,'13 Tore');return t}};
  /* gespeichert wird immer das eigene Board, nie das geliehene */
  BRETT.merk=()=>speich.setz('brett',o.merk==null?BRETT.w:{...BRETT.w,b:o.merk});
